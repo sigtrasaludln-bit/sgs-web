@@ -1,0 +1,62 @@
+import { NavLink, Outlet } from 'react-router'
+import { useAuth } from '../lib/auth'
+import { CARGOS } from '../lib/formato'
+
+type Enlace = { a: string; texto: string; permiso?: string }
+
+const ENLACES: Enlace[] = [
+  { a: '/', texto: 'Inicio' },
+  { a: '/aportes', texto: 'Aportes', permiso: 'APORTES:VER' },
+  { a: '/presente', texto: 'Presente Navideño', permiso: 'APORTES:VER' },
+  { a: '/tesoreria', texto: 'Tesorería', permiso: 'TESORERIA:VER' },
+]
+
+export default function Layout() {
+  const { sesion, salir, tiene } = useAuth()
+  const visibles = ENLACES.filter((e) => !e.permiso || tiene(e.permiso))
+
+  return (
+    <div className="min-h-dvh">
+      <header className="sticky top-0 z-10 border-b border-marca-900/20 bg-marca-800 text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-8 place-items-center rounded-lg bg-white/15 text-xs font-bold">SGS</span>
+            <div className="leading-tight">
+              <p className="text-sm font-semibold">SIGTRASALUD</p>
+              <p className="text-xs text-marca-100">Lima Norte</p>
+            </div>
+          </div>
+          <nav aria-label="Principal" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
+            {visibles.map((e) => (
+              <NavLink
+                key={e.a}
+                to={e.a}
+                end={e.a === '/'}
+                className={({ isActive }) =>
+                  `whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white/15 text-white' : 'text-marca-100 hover:bg-white/10 hover:text-white'}`
+                }
+              >
+                {e.texto}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden text-right leading-tight sm:block">
+              <p className="text-sm font-medium">{sesion?.nombre}</p>
+              <p className="text-xs text-marca-100">{CARGOS[sesion?.cargo ?? ''] ?? sesion?.cargo}</p>
+            </div>
+            <button
+              onClick={() => salir()}
+              className="rounded-md px-3 py-1.5 text-sm font-medium text-marca-100 ring-1 ring-white/25 hover:bg-white/10 hover:text-white"
+            >
+              Salir
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl px-4 py-8">
+        <Outlet />
+      </main>
+    </div>
+  )
+}

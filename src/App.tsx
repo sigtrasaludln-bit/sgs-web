@@ -1,0 +1,61 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
+import Layout from './components/Layout'
+import { Aviso } from './components/ui'
+import { ApiError } from './lib/api'
+import { AuthProvider, useAuth } from './lib/auth'
+import Aportes from './pages/Aportes'
+import CambiarClave from './pages/CambiarClave'
+import Inicio from './pages/Inicio'
+import Login from './pages/Login'
+import Presente from './pages/Presente'
+import Tesoreria from './pages/Tesoreria'
+
+const cliente = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+      // No reintentar errores de permisos o validación; sí los de red.
+      retry: (intentos, e) => !(e instanceof ApiError && e.status >= 400 && e.status < 500) && intentos < 2,
+    },
+  },
+})
+
+function Protegida({ permiso, children }: { permiso?: string; children: ReactNode }) {
+  const { sesion, tiene } = useAuth()
+  if (!sesion) return <Navigate to="/ingresar" replace />
+  if (permiso && !tiene(permiso)) return <Aviso>No tienes permiso para ver esta sección.</Aviso>
+  return <>{children}</>
+}
+
+function SoloSinSesion({ children }: { children: ReactNode }) {
+  const { sesion } = useAuth()
+  return sesion ? <Navigate to="/" replace /> : <>{children}</>
+}
+
+const router = createBrowserRouter([
+  { path: '/ingresar', element: <SoloSinSesion><Login /></SoloSinSesion> },
+  { path: '/cambiar-clave', element: <CambiarClave /> },
+  {
+    element: <Protegida><Layout /></Protegida>,
+    children: [
+      { index: true, element: <Inicio /> },
+      { path: 'aportes', element: <Protegida permiso="APORTES:VER"><Aportes /></Protegida> },
+      { path: 'presente', element: <Protegida permiso="APORTES:VER"><Presente /></Protegida> },
+      { path: 'tesoreria', element: <Protegida permiso="TESORERIA:VER"><Tesoreria /></Protegida> },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+])
+
+export default function App() {
+  return (
+    <QueryClientProvider client={cliente}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>
+  )
+}
