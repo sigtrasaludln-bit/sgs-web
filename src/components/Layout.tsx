@@ -10,6 +10,8 @@ const ENLACES: Enlace[] = [
   { a: '/aportes', texto: 'Aportes', permiso: 'APORTES:VER' },
   { a: '/presente', texto: 'Presente Navideño', permiso: 'APORTES:VER' },
   { a: '/tesoreria', texto: 'Tesorería', permiso: 'TESORERIA:VER' },
+  { a: '/documentos', texto: 'Documentos', permiso: 'DOCUMENTOS:VER' },
+  { a: '/comunicados', texto: 'Comunicados', permiso: 'COMUNICADOS:VER' },
   { a: '/catalogos', texto: 'Catálogos', permiso: 'CATALOGOS:EDITAR' },
   { a: '/usuarios', texto: 'Usuarios', permiso: 'USUARIOS:VER' },
 ]
