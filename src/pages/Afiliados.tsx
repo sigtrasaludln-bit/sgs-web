@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { FiltroLista } from '../components/FiltroLista'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -15,30 +16,49 @@ function useCatalogos() {
   return { eess: eess.data ?? [], ocupaciones: ocupaciones.data ?? [], cargando: eess.isLoading || ocupaciones.isLoading }
 }
 
+/** Opciones de los filtros estilo Excel: solo lo que aparece en el padrón, con su cantidad. */
+function opcionesDe(lista: Afiliado[] | undefined, clave: 'establecimiento' | 'ocupacion') {
+  const conteo = new Map<number, { texto: string; cantidad: number }>()
+  for (const a of lista ?? []) {
+    const ref = a[clave]
+    conteo.set(ref.id, { texto: ref.nombre, cantidad: (conteo.get(ref.id)?.cantidad ?? 0) + 1 })
+  }
+  return [...conteo.entries()].map(([id, v]) => ({ valor: String(id), ...v })).sort((x, y) => x.texto.localeCompare(y.texto, 'es'))
+}
+
 export default function Afiliados() {
   const { tiene } = useAuth()
   const verLaboral = tiene('AFILIADOS_LABORAL:VER')
   const puedeCrear = tiene('AFILIADOS_FICHA:EDITAR') && tiene('AFILIADOS_LABORAL:EDITAR')
-  const { eess } = useCatalogos()
   const [texto, setTexto] = useState('')
   const [estado, setEstado] = useState('ACTIVO')
-  const [eessId, setEessId] = useState('')
+  const [eessSel, setEessSel] = useState<string[]>([])
+  const [ocupSel, setOcupSel] = useState<string[]>([])
   const [condicion, setCondicion] = useState('')
   const [pagina, setPagina] = useState(0)
   const [abierto, setAbierto] = useState<number | 'nuevo' | null>(null)
   const [importar, setImportar] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [avisoExito, setAvisoExito] = useState<string | null>(null)
   const [descargando, setDescargando] = useState(false)
 
   const lista = useQuery({
-    queryKey: ['afiliados', estado, eessId, condicion],
-    queryFn: () => api<Afiliado[]>(`/api/afiliados?${new URLSearchParams({ estado, ...(eessId && { establecimientoId: eessId }), ...(condicion && { condicion }) })}`),
+    queryKey: ['afiliados', estado, condicion],
+    queryFn: () => api<Afiliado[]>(`/api/afiliados?${new URLSearchParams({ estado, ...(condicion && { condicion }) })}`),
   })
+
+  const opcionesEess = useMemo(() => opcionesDe(lista.data, 'establecimiento'), [lista.data])
+  const opcionesOcup = useMemo(() => opcionesDe(lista.data, 'ocupacion'), [lista.data])
 
   const filtrados = useMemo(() => {
     const t = texto.trim().toUpperCase()
-    return (lista.data ?? []).filter((a) => !t || a.dni.includes(t) || a.nombreCompleto.includes(t))
-  }, [lista.data, texto])
+    const eess = new Set(eessSel)
+    const ocup = new Set(ocupSel)
+    return (lista.data ?? []).filter((a) =>
+      (!t || a.dni.includes(t) || a.nombreCompleto.includes(t))
+      && (eess.size === 0 || eess.has(String(a.establecimiento.id)))
+      && (ocup.size === 0 || ocup.has(String(a.ocupacion.id))))
+  }, [lista.data, texto, eessSel, ocupSel])
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA))
   const visibles = filtrados.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
 
@@ -68,6 +88,7 @@ export default function Afiliados() {
         }
       />
       {error && <div className="mb-4"><Aviso>{error}</Aviso></div>}
+      {avisoExito && <div className="mb-4"><Aviso tipo="exito">{avisoExito}</Aviso></div>}
 
       <Tarjeta
         titulo={lista.data ? `${filtrados.length} afiliado(s)` : 'Afiliados'}
@@ -75,10 +96,10 @@ export default function Afiliados() {
           <div className="flex flex-wrap items-end gap-2">
             <input type="search" placeholder="Documento o nombre" value={texto} onChange={(e) => { setTexto(e.target.value); setPagina(0) }} aria-label="Buscar"
               className="w-48 rounded-lg border-0 px-3 py-2 text-sm shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
-            <Selector aria-label="Establecimiento" value={eessId} onChange={(e) => { setEessId(e.target.value); setPagina(0) }}>
-              <option value="">Todos los EESS</option>
-              {eess.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
-            </Selector>
+            <FiltroLista etiqueta="EESS" todos="Todos los EESS" opciones={opcionesEess} seleccion={eessSel}
+              alCambiar={(v) => { setEessSel(v); setPagina(0) }} />
+            <FiltroLista etiqueta="Ocupación" todos="Todas las ocupaciones" opciones={opcionesOcup} seleccion={ocupSel}
+              alCambiar={(v) => { setOcupSel(v); setPagina(0) }} />
             {verLaboral && (
               <Selector aria-label="Condición" value={condicion} onChange={(e) => { setCondicion(e.target.value); setPagina(0) }}>
                 <option value="">Toda condición</option>
@@ -140,7 +161,7 @@ export default function Afiliados() {
 
       <Dialogo abierto={abierto !== null} titulo={abierto === 'nuevo' ? 'Nuevo afiliado' : 'Ficha del afiliado'} alCerrar={() => setAbierto(null)} ancho="amplio">
         {abierto === 'nuevo' && <NuevoAfiliado alCerrar={() => setAbierto(null)} alCrear={(a) => setAbierto(a.id)} />}
-        {typeof abierto === 'number' && <DetalleAfiliado key={abierto} id={abierto} />}
+        {typeof abierto === 'number' && <DetalleAfiliado key={abierto} id={abierto} alEliminar={(texto) => { setAbierto(null); setAvisoExito(texto) }} />}
       </Dialogo>
 
       <Dialogo abierto={importar} titulo="Importar afiliados desde la nómina (Excel)" alCerrar={() => setImportar(false)} ancho="amplio">
@@ -288,10 +309,10 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode })
 
 // ---------------------------------------------------------------- detalle
 
-function DetalleAfiliado({ id }: { id: number }) {
+function DetalleAfiliado({ id, alEliminar }: { id: number; alEliminar: (texto: string) => void }) {
   const { tiene } = useAuth()
   const qc = useQueryClient()
-  const [modo, setModo] = useState<'ver' | 'ficha' | 'laboral' | 'desafiliar'>('ver')
+  const [modo, setModo] = useState<'ver' | 'ficha' | 'laboral' | 'desafiliar' | 'eliminar'>('ver')
   const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
   const a = useQuery({ queryKey: ['afiliado', id], queryFn: () => api<Afiliado>(`/api/afiliados/${id}`) })
   const historial = useQuery({
@@ -336,6 +357,15 @@ function DetalleAfiliado({ id }: { id: number }) {
       {modo === 'ficha' && <EditarFicha a={x} alCancelar={() => setModo('ver')} alGuardar={() => actualizado('Ficha actualizada.')} />}
       {modo === 'laboral' && <EditarLaboral a={x} alCancelar={() => setModo('ver')} alGuardar={() => actualizado('Datos laborales actualizados.')} />}
       {modo === 'desafiliar' && <Desafiliar a={x} alCancelar={() => setModo('ver')} alGuardar={() => actualizado('Afiliado desafiliado.')} />}
+      {modo === 'eliminar' && (
+        <EliminarRegistro a={x} alCancelar={() => setModo('ver')} alEliminar={() => {
+          qc.invalidateQueries({ queryKey: ['afiliados'] })
+          qc.invalidateQueries({ queryKey: ['presente-lista'] })
+          qc.invalidateQueries({ queryKey: ['presente-resumen'] })
+          qc.removeQueries({ queryKey: ['afiliado', id] })
+          alEliminar(`Se eliminó el registro de ${x.nombreCompleto} (${documento(x.dni, x.tipoDocumento)}). Quedó constancia en la auditoría.`)
+        }} />
+      )}
 
       {modo === 'ver' && (
         <>
@@ -382,9 +412,53 @@ function DetalleAfiliado({ id }: { id: number }) {
               </div>
             )}
           </Seccion>
+
+          {tiene('AFILIADOS_ELIMINAR:EDITAR') && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50/50 px-4 py-3">
+              <p className="text-xs text-red-800">
+                ¿Se registró por error (persona equivocada o duplicada)? Puedes eliminar el registro por completo.
+                Solo si no tiene aportes ni exoneraciones.
+              </p>
+              <Boton variante="secundario" className="text-red-700" onClick={() => setModo('eliminar')}>Eliminar registro erróneo</Boton>
+            </div>
+          )}
         </>
       )}
     </div>
+  )
+}
+
+function EliminarRegistro({ a, alCancelar, alEliminar }: { a: Afiliado; alCancelar: () => void; alEliminar: () => void }) {
+  const [motivo, setMotivo] = useState('')
+  const [confirmacion, setConfirmacion] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const eliminar = useMutation({
+    mutationFn: () => api(`/api/afiliados/${a.id}/eliminar`, { method: 'POST', body: { motivo: motivo.trim(), dniConfirmacion: confirmacion } }),
+    onSuccess: alEliminar,
+    onError: (e) => setError(mensajeDeError(e)),
+  })
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); setError(null); eliminar.mutate() }} className="space-y-4">
+      <Aviso>
+        <strong>Esto no se puede deshacer.</strong> El registro de {a.nombreCompleto} desaparecerá de todas las listas.
+        Úsalo solo para registros hechos por error. Si la persona dejó el sindicato, usa <em>Desafiliar</em>.
+      </Aviso>
+      {error && <Aviso>{error}</Aviso>}
+      <div>
+        <label htmlFor="motivo-eliminar" className="mb-1 block text-sm font-medium text-slate-700">Motivo</label>
+        <textarea id="motivo-eliminar" rows={2} maxLength={300} value={motivo} onChange={(e) => setMotivo(e.target.value)}
+          placeholder="Ej.: registro duplicado; la persona ya figura con su carnet de extranjería"
+          className="block w-full rounded-lg border-0 px-3 py-2 text-sm shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
+      </div>
+      <Campo etiqueta={`Para confirmar, escribe el documento: ${a.dni}`} name="confirmacion" inputMode="numeric" autoComplete="off"
+        value={confirmacion} onChange={(e) => setConfirmacion(e.target.value.replace(/\D/g, ''))} />
+      <div className="flex justify-end gap-2">
+        <Boton type="button" variante="secundario" onClick={alCancelar}>Cancelar</Boton>
+        <Boton type="submit" variante="peligro" cargando={eliminar.isPending} disabled={motivo.trim().length < 10 || confirmacion !== a.dni}>
+          Eliminar definitivamente
+        </Boton>
+      </div>
+    </form>
   )
 }
 
