@@ -33,6 +33,7 @@ export default function Tesoreria() {
   })
 
   function refrescar() {
+    qc.invalidateQueries({ queryKey: ['cerrados'] })
     qc.invalidateQueries({ queryKey: ['movimientos'] })
     qc.invalidateQueries({ queryKey: ['tesoreria-resumen'] })
     qc.invalidateQueries({ queryKey: ['conciliacion'] })
@@ -67,6 +68,33 @@ export default function Tesoreria() {
     }
   }
 
+  // Meses cerrados de los años del filtro: sus movimientos ya no se tocan.
+  const aniosFiltro = Array.from(new Set([Number(desde.slice(0, 4)), Number(hasta.slice(0, 4))]))
+  const cerrados = useQuery({
+    queryKey: ['cerrados', aniosFiltro.join(',')],
+    queryFn: async () => {
+      const r = new Set<string>()
+      for (const a of aniosFiltro) (await api<number[]>(`/api/cierres/${a}/cerrados`)).forEach((m) => r.add(`${a}-${m}`))
+      return r
+    },
+  })
+  const enMesCerrado = (m: Movimiento) => {
+    const [a, mes] = m.fecha.split('-').map(Number)
+    return !!cerrados.data?.has(`${a}-${mes}`) || (!!m.periodoAnio && !!cerrados.data?.has(`${m.periodoAnio}-${m.periodoMes}`))
+  }
+
+  const [bajandoReporte, setBajandoReporte] = useState(false)
+  async function bajarReporte() {
+    setBajandoReporte(true)
+    try {
+      await descargar(`/api/exportar/tesoreria/${desde.slice(0, 4)}`, `tesoreria_${desde.slice(0, 4)}.xlsx`)
+    } catch (e) {
+      setMensaje({ tipo: 'error', texto: mensajeDeError(e) })
+    } finally {
+      setBajandoReporte(false)
+    }
+  }
+
   function cambiarFiltro(clave: string, valor: string) {
     const p = new URLSearchParams(params)
     if (valor) p.set(clave, valor)
@@ -81,7 +109,12 @@ export default function Tesoreria() {
       <Encabezado
         titulo="Tesorería"
         descripcion="Economía registra; la Secretaría General aprueba, observa o anula. El saldo solo cuenta lo aprobado."
-        acciones={puedeEditar && <Boton onClick={() => setFormulario('nuevo')}>+ Nuevo movimiento</Boton>}
+        acciones={
+          <>
+            {tiene('EXPORTAR_REPORTES:VER') && <Boton variante="secundario" cargando={bajandoReporte} onClick={bajarReporte}>Reporte {desde.slice(0, 4)} (Excel)</Boton>}
+            {puedeEditar && <Boton onClick={() => setFormulario('nuevo')}>+ Nuevo movimiento</Boton>}
+          </>
+        }
       />
 
       {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
@@ -137,7 +170,8 @@ export default function Tesoreria() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {movimientos.data.map((m) => {
-                  const enRevision = m.estado === 'REGISTRADO' || m.estado === 'OBSERVADO'
+                  const cerrado = enMesCerrado(m)
+                  const enRevision = !cerrado && (m.estado === 'REGISTRADO' || m.estado === 'OBSERVADO')
                   return (
                     <tr key={m.id} className={m.estado === 'ANULADO' ? 'text-slate-400' : ''}>
                       <td className="tabular whitespace-nowrap px-5 py-3 align-top">{fecha(m.fecha)}<span className="block text-xs text-slate-400">#{m.id}</span></td>
@@ -156,6 +190,7 @@ export default function Tesoreria() {
                       </td>
                       <td className="px-2 py-3 align-top">
                         <Insignia valor={m.estado} />
+                        {cerrado && <span className="ml-1 text-xs text-slate-500" title="Mes cerrado: ya no se modifica">🔒</span>}
                         {m.observacion && <p className="mt-1 max-w-56 text-xs text-amber-800">{m.observacion}</p>}
                       </td>
                       <td className="whitespace-nowrap px-2 py-3 align-top">
@@ -175,13 +210,13 @@ export default function Tesoreria() {
                       <td className="whitespace-nowrap px-5 py-3 text-right align-top">
                         <div className="flex justify-end gap-1">
                           {puedeEditar && enRevision && <Boton variante="fantasma" onClick={() => setFormulario(m)}>Corregir</Boton>}
-                          {puedeAprobar && m.estado === 'REGISTRADO' && (
+                          {puedeAprobar && !cerrado && m.estado === 'REGISTRADO' && (
                             <>
                               <Boton variante="fantasma" cargando={aprobar.isPending && aprobar.variables?.id === m.id} onClick={() => aprobar.mutate(m)}>Aprobar</Boton>
                               <Boton variante="fantasma" onClick={() => setAccion({ tipo: 'observar', movimiento: m })}>Observar</Boton>
                             </>
                           )}
-                          {puedeAprobar && m.estado !== 'ANULADO' && (
+                          {puedeAprobar && !cerrado && m.estado !== 'ANULADO' && (
                             <Boton variante="fantasma" className="text-red-700 hover:bg-red-50" onClick={() => setAccion({ tipo: 'anular', movimiento: m })}>Anular</Boton>
                           )}
                         </div>
@@ -196,6 +231,7 @@ export default function Tesoreria() {
       </Tarjeta>
 
       {tiene('APORTES:VER') && <div className="mt-8"><ConciliacionDiris /></div>}
+      {tiene('CIERRE_MENSUAL:VER') && <div className="mt-8"><CierreMensual alCambiar={refrescar} /></div>}
 
       <input
         ref={archivoRef}
@@ -413,6 +449,125 @@ function ConciliacionDiris() {
           </div>
         </div>
       )}
+    </Tarjeta>
+  )
+}
+
+type EstadoMes = {
+  anio: number
+  mes: number
+  cerrado: boolean
+  cerradoEn: string | null
+  cerradoPor: string | null
+  observacion: string | null
+  movimientosEnRevision: number
+  aportesRegistrados: number
+  conciliacion: Conciliacion['situacion']
+  diferencia: number
+  sePuedeCerrar: boolean
+  motivoNoSePuede: string | null
+}
+
+function CierreMensual({ alCambiar }: { alCambiar: () => void }) {
+  const { tiene } = useAuth()
+  const qc = useQueryClient()
+  const puedeCerrar = tiene('CIERRE_MENSUAL:EDITAR')
+  const [anio, setAnio] = useState(anioActual())
+  const [accion, setAccion] = useState<{ tipo: 'cerrar' | 'reabrir'; mes: EstadoMes } | null>(null)
+  const [texto, setTexto] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const meses = useQuery({ queryKey: ['cierres', anio], queryFn: () => api<EstadoMes[]>(`/api/cierres/${anio}`) })
+
+  const ejecutar = useMutation({
+    mutationFn: () => accion!.tipo === 'cerrar'
+      ? api(`/api/cierres/${anio}/${accion!.mes.mes}`, { method: 'POST', body: { observacion: texto.trim() || null } })
+      : api(`/api/cierres/${anio}/${accion!.mes.mes}/reabrir`, { method: 'POST', body: { motivo: texto.trim() } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['cierres', anio] })
+      qc.invalidateQueries({ queryKey: ['aportes'] })
+      alCambiar()
+      cerrar()
+    },
+    onError: (e) => setError(mensajeDeError(e)),
+  })
+  function cerrar() { setAccion(null); setTexto(''); setError(null) }
+  const exigeTexto = accion?.tipo === 'reabrir' || (accion?.tipo === 'cerrar' && accion.mes.conciliacion !== 'CUADRA')
+
+  return (
+    <Tarjeta
+      titulo="Cierre mensual"
+      accion={<Selector aria-label="Año" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
+        {[anioActual(), anioActual() - 1].map((a) => <option key={a} value={a}>{a}</option>)}
+      </Selector>}
+    >
+      <p className="mb-4 text-sm text-slate-600">
+        Un mes cerrado ya no admite cambios en sus aportes (mes de planilla) ni en los movimientos con fecha en ese mes.
+        Para cerrar, no debe quedar ningún movimiento del mes en revisión. Solo la Secretaría General cierra o reabre.
+      </p>
+      {meses.isLoading && <Cargando />}
+      {meses.error && <Aviso>{mensajeDeError(meses.error)}</Aviso>}
+      {!!meses.data?.length && (
+        <div className="-mx-5 overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-5 py-2">Mes</th><th className="px-2 py-2">Estado</th><th className="px-2 py-2">En revisión</th>
+                <th className="px-2 py-2">Conciliación DIRIS</th><th className="px-5 py-2"><span className="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {meses.data.map((m) => (
+                <tr key={m.mes}>
+                  <td className="px-5 py-2.5 font-medium">{MESES_LARGOS[m.mes - 1]}</td>
+                  <td className="px-2 py-2.5">
+                    {m.cerrado
+                      ? <span title={`${m.cerradoPor ?? ''}${m.observacion ? ` · ${m.observacion}` : ''}`} className="text-slate-700">🔒 Cerrado {m.cerradoEn ? fecha(m.cerradoEn.slice(0, 10)) : ''}</span>
+                      : <span className="text-slate-500">Abierto</span>}
+                  </td>
+                  <td className={`tabular px-2 py-2.5 ${m.movimientosEnRevision ? 'font-medium text-amber-700' : 'text-slate-400'}`}>{m.movimientosEnRevision}</td>
+                  <td className="px-2 py-2.5">
+                    <Insignia valor={m.conciliacion} />
+                    {m.diferencia !== 0 && <span className="tabular ml-2 text-xs text-slate-500">{enSoles(m.diferencia)}</span>}
+                  </td>
+                  <td className="whitespace-nowrap px-5 py-2.5 text-right">
+                    {puedeCerrar && !m.cerrado && (
+                      <span title={m.motivoNoSePuede ?? undefined}>
+                        <Boton variante="fantasma" disabled={!m.sePuedeCerrar} onClick={() => setAccion({ tipo: 'cerrar', mes: m })}>Cerrar mes</Boton>
+                      </span>
+                    )}
+                    {puedeCerrar && m.cerrado && <Boton variante="fantasma" className="text-slate-500" onClick={() => setAccion({ tipo: 'reabrir', mes: m })}>Reabrir</Boton>}
+                    {!m.cerrado && !m.sePuedeCerrar && m.motivoNoSePuede && <p className="mt-1 max-w-64 whitespace-normal text-right text-xs text-slate-400">{m.motivoNoSePuede}</p>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <Dialogo abierto={accion !== null} titulo={accion?.tipo === 'reabrir' ? 'Reabrir mes' : 'Cerrar mes'} alCerrar={cerrar}>
+        {accion && (
+          <form onSubmit={(e) => { e.preventDefault(); setError(null); ejecutar.mutate() }} className="space-y-4">
+            <p className="text-sm text-slate-600">
+              {accion.tipo === 'cerrar'
+                ? `Al cerrar ${MESES_LARGOS[accion.mes.mes - 1]} ${anio}, nadie podrá cambiar sus aportes ni sus movimientos hasta que la Secretaría General lo reabra.`
+                : `Al reabrir ${MESES_LARGOS[accion.mes.mes - 1]} ${anio}, se podrán volver a cambiar sus aportes y movimientos. Ciérralo de nuevo al terminar la corrección.`}
+            </p>
+            {accion.tipo === 'cerrar' && accion.mes.conciliacion !== 'CUADRA' && (
+              <Aviso tipo="info">La conciliación del depósito DIRIS no cuadra ({accion.mes.conciliacion}, {enSoles(accion.mes.diferencia)}). Explica la diferencia para cerrar.</Aviso>
+            )}
+            {error && <Aviso>{error}</Aviso>}
+            <textarea aria-label={accion.tipo === 'reabrir' ? 'Motivo' : 'Observación'} rows={3} maxLength={500} value={texto} onChange={(e) => setTexto(e.target.value)}
+              placeholder={accion.tipo === 'reabrir' ? 'Motivo de la reapertura' : 'Observación (opcional si la conciliación cuadra)'}
+              className="block w-full rounded-lg border-0 px-3 py-2 text-sm shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
+            <div className="flex justify-end gap-2">
+              <Boton type="button" variante="secundario" onClick={cerrar}>Cancelar</Boton>
+              <Boton type="submit" variante={accion.tipo === 'reabrir' ? 'peligro' : 'primario'} cargando={ejecutar.isPending} disabled={exigeTexto && texto.trim().length < 10}>
+                {accion.tipo === 'reabrir' ? 'Reabrir' : 'Cerrar mes'}
+              </Boton>
+            </div>
+          </form>
+        )}
+      </Dialogo>
     </Tarjeta>
   )
 }

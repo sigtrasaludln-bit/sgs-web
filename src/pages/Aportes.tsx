@@ -93,6 +93,7 @@ function FichaAportes({ afiliado, anio, puedeEditar }: { afiliado: Afiliado; ani
     queryKey: ['aportes', afiliado.id, anio],
     queryFn: () => api<AporteMes[]>(`/api/aportes/afiliado/${afiliado.id}?anio=${anio}`),
   })
+  const cerrados = useQuery({ queryKey: ['cerrados-aportes', anio], queryFn: () => api<number[]>(`/api/cierres/${anio}/cerrados`) })
   const presente = useQuery({
     queryKey: ['presente-afiliado', afiliado.id, anio],
     queryFn: () => api<Presente>(`/api/presente/${anio}/afiliado/${afiliado.id}`),
@@ -128,10 +129,12 @@ function FichaAportes({ afiliado, anio, puedeEditar }: { afiliado: Afiliado; ani
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
           {meses.data.map((m) => (
             <label key={m.mes} className="block rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
-              <span className="mb-1 block text-xs font-medium text-slate-600">{MESES_LARGOS[m.mes - 1]}</span>
+              <span className="mb-1 block text-xs font-medium text-slate-600">
+                {MESES_LARGOS[m.mes - 1]}{cerrados.data?.includes(m.mes) && <span title="Mes cerrado: ya no se modifica"> 🔒</span>}
+              </span>
               <select
                 value={m.codigo ?? ''}
-                disabled={!puedeEditar || cambiar.isPending}
+                disabled={!puedeEditar || cambiar.isPending || !!cerrados.data?.includes(m.mes)}
                 onChange={(e) => cambiar.mutate({ mes: m.mes, codigo: e.target.value })}
                 className={`block w-full rounded-md border-0 px-2 py-1.5 text-sm ring-1 ring-inset focus:ring-2 focus:ring-marca-600 disabled:opacity-70 ${m.codigo ? (m.codigo === '2.3' ? 'bg-amber-50 ring-amber-300' : 'bg-white ring-slate-300') : 'bg-white text-slate-400 ring-slate-200'}`}
               >
