@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type FormEvent } from 'react'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
+import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { enSoles } from '../lib/formato'
@@ -53,7 +54,7 @@ function ListaCatalogo({ ruta, clave, singular, conRis = false }: { ruta: string
   const [texto, setTexto] = useState('')
   const [verInactivos, setVerInactivos] = useState(false)
   const [editando, setEditando] = useState<Catalogo | 'nuevo' | null>(null)
-  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const setMensaje = useMensaje()
 
   const lista = useQuery({ queryKey: [clave, 'todos'], queryFn: () => api<Catalogo[]>(`${ruta}?soloActivos=false`) })
   const filtrados = useMemo(() => {
@@ -86,7 +87,6 @@ function ListaCatalogo({ ruta, clave, singular, conRis = false }: { ruta: string
         </div>
       }
     >
-      {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
       {lista.isLoading && <Cargando />}
       {lista.error && <Aviso>{mensajeDeError(lista.error)}</Aviso>}
       {lista.data && filtrados.length === 0 && <Vacio>Sin resultados.</Vacio>}
@@ -187,7 +187,7 @@ function Equivalencias() {
   const puedeEditar = tiene('CATALOGOS:EDITAR')
   const [alias, setAlias] = useState('')
   const [eessId, setEessId] = useState('')
-  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const setMensaje = useMensaje()
 
   const lista = useQuery({ queryKey: ['equivalencias'], queryFn: () => api<Equivalencia[]>('/api/establecimientos/equivalencias') })
   const eess = useQuery({ queryKey: ['establecimientos'], queryFn: () => api<Catalogo[]>('/api/establecimientos'), staleTime: 300_000 })
@@ -214,7 +214,6 @@ function Equivalencias() {
         Cuando la nómina escribe un establecimiento con otro nombre (por ejemplo «C.M.I ANCON»), aquí se indica a qué establecimiento oficial corresponde.
         Así la importación lo reconoce. Agrega solo las equivalencias aprobadas por la directiva.
       </p>
-      {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
       {puedeEditar && (
         <form onSubmit={(e) => { e.preventDefault(); setMensaje(null); crear.mutate() }} className="mb-6 grid items-end gap-3 rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200 sm:grid-cols-[1fr_1fr_auto]">
           <Campo etiqueta="Nombre como viene en la nómina" name="alias" maxLength={120} value={alias} onChange={(e) => setAlias(e.target.value)} />
@@ -262,7 +261,7 @@ function CodigosAporte() {
   const qc = useQueryClient()
   const puedeEditar = tiene('CODIGOS_APORTE:EDITAR')
   const [editando, setEditando] = useState<CodigoAporte | 'nuevo' | null>(null)
-  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const setMensaje = useMensaje()
   const lista = useQuery({ queryKey: ['codigos-aporte'], queryFn: () => api<CodigoAporte[]>('/api/aportes/codigos') })
 
   function refrescar() {
@@ -287,7 +286,6 @@ function CodigosAporte() {
         «Cumple» = el mes cuenta como pagado para el Presente Navideño. Si no cumple, cada mes con ese código suma su deuda.
         {puedeEditar ? ' Cambiar esa regla recalcula el presente de todos los que tengan el código.' : ' Solo la Secretaría General puede cambiarlos.'}
       </p>
-      {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
       {lista.isLoading && <Cargando />}
       {lista.error && <Aviso>{mensajeDeError(lista.error)}</Aviso>}
       {!!lista.data?.length && (

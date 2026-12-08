@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { useToast } from '../components/Toasts'
 import { Aviso, Boton, Cargando, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -86,6 +87,7 @@ export default function Aportes() {
 
 function FichaAportes({ afiliado, anio, puedeEditar }: { afiliado: Afiliado; anio: number; puedeEditar: boolean }) {
   const qc = useQueryClient()
+  const avisar = useToast()
   const [error, setError] = useState<string | null>(null)
 
   const codigos = useQuery({ queryKey: ['codigos-aporte'], queryFn: () => api<CodigoAporte[]>('/api/aportes/codigos'), staleTime: Infinity })
@@ -106,6 +108,7 @@ function FichaAportes({ afiliado, anio, puedeEditar }: { afiliado: Afiliado; ani
         ? api(`/api/aportes/afiliado/${afiliado.id}/${anio}/${mes}`, { method: 'PUT', body: { codigo } })
         : api(`/api/aportes/afiliado/${afiliado.id}/${anio}/${mes}`, { method: 'DELETE' }),
     onMutate: () => setError(null),
+    onSuccess: (_r, { mes, codigo }) => avisar({ tipo: 'exito', titulo: `${MESES_LARGOS[mes - 1]} ${anio}: ${codigo ? `aporte ${codigo} guardado` : 'quedó sin registro'}` }),
     onError: (e) => setError(mensajeDeError(e)),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['aportes', afiliado.id, anio] })

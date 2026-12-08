@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { FiltroLista } from '../components/FiltroLista'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Selector, Tarjeta, Vacio } from '../components/ui'
+import { useMensaje } from '../components/Toasts'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { fecha, hoyLima } from '../lib/formato'
@@ -35,7 +36,7 @@ export default function Documentos() {
   const [verAnulados, setVerAnulados] = useState(false)
   const [editando, setEditando] = useState<Documento | 'nuevo' | null>(null)
   const [anulando, setAnulando] = useState<Documento | null>(null)
-  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const setMensaje = useMensaje()
   const archivoRef = useRef<HTMLInputElement>(null)
   const [paraArchivo, setParaArchivo] = useState<Documento | null>(null)
 
@@ -79,7 +80,6 @@ export default function Documentos() {
         descripcion="Actas, resoluciones y convenios. Cada uno dice quién puede verlo. No se borran: se anulan con motivo."
         acciones={puedeEditar && <Boton onClick={() => setEditando('nuevo')}>+ Nuevo documento</Boton>}
       />
-      {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
       <Tarjeta
         titulo={lista.data ? `${filtrados.length} documento(s)` : 'Documentos'}
         accion={

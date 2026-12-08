@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { Aviso, Boton, Campo, Cargando, Cifra, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
+import { useMensaje } from '../components/Toasts'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { anioActual, enSoles, fecha, hoyLima, MESES_LARGOS } from '../lib/formato'
@@ -21,7 +22,7 @@ export default function Tesoreria() {
   const [hasta, setHasta] = useState(hoyLima())
   const [formulario, setFormulario] = useState<Movimiento | 'nuevo' | null>(null)
   const [accion, setAccion] = useState<Accion | null>(null)
-  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const setMensaje = useMensaje()
   const archivoRef = useRef<HTMLInputElement>(null)
   const [paraComprobante, setParaComprobante] = useState<Movimiento | null>(null)
 
@@ -116,8 +117,6 @@ export default function Tesoreria() {
           </>
         }
       />
-
-      {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Cifra etiqueta="Ingresos aprobados" valor={r ? enSoles(r.ingresos) : '…'} />

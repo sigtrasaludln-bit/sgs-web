@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { FiltroLista } from '../components/FiltroLista'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
+import { useMensaje } from '../components/Toasts'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { documento, fecha, fechaHora, hoyLima } from '../lib/formato'
@@ -39,7 +40,7 @@ export default function Afiliados() {
   const [abierto, setAbierto] = useState<number | 'nuevo' | null>(null)
   const [importar, setImportar] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [avisoExito, setAvisoExito] = useState<string | null>(null)
+  const avisar = useMensaje()
   const [descargando, setDescargando] = useState(false)
 
   const lista = useQuery({
@@ -88,7 +89,6 @@ export default function Afiliados() {
         }
       />
       {error && <div className="mb-4"><Aviso>{error}</Aviso></div>}
-      {avisoExito && <div className="mb-4"><Aviso tipo="exito">{avisoExito}</Aviso></div>}
 
       <Tarjeta
         titulo={lista.data ? `${filtrados.length} afiliado(s)` : 'Afiliados'}
@@ -161,7 +161,7 @@ export default function Afiliados() {
 
       <Dialogo abierto={abierto !== null} titulo={abierto === 'nuevo' ? 'Nuevo afiliado' : 'Ficha del afiliado'} alCerrar={() => setAbierto(null)} ancho="amplio">
         {abierto === 'nuevo' && <NuevoAfiliado alCerrar={() => setAbierto(null)} alCrear={(a) => setAbierto(a.id)} />}
-        {typeof abierto === 'number' && <DetalleAfiliado key={abierto} id={abierto} alEliminar={(texto) => { setAbierto(null); setAvisoExito(texto) }} />}
+        {typeof abierto === 'number' && <DetalleAfiliado key={abierto} id={abierto} alEliminar={(texto) => { setAbierto(null); avisar({ tipo: 'exito', texto }) }} />}
       </Dialogo>
 
       <Dialogo abierto={importar} titulo="Importar afiliados desde la nómina (Excel)" alCerrar={() => setImportar(false)} ancho="amplio">
@@ -257,13 +257,14 @@ function CamposLaboral({ l, set }: { l: LaboralRequest; set: (c: Partial<Laboral
 
 function NuevoAfiliado({ alCerrar, alCrear }: { alCerrar: () => void; alCrear: (a: Afiliado) => void }) {
   const qc = useQueryClient()
+  const avisar = useMensaje()
   const [f, setF] = useState<DatosFicha>(fichaVacia)
   const [l, setL] = useState<LaboralRequest>({ condicionLaboral: '', observacion: '' })
   const [error, setError] = useState<{ texto: string; campos: Record<string, string> } | null>(null)
 
   const crear = useMutation({
     mutationFn: () => api<Afiliado>('/api/afiliados', { method: 'POST', body: { ficha: aRequest(f), laboral: { condicionLaboral: l.condicionLaboral, observacion: l.observacion?.trim() || null } } }),
-    onSuccess: (a) => { qc.invalidateQueries({ queryKey: ['afiliados'] }); alCrear(a) },
+    onSuccess: (a) => { qc.invalidateQueries({ queryKey: ['afiliados'] }); avisar({ tipo: 'exito', texto: `${a.nombreCompleto} registrado en el padrón.` }); alCrear(a) },
     onError: (e) => setError({ texto: mensajeDeError(e), campos: (e as { errores?: Record<string, string> }).errores ?? {} }),
   })
 
@@ -313,7 +314,7 @@ function DetalleAfiliado({ id, alEliminar }: { id: number; alEliminar: (texto: s
   const { tiene } = useAuth()
   const qc = useQueryClient()
   const [modo, setModo] = useState<'ver' | 'ficha' | 'laboral' | 'desafiliar' | 'eliminar'>('ver')
-  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const setMensaje = useMensaje()
   const a = useQuery({ queryKey: ['afiliado', id], queryFn: () => api<Afiliado>(`/api/afiliados/${id}`) })
   const historial = useQuery({
     queryKey: ['historial-laboral', id],
@@ -352,7 +353,6 @@ function DetalleAfiliado({ id, alEliminar }: { id: number; alEliminar: (texto: s
         </div>
         <Insignia valor={x.estado} />
       </div>
-      {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
 
       {modo === 'ficha' && <EditarFicha a={x} alCancelar={() => setModo('ver')} alGuardar={() => actualizado('Ficha actualizada.')} />}
       {modo === 'laboral' && <EditarLaboral a={x} alCancelar={() => setModo('ver')} alGuardar={() => actualizado('Datos laborales actualizados.')} />}

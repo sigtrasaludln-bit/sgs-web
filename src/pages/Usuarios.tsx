@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta } from '../components/ui'
+import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { fechaHora } from '../lib/formato'
@@ -13,7 +14,7 @@ export default function Usuarios() {
   const puedeEditar = tiene('USUARIOS:EDITAR')
   const [formulario, setFormulario] = useState<Usuario | 'nuevo' | null>(null)
   const [clave, setClave] = useState<{ titulo: string; datos: ClaveTemporal } | null>(null)
-  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const setMensaje = useMensaje()
   const [verDesactivadas, setVerDesactivadas] = useState(false)
 
   const usuarios = useQuery({ queryKey: ['usuarios'], queryFn: () => api<Usuario[]>('/api/usuarios') })
@@ -46,7 +47,6 @@ export default function Usuarios() {
         descripcion="Cuentas de la directiva. Cada cargo tiene los permisos de la matriz aprobada. Las cuentas no se borran: se desactivan."
         acciones={puedeEditar && <Boton onClick={() => setFormulario('nuevo')}>+ Nueva cuenta</Boton>}
       />
-      {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
 
       <Tarjeta
         titulo={usuarios.data ? `${usuarios.data.filter((u) => u.activo).length} cuenta(s) activa(s)` : 'Cuentas'}

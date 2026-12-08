@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { FiltroLista } from '../components/FiltroLista'
+import { useToast } from '../components/Toasts'
 import { Aviso, Boton, Cargando, Cifra, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -214,6 +215,7 @@ export default function Presente() {
 
 function DialogoExonerar({ fila, anio, alCerrar }: { fila: FilaPresente | null; anio: number; alCerrar: () => void }) {
   const qc = useQueryClient()
+  const avisar = useToast()
   const pendientes = fila?.meses.filter((m) => m.deuda > 0).map((m) => m.mes) ?? []
   const [meses, setMeses] = useState<number[]>([])
   const [motivo, setMotivo] = useState('')
@@ -225,6 +227,7 @@ function DialogoExonerar({ fila, anio, alCerrar }: { fila: FilaPresente | null; 
       qc.invalidateQueries({ queryKey: ['presente-lista', anio] })
       qc.invalidateQueries({ queryKey: ['presente-resumen', anio] })
       qc.invalidateQueries({ queryKey: ['presente-afiliado'] })
+      avisar({ tipo: 'exito', titulo: `${meses.length} mes(es) exonerado(s)`, detalle: fila?.nombreCompleto })
       cerrar()
     },
     onError: (e) => setError(mensajeDeError(e)),
@@ -299,6 +302,7 @@ function useRefrescarPresente(anio: number) {
 
 function DialogoEntregar({ fila, anio, alCerrar }: { fila: FilaPresente | null; anio: number; alCerrar: () => void }) {
   const refrescar = useRefrescarPresente(anio)
+  const avisar = useToast()
   const [otraPersona, setOtraPersona] = useState(false)
   const [recibidoPor, setRecibidoPor] = useState('')
   const [observacion, setObservacion] = useState('')
@@ -313,7 +317,20 @@ function DialogoEntregar({ fila, anio, alCerrar }: { fila: FilaPresente | null; 
       method: 'POST',
       body: { recibidoPor: otraPersona ? recibidoPor.trim() : null, observacion: observacion.trim() || null },
     }),
-    onSuccess: () => { refrescar(); cerrar() },
+    onSuccess: () => {
+      const f = fila!
+      refrescar()
+      avisar({
+        tipo: 'info',
+        titulo: 'Presente entregado',
+        detalle: f.nombreCompleto,
+        deshacer: async () => {
+          await api(`/api/presente/${anio}/afiliado/${f.afiliadoId}/entrega/anular`, { method: 'POST', body: { motivo: 'Deshecho desde el aviso, justo después de registrarla' } })
+          refrescar()
+        },
+      })
+      cerrar()
+    },
     onError: (e) => setError(mensajeDeError(e)),
   })
 
@@ -354,12 +371,13 @@ function DialogoEntregar({ fila, anio, alCerrar }: { fila: FilaPresente | null; 
 
 function DialogoAnularEntrega({ fila, anio, alCerrar }: { fila: FilaPresente | null; anio: number; alCerrar: () => void }) {
   const refrescar = useRefrescarPresente(anio)
+  const avisar = useToast()
   const [motivo, setMotivo] = useState('')
   const [error, setError] = useState<string | null>(null)
   function cerrar() { setMotivo(''); setError(null); alCerrar() }
   const guardar = useMutation({
     mutationFn: () => api(`/api/presente/${anio}/afiliado/${fila?.afiliadoId}/entrega/anular`, { method: 'POST', body: { motivo: motivo.trim() } }),
-    onSuccess: () => { refrescar(); cerrar() },
+    onSuccess: () => { avisar({ tipo: 'exito', titulo: 'Entrega anulada', detalle: fila?.nombreCompleto }); refrescar(); cerrar() },
     onError: (e) => setError(mensajeDeError(e)),
   })
   return (

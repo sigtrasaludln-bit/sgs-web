@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import Layout from './components/Layout'
+import { ToastProvider } from './components/Toasts'
 import { Aviso } from './components/ui'
 import { ApiError } from './lib/api'
 import { AuthProvider, useAuth } from './lib/auth'
@@ -80,7 +81,9 @@ export default function App() {
   return (
     <QueryClientProvider client={cliente}>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
   )

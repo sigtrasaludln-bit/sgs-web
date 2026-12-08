@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { TextoEnriquecido } from '../components/TextoEnriquecido'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Tarjeta, Vacio } from '../components/ui'
+import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { fechaHora } from '../lib/formato'
@@ -25,7 +26,7 @@ export default function Comunicados() {
   const puedeEditar = tiene('COMUNICADOS:EDITAR')
   const [editando, setEditando] = useState<Comunicado | 'nuevo' | null>(null)
   const [viendo, setViendo] = useState<Comunicado | null>(null)
-  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const setMensaje = useMensaje()
   const lista = useQuery({ queryKey: ['comunicados'], queryFn: () => api<Comunicado[]>('/api/comunicados') })
   const refrescar = () => qc.invalidateQueries({ queryKey: ['comunicados'] })
 
@@ -46,7 +47,6 @@ export default function Comunicados() {
         descripcion="Se redactan como borrador y aparecen en la página pública solo al publicarlos. Lo publicado no se borra: se archiva."
         acciones={puedeEditar && <Boton onClick={() => setEditando('nuevo')}>+ Nuevo comunicado</Boton>}
       />
-      {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
       <Tarjeta>
         {lista.isLoading && <Cargando />}
         {lista.error && <Aviso>{mensajeDeError(lista.error)}</Aviso>}
