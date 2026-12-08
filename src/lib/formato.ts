@@ -31,6 +31,11 @@ export function anioActual(): number {
   return Number(hoyLima().slice(0, 4))
 }
 
+/** "DNI 40001002" o "CE 004698692". Sin tipo, se deduce por la cantidad de dígitos. */
+export function documento(numero: string, tipo?: string | null): string {
+  return `${tipo ?? (numero.length === 8 ? 'DNI' : 'CE')} ${numero}`
+}
+
 export const CARGOS: Record<string, string> = {
   SG: 'Secretaría General',
   SSG: 'Sub Secretaría General',

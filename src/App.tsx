@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import Afiliados from './pages/Afiliados'
 import Aportes from './pages/Aportes'
 import CambiarClave from './pages/CambiarClave'
+import Catalogos from './pages/Catalogos'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import Presente from './pages/Presente'
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
       { path: 'aportes', element: <Protegida permiso="APORTES:VER"><Aportes /></Protegida> },
       { path: 'presente', element: <Protegida permiso="APORTES:VER"><Presente /></Protegida> },
       { path: 'tesoreria', element: <Protegida permiso="TESORERIA:VER"><Tesoreria /></Protegida> },
+      { path: 'catalogos', element: <Protegida permiso="CATALOGOS:VER"><Catalogos /></Protegida> },
       { path: 'usuarios', element: <Protegida permiso="USUARIOS:VER"><Usuarios /></Protegida> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

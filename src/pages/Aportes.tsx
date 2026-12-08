@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Aviso, Boton, Cargando, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { anioActual, enSoles, fecha, MESES_LARGOS } from '../lib/formato'
+import { anioActual, documento, enSoles, fecha, MESES_LARGOS } from '../lib/formato'
 import type { Afiliado, AporteMes, CodigoAporte, ImportacionAportes, Presente } from '../lib/tipos'
 
 function useRetrasado<T>(valor: T, ms = 350): T {
@@ -46,7 +46,7 @@ export default function Aportes() {
         <Tarjeta titulo="Buscar afiliado">
           <input
             type="search"
-            placeholder="DNI o apellidos (mínimo 3 caracteres)"
+            placeholder="Documento o apellidos (mínimo 3 caracteres)"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             className="mb-3 block w-full rounded-lg border-0 px-3 py-2 text-sm shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600"
@@ -65,7 +65,7 @@ export default function Aportes() {
                       className={`w-full rounded-md px-2 py-2 text-left text-sm hover:bg-slate-50 ${elegido?.id === a.id ? 'bg-marca-50 ring-1 ring-marca-600/30' : ''}`}
                     >
                       <span className="block font-medium text-slate-800">{a.nombreCompleto}</span>
-                      <span className="block text-xs text-slate-500">DNI {a.dni} · {a.establecimiento.nombre}</span>
+                      <span className="block text-xs text-slate-500">{documento(a.dni, a.tipoDocumento)} · {a.establecimiento.nombre}</span>
                     </button>
                   </li>
                 ))}
@@ -116,7 +116,7 @@ function FichaAportes({ afiliado, anio, puedeEditar }: { afiliado: Afiliado; ani
 
   return (
     <Tarjeta
-      titulo={<>{afiliado.nombreCompleto} <span className="font-normal text-slate-500">· DNI {afiliado.dni}</span></>}
+      titulo={<>{afiliado.nombreCompleto} <span className="font-normal text-slate-500">· {documento(afiliado.dni, afiliado.tipoDocumento)}</span></>}
       accion={<Insignia valor={afiliado.estado} />}
     >
       <p className="mb-4 text-sm text-slate-500">

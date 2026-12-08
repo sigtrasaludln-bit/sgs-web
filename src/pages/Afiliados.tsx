@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { fecha, fechaHora, hoyLima } from '../lib/formato'
+import { documento, fecha, fechaHora, hoyLima } from '../lib/formato'
 import type { Afiliado, Catalogo, FichaRequest, HistorialLaboral, ImportacionNomina, LaboralRequest } from '../lib/tipos'
 
 const POR_PAGINA = 50
@@ -73,7 +73,7 @@ export default function Afiliados() {
         titulo={lista.data ? `${filtrados.length} afiliado(s)` : 'Afiliados'}
         accion={
           <div className="flex flex-wrap items-end gap-2">
-            <input type="search" placeholder="DNI o nombre" value={texto} onChange={(e) => { setTexto(e.target.value); setPagina(0) }} aria-label="Buscar"
+            <input type="search" placeholder="Documento o nombre" value={texto} onChange={(e) => { setTexto(e.target.value); setPagina(0) }} aria-label="Buscar"
               className="w-48 rounded-lg border-0 px-3 py-2 text-sm shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
             <Selector aria-label="Establecimiento" value={eessId} onChange={(e) => { setEessId(e.target.value); setPagina(0) }}>
               <option value="">Todos los EESS</option>
@@ -114,7 +114,7 @@ export default function Afiliados() {
                   <tr key={a.id} onClick={() => setAbierto(a.id)} className="cursor-pointer hover:bg-slate-50">
                     <td className="px-5 py-2.5">
                       <button className="text-left font-medium text-slate-800 hover:text-marca-700" onClick={() => setAbierto(a.id)}>{a.nombreCompleto}</button>
-                      <span className="block text-xs text-slate-500">DNI {a.dni}{a.cargoSindical ? ` · ${a.cargoSindical}` : ''}</span>
+                      <span className="block text-xs text-slate-500">{documento(a.dni, a.tipoDocumento)}{a.cargoSindical ? ` · ${a.cargoSindical}` : ''}</span>
                     </td>
                     <td className="px-2 py-2.5">{a.establecimiento.nombre}</td>
                     <td className="px-2 py-2.5 text-slate-600">{a.ocupacion.nombre}</td>
@@ -155,12 +155,12 @@ export default function Afiliados() {
 type DatosFicha = Omit<FichaRequest, 'establecimientoId' | 'ocupacionId'> & { establecimientoId: string; ocupacionId: string }
 
 function fichaVacia(): DatosFicha {
-  return { dni: '', apellidoPaterno: '', apellidoMaterno: '', nombres: '', sexo: '', celular: '', email: '', establecimientoId: '', ocupacionId: '', fechaAfiliacion: hoyLima(), cargoSindical: '' }
+  return { tipoDocumento: 'DNI', dni: '', apellidoPaterno: '', apellidoMaterno: '', nombres: '', sexo: '', celular: '', email: '', establecimientoId: '', ocupacionId: '', fechaAfiliacion: hoyLima(), cargoSindical: '' }
 }
 
 function fichaDe(a: Afiliado): DatosFicha {
   return {
-    dni: a.dni, apellidoPaterno: a.apellidoPaterno, apellidoMaterno: a.apellidoMaterno, nombres: a.nombres, sexo: a.sexo,
+    tipoDocumento: a.tipoDocumento ?? 'DNI', dni: a.dni, apellidoPaterno: a.apellidoPaterno, apellidoMaterno: a.apellidoMaterno, nombres: a.nombres, sexo: a.sexo,
     celular: a.celular ?? '', email: a.email ?? '', establecimientoId: String(a.establecimiento.id), ocupacionId: String(a.ocupacion.id),
     fechaAfiliacion: a.fechaAfiliacion, cargoSindical: a.cargoSindical ?? '',
   }
@@ -169,7 +169,7 @@ function fichaDe(a: Afiliado): DatosFicha {
 function aRequest(f: DatosFicha): FichaRequest {
   const limpio = (s: string | null) => (s ?? '').trim() || null
   return {
-    dni: f.dni, apellidoPaterno: f.apellidoPaterno.trim(), apellidoMaterno: f.apellidoMaterno.trim(), nombres: f.nombres.trim(), sexo: f.sexo,
+    tipoDocumento: f.tipoDocumento, dni: f.dni, apellidoPaterno: f.apellidoPaterno.trim(), apellidoMaterno: f.apellidoMaterno.trim(), nombres: f.nombres.trim(), sexo: f.sexo,
     celular: limpio(f.celular), email: limpio(f.email), establecimientoId: Number(f.establecimientoId), ocupacionId: Number(f.ocupacionId),
     fechaAfiliacion: f.fechaAfiliacion, cargoSindical: limpio(f.cargoSindical),
   }
@@ -179,8 +179,17 @@ function CamposFicha({ f, set, errores, dniFijo = false }: { f: DatosFicha; set:
   const { eess, ocupaciones } = useCatalogos()
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Campo etiqueta="DNI" name="dni" inputMode="numeric" maxLength={8} value={f.dni} disabled={dniFijo} error={errores['ficha.dni'] ?? errores.dni}
-        onChange={(e) => set({ dni: e.target.value.replace(/\D/g, '') })} />
+      <div className="grid grid-cols-[9rem_1fr] gap-2">
+        <Selector etiqueta="Documento" name="tipoDocumento" value={f.tipoDocumento} disabled={dniFijo}
+          onChange={(e) => set({ tipoDocumento: e.target.value as DatosFicha['tipoDocumento'] })}>
+          <option value="DNI">DNI</option>
+          <option value="CE">Carnet de Extranjería</option>
+        </Selector>
+        <Campo etiqueta="Número" name="dni" inputMode="numeric" maxLength={f.tipoDocumento === 'DNI' ? 8 : 12} value={f.dni} disabled={dniFijo}
+          error={errores['ficha.dni'] ?? errores.dni}
+          ayuda={f.tipoDocumento === 'CE' ? 'De 9 a 12 dígitos, con los ceros iniciales.' : undefined}
+          onChange={(e) => set({ dni: e.target.value.replace(/\D/g, '') })} />
+      </div>
       <Selector etiqueta="Sexo" name="sexo" value={f.sexo} onChange={(e) => set({ sexo: e.target.value })}>
         <option value="">Elige…</option><option value="F">Femenino</option><option value="M">Masculino</option>
       </Selector>
@@ -205,7 +214,8 @@ function CamposFicha({ f, set, errores, dniFijo = false }: { f: DatosFicha; set:
 }
 
 function fichaCompleta(f: DatosFicha) {
-  return f.dni.length === 8 && f.apellidoPaterno.trim() && f.apellidoMaterno.trim() && f.nombres.trim() && f.sexo && f.establecimientoId && f.ocupacionId && f.fechaAfiliacion
+  const docValido = f.tipoDocumento === 'DNI' ? /^\d{8}$/.test(f.dni) : /^\d{9,12}$/.test(f.dni)
+  return docValido && f.apellidoPaterno.trim() && f.apellidoMaterno.trim() && f.nombres.trim() && f.sexo && f.establecimientoId && f.ocupacionId && f.fechaAfiliacion
 }
 
 function CamposLaboral({ l, set }: { l: LaboralRequest; set: (c: Partial<LaboralRequest>) => void }) {
@@ -317,7 +327,7 @@ function DetalleAfiliado({ id }: { id: number }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-lg font-semibold text-slate-900">{x.nombreCompleto}</p>
-          <p className="text-sm text-slate-500">DNI {x.dni} · {x.establecimiento.nombre}</p>
+          <p className="text-sm text-slate-500">{documento(x.dni, x.tipoDocumento)} · {x.establecimiento.nombre}</p>
         </div>
         <Insignia valor={x.estado} />
       </div>

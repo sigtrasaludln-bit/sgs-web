@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Aviso, Boton, Cargando, Cifra, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { anioActual, enSoles, MESES } from '../lib/formato'
+import { anioActual, documento, enSoles, MESES } from '../lib/formato'
 import type { EstadoPresente, MesPresente, Presente as FilaPresente, ResumenPresente } from '../lib/tipos'
 
 const FILTROS: { valor: EstadoPresente | 'TODOS'; texto: string }[] = [
@@ -109,7 +109,7 @@ export default function Presente() {
         accion={
           <input
             type="search"
-            placeholder="Buscar DNI, nombre o EESS"
+            placeholder="Buscar documento, nombre o EESS"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             aria-label="Buscar"
@@ -137,7 +137,7 @@ export default function Presente() {
                   <tr key={p.afiliadoId} className="hover:bg-slate-50/60">
                     <td className="px-5 py-2">
                       <span className="block font-medium text-slate-800">{p.nombreCompleto}</span>
-                      <span className="block text-xs text-slate-500">DNI {p.dni} · {p.establecimiento}</span>
+                      <span className="block text-xs text-slate-500">{documento(p.dni)} · {p.establecimiento}</span>
                     </td>
                     <td className="px-2 py-2"><Insignia valor={p.estado} /></td>
                     <td className="tabular px-2 py-2 text-right">{p.deuda > 0 ? enSoles(p.deuda) : '—'}</td>
@@ -205,7 +205,7 @@ function DialogoExonerar({ fila, anio, alCerrar }: { fila: FilaPresente | null; 
       {fila && (
         <form onSubmit={enviar} className="space-y-4">
           <p className="text-sm text-slate-600">
-            {fila.nombreCompleto} (DNI {fila.dni}). Elige los meses que la Secretaría General exonera. Quedará registrado en la auditoría.
+            {fila.nombreCompleto} ({documento(fila.dni)}). Elige los meses que la Secretaría General exonera. Quedará registrado en la auditoría.
           </p>
           {error && <Aviso>{error}</Aviso>}
           <fieldset>

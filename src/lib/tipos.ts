@@ -11,8 +11,12 @@ export type Sesion = {
 
 export type Referencia = { id: number; nombre: string }
 
+export type TipoDocumento = 'DNI' | 'CE'
+
 export type Afiliado = {
   id: number
+  tipoDocumento: TipoDocumento
+  /** Número del documento: DNI de 8 dígitos o Carnet de Extranjería de 9 a 12. */
   dni: string
   apellidoPaterno: string
   apellidoMaterno: string
@@ -33,6 +37,7 @@ export type Afiliado = {
 }
 
 export type FichaRequest = {
+  tipoDocumento: TipoDocumento
   dni: string
   apellidoPaterno: string
   apellidoMaterno: string
