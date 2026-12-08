@@ -14,6 +14,7 @@ export default function Usuarios() {
   const [formulario, setFormulario] = useState<Usuario | 'nuevo' | null>(null)
   const [clave, setClave] = useState<{ titulo: string; datos: ClaveTemporal } | null>(null)
   const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const [verDesactivadas, setVerDesactivadas] = useState(false)
 
   const usuarios = useQuery({ queryKey: ['usuarios'], queryFn: () => api<Usuario[]>('/api/usuarios') })
   const cargos = useQuery({ queryKey: ['cargos'], queryFn: () => api<Cargo[]>('/api/usuarios/cargos'), staleTime: Infinity })
@@ -47,11 +48,19 @@ export default function Usuarios() {
       />
       {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
 
-      <Tarjeta>
+      <Tarjeta
+        titulo={usuarios.data ? `${usuarios.data.filter((u) => u.activo).length} cuenta(s) activa(s)` : 'Cuentas'}
+        accion={
+          <label className="flex items-center gap-2 text-sm text-slate-600">
+            <input type="checkbox" checked={verDesactivadas} onChange={(e) => setVerDesactivadas(e.target.checked)} className="rounded border-slate-300" />
+            Ver desactivadas ({usuarios.data?.filter((u) => !u.activo).length ?? 0})
+          </label>
+        }
+      >
         {usuarios.isLoading && <Cargando />}
         {usuarios.error && <Aviso>{mensajeDeError(usuarios.error)}</Aviso>}
         {usuarios.data && (
-          <div className="-mx-5 -my-5 overflow-x-auto">
+          <div className="-mx-5 overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
                 <tr>
@@ -63,7 +72,7 @@ export default function Usuarios() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {usuarios.data.map((u) => (
+                {usuarios.data.filter((u) => verDesactivadas || u.activo).map((u) => (
                   <tr key={u.id} className={u.activo ? '' : 'text-slate-400'}>
                     <td className="px-5 py-3">
                       <span className="block font-medium text-slate-800">{u.nombreCompleto}</span>

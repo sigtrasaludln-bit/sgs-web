@@ -136,7 +136,7 @@ function FichaAportes({ afiliado, anio, puedeEditar }: { afiliado: Afiliado; ani
                 className={`block w-full rounded-md border-0 px-2 py-1.5 text-sm ring-1 ring-inset focus:ring-2 focus:ring-marca-600 disabled:opacity-70 ${m.codigo ? (m.codigo === '2.3' ? 'bg-amber-50 ring-amber-300' : 'bg-white ring-slate-300') : 'bg-white text-slate-400 ring-slate-200'}`}
               >
                 <option value="">— Sin registro</option>
-                {codigos.data?.map((c) => <option key={c.codigo} value={c.codigo}>{c.codigo} · {c.descripcion}</option>)}
+                {codigos.data?.filter((c) => c.activo || c.codigo === m.codigo).map((c) => <option key={c.codigo} value={c.codigo}>{c.codigo} · {c.descripcion}{c.activo ? '' : ' (desactivado)'}</option>)}
               </select>
             </label>
           ))}

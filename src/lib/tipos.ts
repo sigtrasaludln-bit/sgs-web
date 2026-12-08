@@ -92,6 +92,8 @@ export type CodigoAporte = {
   monto: number
   cumplePresente: boolean
   deudaPresente: number
+  activo: boolean
+  orden: number
 }
 
 export type AporteMes = { mes: number; codigo: string | null; descripcion: string | null; monto: number | null }

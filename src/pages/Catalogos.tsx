@@ -3,7 +3,8 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import type { Catalogo } from '../lib/tipos'
+import { enSoles } from '../lib/formato'
+import type { Catalogo, CodigoAporte } from '../lib/tipos'
 
 /*
  * Catálogos: establecimientos (EESS), ocupaciones y equivalencias de nombres de EESS.
@@ -11,15 +12,17 @@ import type { Catalogo } from '../lib/tipos'
  * Nada se borra: se desactiva y se puede reactivar.
  */
 
-type Pestana = 'eess' | 'ocupaciones' | 'equivalencias'
+type Pestana = 'eess' | 'ocupaciones' | 'equivalencias' | 'codigos'
 type Equivalencia = { alias: string; establecimientoId?: number; establecimiento?: string | { id: number; nombre: string } }
 
 export default function Catalogos() {
+  const { tiene } = useAuth()
   const [pestana, setPestana] = useState<Pestana>('eess')
   const pestanas: { valor: Pestana; texto: string }[] = [
     { valor: 'eess', texto: 'Establecimientos' },
     { valor: 'ocupaciones', texto: 'Ocupaciones' },
     { valor: 'equivalencias', texto: 'Equivalencias de nombres' },
+    ...(tiene('APORTES:VER') || tiene('CODIGOS_APORTE:EDITAR') ? [{ valor: 'codigos' as Pestana, texto: 'Códigos de aporte' }] : []),
   ]
   return (
     <>
@@ -38,6 +41,7 @@ export default function Catalogos() {
       {pestana === 'eess' && <ListaCatalogo ruta="/api/establecimientos" clave="establecimientos" singular="establecimiento" conRis />}
       {pestana === 'ocupaciones' && <ListaCatalogo ruta="/api/ocupaciones" clave="ocupaciones" singular="ocupación" />}
       {pestana === 'equivalencias' && <Equivalencias />}
+      {pestana === 'codigos' && <CodigosAporte />}
     </>
   )
 }
@@ -248,5 +252,148 @@ function Equivalencias() {
         </div>
       )}
     </Tarjeta>
+  )
+}
+
+// ---------------------------------------------------------------- códigos de aporte
+
+function CodigosAporte() {
+  const { tiene } = useAuth()
+  const qc = useQueryClient()
+  const puedeEditar = tiene('CODIGOS_APORTE:EDITAR')
+  const [editando, setEditando] = useState<CodigoAporte | 'nuevo' | null>(null)
+  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+  const lista = useQuery({ queryKey: ['codigos-aporte'], queryFn: () => api<CodigoAporte[]>('/api/aportes/codigos') })
+
+  function refrescar() {
+    qc.invalidateQueries({ queryKey: ['codigos-aporte'] })
+    qc.invalidateQueries({ queryKey: ['presente-lista'] })
+    qc.invalidateQueries({ queryKey: ['presente-resumen'] })
+    qc.invalidateQueries({ queryKey: ['presente-afiliado'] })
+  }
+
+  const cambiarEstado = useMutation({
+    mutationFn: (c: CodigoAporte) => api(`/api/aportes/codigos/${encodeURIComponent(c.codigo)}/${c.activo ? 'desactivar' : 'activar'}`, { method: 'PATCH' }),
+    onSuccess: (_r, c) => { setMensaje({ tipo: 'exito', texto: `Código ${c.codigo} ${c.activo ? 'desactivado' : 'reactivado'}.` }); refrescar() },
+    onError: (e) => setMensaje({ tipo: 'error', texto: mensajeDeError(e) }),
+  })
+
+  return (
+    <Tarjeta
+      titulo="Códigos de aporte (menú de cada mes en Aportes)"
+      accion={puedeEditar && <Boton onClick={() => setEditando('nuevo')}>+ Nuevo código</Boton>}
+    >
+      <p className="mb-4 text-sm text-slate-600">
+        «Cumple» = el mes cuenta como pagado para el Presente Navideño. Si no cumple, cada mes con ese código suma su deuda.
+        {puedeEditar ? ' Cambiar esa regla recalcula el presente de todos los que tengan el código.' : ' Solo la Secretaría General puede cambiarlos.'}
+      </p>
+      {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
+      {lista.isLoading && <Cargando />}
+      {lista.error && <Aviso>{mensajeDeError(lista.error)}</Aviso>}
+      {!!lista.data?.length && (
+        <div className="-mx-5 overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-5 py-2">Código</th><th className="px-2 py-2">Descripción</th>
+                <th className="px-2 py-2 text-right">Monto</th><th className="px-2 py-2">Presente</th>
+                <th className="px-2 py-2">Estado</th><th className="px-5 py-2"><span className="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {lista.data.map((c) => (
+                <tr key={c.codigo} className={c.activo ? '' : 'text-slate-400'}>
+                  <td className="tabular px-5 py-2 font-semibold">{c.codigo}</td>
+                  <td className="px-2 py-2">{c.descripcion}</td>
+                  <td className="tabular px-2 py-2 text-right">{enSoles(c.monto)}</td>
+                  <td className="px-2 py-2">{c.cumplePresente ? <span className="text-emerald-700">Cumple</span> : <span className="text-amber-700">Suma {enSoles(c.deudaPresente)}</span>}</td>
+                  <td className="px-2 py-2"><Insignia valor={c.activo ? 'ACTIVO' : 'DESACTIVADA'} /></td>
+                  <td className="whitespace-nowrap px-5 py-2 text-right">
+                    {puedeEditar && (
+                      <div className="flex justify-end gap-1">
+                        {c.activo && <Boton variante="fantasma" onClick={() => setEditando(c)}>Editar</Boton>}
+                        <Boton variante="fantasma" className={c.activo ? 'text-red-700 hover:bg-red-50' : ''}
+                          onClick={() => (!c.activo || confirm(`¿Desactivar el código ${c.codigo}? Ya no se podrá elegir en meses nuevos; los aportes que ya lo tienen no cambian.`)) && cambiarEstado.mutate(c)}>
+                          {c.activo ? 'Desactivar' : 'Reactivar'}
+                        </Boton>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <Dialogo abierto={editando !== null} titulo={editando && editando !== 'nuevo' ? `Editar código ${editando.codigo}` : 'Nuevo código de aporte'} alCerrar={() => setEditando(null)}>
+        <FormularioCodigo
+          key={editando && editando !== 'nuevo' ? editando.codigo : 'nuevo'}
+          existente={editando && editando !== 'nuevo' ? editando : null}
+          alCerrar={() => setEditando(null)}
+          alGuardar={(c, nuevo) => { setMensaje({ tipo: 'exito', texto: `Código ${c.codigo} ${nuevo ? 'creado' : 'actualizado'}.` }); refrescar() }}
+        />
+      </Dialogo>
+    </Tarjeta>
+  )
+}
+
+function FormularioCodigo({ existente, alCerrar, alGuardar }: { existente: CodigoAporte | null; alCerrar: () => void; alGuardar: (c: CodigoAporte, nuevo: boolean) => void }) {
+  const [codigo, setCodigo] = useState(existente?.codigo ?? '')
+  const [descripcion, setDescripcion] = useState(existente?.descripcion ?? '')
+  const [monto, setMonto] = useState(existente ? String(existente.monto) : '')
+  const [cumple, setCumple] = useState(existente?.cumplePresente ?? true)
+  const [deuda, setDeuda] = useState(existente && !existente.cumplePresente ? String(existente.deudaPresente) : '2.30')
+  const [orden, setOrden] = useState(String(existente?.orden ?? 10))
+  const [error, setError] = useState<string | null>(null)
+  const cambiaRegla = existente !== null && (existente.cumplePresente !== cumple || (!cumple && Number(deuda) !== Number(existente.deudaPresente)))
+
+  const guardar = useMutation({
+    mutationFn: () => {
+      const datos = {
+        codigo: existente ? existente.codigo : codigo.trim(),
+        descripcion: descripcion.trim(),
+        monto: Number(monto.replace(',', '.')),
+        cumplePresente: cumple,
+        deudaPresente: cumple ? 0 : Number(deuda.replace(',', '.')),
+        orden: Number(orden) || null,
+      }
+      return existente
+        ? api<CodigoAporte>(`/api/aportes/codigos/${encodeURIComponent(existente.codigo)}`, { method: 'PUT', body: datos })
+        : api<CodigoAporte>('/api/aportes/codigos', { method: 'POST', body: datos })
+    },
+    onSuccess: (c) => { alGuardar(c, !existente); alCerrar() },
+    onError: (e) => setError(mensajeDeError(e)),
+  })
+
+  function enviar(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    if (cambiaRegla && !confirm('Vas a cambiar la regla del presente de este código. Se recalculará el presente de todos los afiliados que lo tengan. ¿Continuar?')) return
+    guardar.mutate()
+  }
+
+  return (
+    <form onSubmit={enviar} className="space-y-4">
+      {error && <Aviso>{error}</Aviso>}
+      <div className="grid grid-cols-2 gap-3">
+        <Campo etiqueta="Código" name="codigo" maxLength={10} value={codigo} disabled={!!existente} placeholder="Ej.: 15 o P2.3"
+          onChange={(e) => setCodigo(e.target.value.toUpperCase())} ayuda={existente ? 'El código no se cambia.' : 'Lo que se escribe en la nómina.'} />
+        <Campo etiqueta="Orden en el menú" name="orden" type="number" min={1} max={999} value={orden} onChange={(e) => setOrden(e.target.value)} />
+      </div>
+      <Campo etiqueta="Descripción (texto del menú)" name="descripcion" maxLength={120} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
+      <Campo etiqueta="Monto pagado ese mes (S/)" name="monto" inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)}
+        ayuda="Se usa en la conciliación con el depósito DIRIS. Un pendiente se registra con 0." />
+      <fieldset className="rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
+        <legend className="px-1 text-sm font-medium text-slate-700">Para el Presente Navideño</legend>
+        <label className="flex items-center gap-2 text-sm"><input type="radio" checked={cumple} onChange={() => setCumple(true)} /> El mes cuenta como cumplido</label>
+        <label className="mt-1 flex items-center gap-2 text-sm"><input type="radio" checked={!cumple} onChange={() => setCumple(false)} /> No cumple: suma deuda</label>
+        {!cumple && <div className="mt-2 max-w-40"><Campo etiqueta="Deuda que suma (S/)" name="deuda" inputMode="decimal" value={deuda} onChange={(e) => setDeuda(e.target.value)} /></div>}
+      </fieldset>
+      {cambiaRegla && <Aviso tipo="info">Este cambio recalcula el presente de todos los afiliados con el código {existente?.codigo}.</Aviso>}
+      <div className="flex justify-end gap-2">
+        <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
+        <Boton type="submit" cargando={guardar.isPending} disabled={!descripcion.trim() || monto === '' || (!existente && !codigo.trim())}>Guardar</Boton>
+      </div>
+    </form>
   )
 }
