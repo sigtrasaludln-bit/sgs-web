@@ -16,7 +16,7 @@ export const SITIO = {
 
   afiliacion: {
     pasos: [
-      { titulo: 'Trabaja en la DIRIS Lima Norte', texto: 'Pueden afiliarse los trabajadores de cualquier establecimiento de salud de la DIRIS Lima Norte, nombrados o CAS.' },
+      { titulo: 'Verifica que puedes afiliarte', texto: 'Pueden afiliarse los trabajadores de cualquier establecimiento de salud de la DIRIS Lima Norte, nombrados o CAS.' },
       { titulo: 'Llena tu ficha', texto: 'Acércate al delegado de tu establecimiento o a la Junta Directiva con tu DNI o Carnet de Extranjería.' },
       { titulo: 'Autoriza tu cuota', texto: 'La cuota sindical de S/ 12 mensuales se descuenta por planilla. Incluye S/ 2 para el Presente Navideño.' },
     ],
