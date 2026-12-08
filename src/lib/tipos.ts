@@ -111,6 +111,8 @@ export type Presente = {
   estado: EstadoPresente
   deuda: number
   meses: MesPresente[]
+  /** null: todavía no recibió su presente de ese año. */
+  entrega: { fecha: string; entregadoPor: string | null; recibidoPor: string | null; observacion: string | null } | null
 }
 
 export type ResumenPresente = {
@@ -122,6 +124,8 @@ export type ResumenPresente = {
   deben: number
   noReciben: number
   deudaTotal: number
+  entregados: number
+  porEntregar: number
 }
 
 export type Incidencia = { fila: number; dni: string; detalle: string }

@@ -10,6 +10,7 @@ import Aportes from './pages/Aportes'
 import CambiarClave from './pages/CambiarClave'
 import Catalogos from './pages/Catalogos'
 import Inicio from './pages/Inicio'
+import ListaFirmas from './pages/ListaFirmas'
 import Login from './pages/Login'
 import Presente from './pages/Presente'
 import Tesoreria from './pages/Tesoreria'
@@ -41,6 +42,7 @@ function SoloSinSesion({ children }: { children: ReactNode }) {
 const router = createBrowserRouter([
   { path: '/ingresar', element: <SoloSinSesion><Login /></SoloSinSesion> },
   { path: '/cambiar-clave', element: <CambiarClave /> },
+  { path: '/presente/firmas', element: <Protegida permiso="APORTES:VER"><ListaFirmas /></Protegida> },
   {
     element: <Protegida><Layout /></Protegida>,
     children: [
