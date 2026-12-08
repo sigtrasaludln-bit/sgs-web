@@ -152,7 +152,11 @@ export default function Documentos() {
       <Dialogo abierto={editando !== null} titulo={editando && editando !== 'nuevo' ? 'Editar documento' : 'Nuevo documento'} alCerrar={() => setEditando(null)}>
         <FormularioDocumento key={editando && editando !== 'nuevo' ? editando.id : 'nuevo'} existente={editando && editando !== 'nuevo' ? editando : null}
           alCerrar={() => setEditando(null)}
-          alGuardar={(nuevo) => { setMensaje({ tipo: 'exito', texto: nuevo ? 'Documento registrado. Ahora adjunta el archivo (PDF o foto).' : 'Documento actualizado.' }); refrescar() }} />
+          alGuardar={(nuevo, conArchivo, errorArchivo) => {
+            if (errorArchivo) setMensaje({ tipo: 'error', texto: `El documento se guardó, pero el archivo no se adjuntó: ${errorArchivo} Usa «Adjuntar» en la lista.` })
+            else setMensaje({ tipo: 'exito', texto: nuevo ? (conArchivo ? 'Documento registrado con su archivo.' : 'Documento registrado. Puedes adjuntar el archivo desde la lista.') : (conArchivo ? 'Documento y archivo actualizados.' : 'Documento actualizado.') })
+            refrescar()
+          }} />
       </Dialogo>
 
       <Dialogo abierto={anulando !== null} titulo="Anular documento" alCerrar={() => setAnulando(null)}>
@@ -162,20 +166,38 @@ export default function Documentos() {
   )
 }
 
-function FormularioDocumento({ existente, alCerrar, alGuardar }: { existente: Documento | null; alCerrar: () => void; alGuardar: (nuevo: boolean) => void }) {
+function FormularioDocumento({ existente, alCerrar, alGuardar }: { existente: Documento | null; alCerrar: () => void; alGuardar: (nuevo: boolean, conArchivo: boolean, errorArchivo?: string) => void }) {
   const [tipo, setTipo] = useState(existente?.tipo ?? 'ACTA')
   const [numero, setNumero] = useState(existente?.numero ?? '')
   const [titulo, setTitulo] = useState(existente?.titulo ?? '')
   const [fechaDoc, setFechaDoc] = useState(existente?.fechaDocumento ?? hoyLima())
   const [descripcion, setDescripcion] = useState(existente?.descripcion ?? '')
   const [visibilidad, setVisibilidad] = useState<Documento['visibilidad']>(existente?.visibilidad ?? 'DIRECTIVA')
+  const [archivo, setArchivo] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
   const guardar = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const datos = { tipo, numero: numero.trim() || null, titulo: titulo.trim(), fechaDocumento: fechaDoc, descripcion: descripcion.trim() || null, visibilidad }
-      return existente ? api(`/api/documentos/${existente.id}`, { method: 'PUT', body: datos }) : api('/api/documentos', { method: 'POST', body: datos })
+      const doc = existente
+        ? await api<Documento>(`/api/documentos/${existente.id}`, { method: 'PUT', body: datos })
+        : await api<Documento>('/api/documentos', { method: 'POST', body: datos })
+      let errorArchivo: string | null = null
+      if (archivo) {
+        const fd = new FormData()
+        fd.append('archivo', archivo)
+        try {
+          await api(`/api/documentos/${doc.id}/archivo`, { method: 'POST', body: fd })
+        } catch (e) {
+          errorArchivo = mensajeDeError(e)
+        }
+      }
+      return { doc, errorArchivo }
     },
-    onSuccess: () => { alGuardar(!existente); alCerrar() },
+    onSuccess: ({ errorArchivo }) => {
+      // El documento ya quedó guardado aunque el archivo fallara: se cierra para no duplicarlo.
+      alGuardar(!existente, !!archivo && !errorArchivo, errorArchivo ?? undefined)
+      alCerrar()
+    },
     onError: (e) => setError(mensajeDeError(e)),
   })
   function enviar(e: FormEvent) {
@@ -200,6 +222,18 @@ function FormularioDocumento({ existente, alCerrar, alGuardar }: { existente: Do
         <textarea id="descripcion" rows={3} maxLength={1000} value={descripcion} onChange={(e) => setDescripcion(e.target.value)}
           className="block w-full rounded-lg border-0 px-3 py-2 text-sm shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
       </div>
+      <div>
+        <label htmlFor="archivo-doc" className="mb-1 block text-sm font-medium text-slate-700">
+          {existente?.tieneArchivo ? 'Reemplazar archivo (opcional)' : 'Archivo (opcional)'}
+        </label>
+        <input id="archivo-doc" type="file" accept="application/pdf,image/jpeg,image/png"
+          onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
+          className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-slate-200" />
+        <p className="mt-1 text-xs text-slate-500">
+          PDF, JPG o PNG de hasta 10 MB{archivo ? ` · ${archivo.name} (${(archivo.size / 1048576).toFixed(1)} MB)` : ''}.
+          {archivo && archivo.size > 10 * 1048576 && <span className="text-red-600"> Pasa de 10 MB: comprímelo o escanéalo en menor calidad.</span>}
+        </p>
+      </div>
       <fieldset>
         <legend className="mb-1 text-sm font-medium text-slate-700">¿Quién puede verlo?</legend>
         <div className="space-y-2">
@@ -213,7 +247,7 @@ function FormularioDocumento({ existente, alCerrar, alGuardar }: { existente: Do
       </fieldset>
       <div className="flex justify-end gap-2">
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
-        <Boton type="submit" cargando={guardar.isPending} disabled={!titulo.trim() || !fechaDoc}>Guardar</Boton>
+        <Boton type="submit" cargando={guardar.isPending} disabled={!titulo.trim() || !fechaDoc || (!!archivo && archivo.size > 10 * 1048576)}>Guardar</Boton>
       </div>
     </form>
   )
