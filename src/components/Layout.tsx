@@ -5,15 +5,15 @@ import { CARGOS } from '../lib/formato'
 type Enlace = { a: string; texto: string; permiso?: string }
 
 const ENLACES: Enlace[] = [
-  { a: '/', texto: 'Inicio' },
-  { a: '/afiliados', texto: 'Afiliados', permiso: 'AFILIADOS_FICHA:VER' },
-  { a: '/aportes', texto: 'Aportes', permiso: 'APORTES:VER' },
-  { a: '/presente', texto: 'Presente Navideño', permiso: 'APORTES:VER' },
-  { a: '/tesoreria', texto: 'Tesorería', permiso: 'TESORERIA:VER' },
-  { a: '/documentos', texto: 'Documentos', permiso: 'DOCUMENTOS:VER' },
-  { a: '/comunicados', texto: 'Comunicados', permiso: 'COMUNICADOS:VER' },
-  { a: '/catalogos', texto: 'Catálogos', permiso: 'CATALOGOS:EDITAR' },
-  { a: '/usuarios', texto: 'Usuarios', permiso: 'USUARIOS:VER' },
+  { a: '/panel', texto: 'Inicio' },
+  { a: '/panel/afiliados', texto: 'Afiliados', permiso: 'AFILIADOS_FICHA:VER' },
+  { a: '/panel/aportes', texto: 'Aportes', permiso: 'APORTES:VER' },
+  { a: '/panel/presente', texto: 'Presente Navideño', permiso: 'APORTES:VER' },
+  { a: '/panel/tesoreria', texto: 'Tesorería', permiso: 'TESORERIA:VER' },
+  { a: '/panel/documentos', texto: 'Documentos', permiso: 'DOCUMENTOS:VER' },
+  { a: '/panel/comunicados', texto: 'Comunicados', permiso: 'COMUNICADOS:VER' },
+  { a: '/panel/catalogos', texto: 'Catálogos', permiso: 'CATALOGOS:EDITAR' },
+  { a: '/panel/usuarios', texto: 'Usuarios', permiso: 'USUARIOS:VER' },
 ]
 
 export default function Layout() {
@@ -36,7 +36,7 @@ export default function Layout() {
               <NavLink
                 key={e.a}
                 to={e.a}
-                end={e.a === '/'}
+                end={e.a === '/panel'}
                 className={({ isActive }) =>
                   `whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white/15 text-white' : 'text-marca-100 hover:bg-white/10 hover:text-white'}`
                 }

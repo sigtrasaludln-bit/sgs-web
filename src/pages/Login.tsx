@@ -37,7 +37,7 @@ export default function Login() {
     setEnviando(true)
     try {
       const s = await ingresar(dni.trim(), clave)
-      navegar(s.debeCambiarClave ? '/cambiar-clave' : '/', { replace: true })
+      navegar(s.debeCambiarClave ? '/cambiar-clave' : '/panel', { replace: true })
     } catch (err) {
       setError(mensajeDeError(err))
       setClave('')

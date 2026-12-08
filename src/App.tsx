@@ -17,6 +17,9 @@ import Login from './pages/Login'
 import Presente from './pages/Presente'
 import Tesoreria from './pages/Tesoreria'
 import Usuarios from './pages/Usuarios'
+import { DetalleComunicado, ListaComunicados } from './sitio/ComunicadosPublicos'
+import Portada from './sitio/Portada'
+import SitioLayout from './sitio/SitioLayout'
 
 const cliente = new QueryClient({
   defaultOptions: {
@@ -38,14 +41,24 @@ function Protegida({ permiso, children }: { permiso?: string; children: ReactNod
 
 function SoloSinSesion({ children }: { children: ReactNode }) {
   const { sesion } = useAuth()
-  return sesion ? <Navigate to="/" replace /> : <>{children}</>
+  return sesion ? <Navigate to="/panel" replace /> : <>{children}</>
 }
 
 const router = createBrowserRouter([
+  // Página pública: sin sesión.
+  {
+    element: <SitioLayout />,
+    children: [
+      { index: true, element: <Portada /> },
+      { path: 'comunicados', element: <ListaComunicados /> },
+      { path: 'comunicados/:id', element: <DetalleComunicado /> },
+    ],
+  },
   { path: '/ingresar', element: <SoloSinSesion><Login /></SoloSinSesion> },
   { path: '/cambiar-clave', element: <CambiarClave /> },
-  { path: '/presente/firmas', element: <Protegida permiso="APORTES:VER"><ListaFirmas /></Protegida> },
+  { path: '/panel/presente/firmas', element: <Protegida permiso="APORTES:VER"><ListaFirmas /></Protegida> },
   {
+    path: '/panel',
     element: <Protegida><Layout /></Protegida>,
     children: [
       { index: true, element: <Inicio /> },
@@ -57,9 +70,10 @@ const router = createBrowserRouter([
       { path: 'comunicados', element: <Protegida permiso="COMUNICADOS:VER"><Comunicados /></Protegida> },
       { path: 'catalogos', element: <Protegida permiso="CATALOGOS:VER"><Catalogos /></Protegida> },
       { path: 'usuarios', element: <Protegida permiso="USUARIOS:VER"><Usuarios /></Protegida> },
-      { path: '*', element: <Navigate to="/" replace /> },
+      { path: '*', element: <Navigate to="/panel" replace /> },
     ],
   },
+  { path: '*', element: <Navigate to="/" replace /> },
 ])
 
 export default function App() {

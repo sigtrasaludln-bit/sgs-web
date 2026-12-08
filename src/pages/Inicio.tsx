@@ -37,7 +37,7 @@ export default function Inicio() {
 
       <div className="space-y-8">
         {verAportes && (
-          <Tarjeta titulo={`Presente Navideño ${anio}`} accion={<Link to="/presente" className="text-sm font-medium text-marca-700 hover:underline">Ver detalle →</Link>}>
+          <Tarjeta titulo={`Presente Navideño ${anio}`} accion={<Link to="/panel/presente" className="text-sm font-medium text-marca-700 hover:underline">Ver detalle →</Link>}>
             {presente.isLoading && <Cargando />}
             {presente.error && <Aviso>{mensajeDeError(presente.error)}</Aviso>}
             {presente.data && (
@@ -52,7 +52,7 @@ export default function Inicio() {
         )}
 
         {verTesoreria && (
-          <Tarjeta titulo={`Tesorería ${anio}`} accion={<Link to="/tesoreria" className="text-sm font-medium text-marca-700 hover:underline">Ir a Tesorería →</Link>}>
+          <Tarjeta titulo={`Tesorería ${anio}`} accion={<Link to="/panel/tesoreria" className="text-sm font-medium text-marca-700 hover:underline">Ir a Tesorería →</Link>}>
             {tesoreria.isLoading && <Cargando />}
             {tesoreria.error && <Aviso>{mensajeDeError(tesoreria.error)}</Aviso>}
             {tesoreria.data && (
@@ -61,7 +61,7 @@ export default function Inicio() {
                   <div className="mb-4">
                     <Aviso tipo="info">
                       Tienes <strong>{tesoreria.data.pendientesDeRevision}</strong> movimiento(s) por revisar ({enSoles(tesoreria.data.montoPendiente)}).{' '}
-                      <Link to="/tesoreria?estado=REGISTRADO" className="font-medium underline">Revisar ahora</Link>
+                      <Link to="/panel/tesoreria?estado=REGISTRADO" className="font-medium underline">Revisar ahora</Link>
                     </Aviso>
                   </div>
                 )}

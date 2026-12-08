@@ -24,7 +24,7 @@ export default function ListaFirmas() {
       <style>{'@media print { @page { size: A4; margin: 14mm } html { background: white } .salto { break-before: page } }'}</style>
       <div className="mb-6 flex items-center justify-between print:hidden">
         <div>
-          <Link to="/presente" className="text-sm font-medium text-marca-700 hover:underline">← Volver al Presente Navideño</Link>
+          <Link to="/panel/presente" className="text-sm font-medium text-marca-700 hover:underline">← Volver al Presente Navideño</Link>
           <p className="mt-1 text-sm text-slate-600">Vista para imprimir. Contiene datos personales: entrégala solo a quien hace la entrega.</p>
         </div>
         <button onClick={() => window.print()} className="rounded-lg bg-marca-700 px-4 py-2 text-sm font-medium text-white hover:bg-marca-800">Imprimir</button>

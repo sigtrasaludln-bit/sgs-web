@@ -95,7 +95,7 @@ export default function Presente() {
             <Selector aria-label="Año" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
               {[anioActual(), anioActual() - 1, anioActual() - 2].map((a) => <option key={a} value={a}>{a}</option>)}
             </Selector>
-            <Link to={`/presente/firmas?anio=${anio}${eessSel.length ? `&eess=${encodeURIComponent(eessSel.join('|'))}` : ''}`}
+            <Link to={`/panel/presente/firmas?anio=${anio}${eessSel.length ? `&eess=${encodeURIComponent(eessSel.join('|'))}` : ''}`}
               className="inline-flex items-center rounded-lg bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50">
               Lista de firmas
             </Link>
