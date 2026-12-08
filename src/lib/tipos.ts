@@ -14,12 +14,72 @@ export type Referencia = { id: number; nombre: string }
 export type Afiliado = {
   id: number
   dni: string
+  apellidoPaterno: string
+  apellidoMaterno: string
+  nombres: string
   nombreCompleto: string
+  sexo: 'F' | 'M'
+  celular: string | null
+  email: string | null
   establecimiento: Referencia
   ocupacion: Referencia
   fechaAfiliacion: string
+  cargoSindical: string | null
   estado: 'ACTIVO' | 'DESAFILIADO'
+  fechaDesafiliacion: string | null
+  motivoDesafiliacion: string | null
+  /** null cuando el cargo no puede ver datos laborales (por ejemplo, Economía). */
+  laboral: { condicionLaboral: 'DL 276' | 'DL 1057'; observacion: string | null } | null
 }
+
+export type FichaRequest = {
+  dni: string
+  apellidoPaterno: string
+  apellidoMaterno: string
+  nombres: string
+  sexo: string
+  celular: string | null
+  email: string | null
+  establecimientoId: number
+  ocupacionId: number
+  fechaAfiliacion: string
+  cargoSindical: string | null
+}
+
+export type LaboralRequest = { condicionLaboral: string; observacion: string | null }
+
+export type HistorialLaboral = { fecha: string; condicionAnterior: string | null; condicionNueva: string }
+
+export type Catalogo = { id: number; nombre: string; activo: boolean; ris?: string | null }
+
+export type ImportacionNomina = {
+  simulacion: boolean
+  filasLeidas: number
+  listasParaImportar: number
+  importadas: number
+  yaRegistradas: number
+  conErrores: number
+  errores: Incidencia[]
+  advertencias: Incidencia[]
+  establecimientosNoReconocidos: Record<string, number>
+  ocupacionesNoReconocidas: Record<string, number>
+}
+
+export type Usuario = {
+  id: number
+  dni: string
+  nombreCompleto: string
+  email: string | null
+  cargo: string
+  activo: boolean
+  debeCambiarClave: boolean
+  bloqueado: boolean
+  ultimoIngreso: string | null
+}
+
+export type Cargo = { codigo: string; nombre: string }
+
+export type ClaveTemporal = { usuario: Usuario; claveTemporal: string }
 
 export type CodigoAporte = {
   codigo: string

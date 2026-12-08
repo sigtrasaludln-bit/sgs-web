@@ -85,6 +85,8 @@ const INSIGNIAS: Record<string, string> = {
   ANULADO: 'bg-slate-100 text-slate-500 ring-slate-500/20 line-through',
   NO_RECIBE: 'bg-slate-100 text-slate-600 ring-slate-500/20',
   DESAFILIADO: 'bg-slate-100 text-slate-600 ring-slate-500/20',
+  DESACTIVADA: 'bg-slate-100 text-slate-600 ring-slate-500/20',
+  BLOQUEADA: 'bg-red-50 text-red-700 ring-red-600/20',
   SIN_DEPOSITO: 'bg-slate-100 text-slate-600 ring-slate-500/20',
   INGRESO: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   EGRESO: 'bg-rose-50 text-rose-700 ring-rose-600/20',
@@ -153,7 +155,7 @@ export function Encabezado({ titulo, descripcion, acciones }: { titulo: string; 
 }
 
 /** Ventana modal nativa (<dialog>): accesible y se cierra con Esc. */
-export function Dialogo({ abierto, titulo, alCerrar, children }: { abierto: boolean; titulo: string; alCerrar: () => void; children: ReactNode }) {
+export function Dialogo({ abierto, titulo, alCerrar, children, ancho = 'normal' }: { abierto: boolean; titulo: string; alCerrar: () => void; children: ReactNode; ancho?: 'normal' | 'amplio' }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -165,10 +167,11 @@ export function Dialogo({ abierto, titulo, alCerrar, children }: { abierto: bool
     <dialog
       ref={ref}
       onClose={alCerrar}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40"
+      className={`m-auto ${ancho === 'amplio' ? 'w-[min(48rem,calc(100vw-2rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40`}
     >
-      <div className="border-b border-slate-100 px-5 py-3.5">
+      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
         <h2 className="text-base font-semibold text-slate-900">{titulo}</h2>
+        <button type="button" onClick={alCerrar} aria-label="Cerrar" className="rounded-md px-2 text-lg leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-600">×</button>
       </div>
       <div className="p-5">{abierto && children}</div>
     </dialog>

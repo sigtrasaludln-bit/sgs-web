@@ -1,0 +1,203 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState, type FormEvent } from 'react'
+import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta } from '../components/ui'
+import { api, mensajeDeError } from '../lib/api'
+import { useAuth } from '../lib/auth'
+import { fechaHora } from '../lib/formato'
+import type { Cargo, ClaveTemporal, Usuario } from '../lib/tipos'
+
+/** Cuentas de acceso de la directiva. Solo la SG (y la SSG) las crea; cada cargo tiene sus permisos según la matriz aprobada. */
+export default function Usuarios() {
+  const { tiene } = useAuth()
+  const qc = useQueryClient()
+  const puedeEditar = tiene('USUARIOS:EDITAR')
+  const [formulario, setFormulario] = useState<Usuario | 'nuevo' | null>(null)
+  const [clave, setClave] = useState<{ titulo: string; datos: ClaveTemporal } | null>(null)
+  const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'exito'; texto: string } | null>(null)
+
+  const usuarios = useQuery({ queryKey: ['usuarios'], queryFn: () => api<Usuario[]>('/api/usuarios') })
+  const cargos = useQuery({ queryKey: ['cargos'], queryFn: () => api<Cargo[]>('/api/usuarios/cargos'), staleTime: Infinity })
+  const nombreCargo = (c: string) => cargos.data?.find((x) => x.codigo === c)?.nombre ?? c
+
+  const refrescar = () => qc.invalidateQueries({ queryKey: ['usuarios'] })
+  const fallo = (e: unknown) => setMensaje({ tipo: 'error', texto: mensajeDeError(e) })
+
+  const restablecer = useMutation({
+    mutationFn: (u: Usuario) => api<ClaveTemporal>(`/api/usuarios/${u.id}/restablecer-clave`, { method: 'POST' }),
+    onSuccess: (r) => { setClave({ titulo: 'Contraseña restablecida', datos: r }); setMensaje(null); refrescar() },
+    onError: fallo,
+  })
+  const desactivar = useMutation({
+    mutationFn: (u: Usuario) => api(`/api/usuarios/${u.id}`, { method: 'DELETE' }),
+    onSuccess: () => { setMensaje({ tipo: 'exito', texto: 'Cuenta desactivada: ya no puede iniciar sesión.' }); refrescar() },
+    onError: fallo,
+  })
+  const activar = useMutation({
+    mutationFn: (u: Usuario) => api(`/api/usuarios/${u.id}/activar`, { method: 'PATCH' }),
+    onSuccess: () => { setMensaje({ tipo: 'exito', texto: 'Cuenta reactivada.' }); refrescar() },
+    onError: fallo,
+  })
+
+  return (
+    <>
+      <Encabezado
+        titulo="Usuarios"
+        descripcion="Cuentas de la directiva. Cada cargo tiene los permisos de la matriz aprobada. Las cuentas no se borran: se desactivan."
+        acciones={puedeEditar && <Boton onClick={() => setFormulario('nuevo')}>+ Nueva cuenta</Boton>}
+      />
+      {mensaje && <div className="mb-4"><Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso></div>}
+
+      <Tarjeta>
+        {usuarios.isLoading && <Cargando />}
+        {usuarios.error && <Aviso>{mensajeDeError(usuarios.error)}</Aviso>}
+        {usuarios.data && (
+          <div className="-mx-5 -my-5 overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-5 py-3">Persona</th>
+                  <th className="px-2 py-3">Cargo</th>
+                  <th className="px-2 py-3">Estado</th>
+                  <th className="px-2 py-3">Último ingreso</th>
+                  <th className="px-5 py-3"><span className="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {usuarios.data.map((u) => (
+                  <tr key={u.id} className={u.activo ? '' : 'text-slate-400'}>
+                    <td className="px-5 py-3">
+                      <span className="block font-medium text-slate-800">{u.nombreCompleto}</span>
+                      <span className="block text-xs text-slate-500">DNI {u.dni}{u.email ? ` · ${u.email}` : ''}</span>
+                    </td>
+                    <td className="px-2 py-3">{nombreCargo(u.cargo)}</td>
+                    <td className="space-x-1 px-2 py-3">
+                      <Insignia valor={u.activo ? 'ACTIVO' : 'DESACTIVADA'} />
+                      {u.bloqueado && <Insignia valor="BLOQUEADA" />}
+                      {u.activo && u.debeCambiarClave && <span className="text-xs text-amber-700">Clave temporal</span>}
+                    </td>
+                    <td className="tabular px-2 py-3 text-slate-500">{u.ultimoIngreso ? fechaHora(u.ultimoIngreso) : 'Nunca'}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-right">
+                      {puedeEditar && (
+                        <div className="flex justify-end gap-1">
+                          {u.activo ? (
+                            <>
+                              <Boton variante="fantasma" onClick={() => setFormulario(u)}>Editar</Boton>
+                              <Boton variante="fantasma" cargando={restablecer.isPending && restablecer.variables?.id === u.id}
+                                onClick={() => confirm(`¿Generar una contraseña temporal nueva para ${u.nombreCompleto}? La actual dejará de funcionar.`) && restablecer.mutate(u)}>
+                                Restablecer clave
+                              </Boton>
+                              <Boton variante="fantasma" className="text-red-700 hover:bg-red-50"
+                                onClick={() => confirm(`¿Desactivar la cuenta de ${u.nombreCompleto}? No podrá iniciar sesión.`) && desactivar.mutate(u)}>
+                                Desactivar
+                              </Boton>
+                            </>
+                          ) : (
+                            <Boton variante="fantasma" onClick={() => activar.mutate(u)}>Reactivar</Boton>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Tarjeta>
+
+      <Dialogo abierto={formulario !== null} titulo={formulario && formulario !== 'nuevo' ? 'Editar cuenta' : 'Nueva cuenta'} alCerrar={() => setFormulario(null)}>
+        <FormularioUsuario
+          key={formulario && formulario !== 'nuevo' ? formulario.id : 'nuevo'}
+          existente={formulario && formulario !== 'nuevo' ? formulario : null}
+          cargos={cargos.data ?? []}
+          alCerrar={() => setFormulario(null)}
+          alCrear={(r) => { setClave({ titulo: 'Cuenta creada', datos: r }); refrescar() }}
+          alEditar={() => { setMensaje({ tipo: 'exito', texto: 'Cuenta actualizada. Los cambios de cargo valen desde su próximo inicio de sesión.' }); refrescar() }}
+        />
+      </Dialogo>
+
+      <Dialogo abierto={clave !== null} titulo={clave?.titulo ?? ''} alCerrar={() => setClave(null)}>
+        {clave && <ClaveUnaVez datos={clave.datos} alCerrar={() => setClave(null)} />}
+      </Dialogo>
+    </>
+  )
+}
+
+function FormularioUsuario({ existente, cargos, alCerrar, alCrear, alEditar }: {
+  existente: Usuario | null
+  cargos: Cargo[]
+  alCerrar: () => void
+  alCrear: (r: ClaveTemporal) => void
+  alEditar: () => void
+}) {
+  const [dni, setDni] = useState(existente?.dni ?? '')
+  const [nombre, setNombre] = useState(existente?.nombreCompleto ?? '')
+  const [email, setEmail] = useState(existente?.email ?? '')
+  const [cargo, setCargo] = useState(existente?.cargo ?? '')
+  const [error, setError] = useState<string | null>(null)
+
+  const guardar = useMutation({
+    mutationFn: () => {
+      const datos = { nombreCompleto: nombre.trim(), email: email.trim() || null, cargo }
+      return existente
+        ? api(`/api/usuarios/${existente.id}`, { method: 'PUT', body: datos })
+        : api<ClaveTemporal>('/api/usuarios', { method: 'POST', body: { ...datos, dni } })
+    },
+    onSuccess: (r) => {
+      alCerrar()
+      if (existente) alEditar()
+      else alCrear(r as ClaveTemporal)
+    },
+    onError: (e) => setError(mensajeDeError(e)),
+  })
+
+  function enviar(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    guardar.mutate()
+  }
+
+  return (
+    <form onSubmit={enviar} className="space-y-4">
+      {error && <Aviso>{error}</Aviso>}
+      <Campo etiqueta="DNI" name="dni" inputMode="numeric" maxLength={8} value={dni} disabled={!!existente}
+        onChange={(e) => setDni(e.target.value.replace(/\D/g, ''))}
+        ayuda={existente ? 'El DNI no se cambia. Si se registró mal, desactiva la cuenta y crea otra.' : undefined} />
+      <Campo etiqueta="Apellidos y nombres" name="nombre" maxLength={150} value={nombre} onChange={(e) => setNombre(e.target.value)} />
+      <Campo etiqueta="Correo (opcional)" name="email" type="email" maxLength={150} value={email} onChange={(e) => setEmail(e.target.value)} />
+      <Selector etiqueta="Cargo" name="cargo" value={cargo} onChange={(e) => setCargo(e.target.value)}>
+        <option value="">Elige…</option>
+        {cargos.map((c) => <option key={c.codigo} value={c.codigo}>{c.nombre}</option>)}
+      </Selector>
+      <div className="flex justify-end gap-2">
+        <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
+        <Boton type="submit" cargando={guardar.isPending} disabled={(!existente && dni.length !== 8) || !nombre.trim() || !cargo}>
+          {existente ? 'Guardar' : 'Crear cuenta'}
+        </Boton>
+      </div>
+    </form>
+  )
+}
+
+/** La contraseña temporal solo se muestra una vez: no se guarda en ningún lado. */
+function ClaveUnaVez({ datos, alCerrar }: { datos: ClaveTemporal; alCerrar: () => void }) {
+  const [copiada, setCopiada] = useState(false)
+  async function copiar() {
+    await navigator.clipboard.writeText(datos.claveTemporal)
+    setCopiada(true)
+  }
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-slate-600">
+        Contraseña temporal de <strong>{datos.usuario.nombreCompleto}</strong> (DNI {datos.usuario.dni}).
+        Entrégasela <strong>en persona</strong>; al ingresar por primera vez deberá cambiarla.
+      </p>
+      <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-4 py-3 ring-1 ring-slate-200">
+        <code className="flex-1 text-lg font-semibold tracking-wider text-slate-900">{datos.claveTemporal}</code>
+        <Boton variante="secundario" onClick={copiar}>{copiada ? 'Copiada ✓' : 'Copiar'}</Boton>
+      </div>
+      <Aviso tipo="info">Esta contraseña no se volverá a mostrar. Si se pierde, usa «Restablecer clave».</Aviso>
+      <div className="flex justify-end"><Boton onClick={alCerrar}>Entendido</Boton></div>
+    </div>
+  )
+}

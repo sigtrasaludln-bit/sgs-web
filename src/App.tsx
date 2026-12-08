@@ -5,12 +5,14 @@ import Layout from './components/Layout'
 import { Aviso } from './components/ui'
 import { ApiError } from './lib/api'
 import { AuthProvider, useAuth } from './lib/auth'
+import Afiliados from './pages/Afiliados'
 import Aportes from './pages/Aportes'
 import CambiarClave from './pages/CambiarClave'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import Presente from './pages/Presente'
 import Tesoreria from './pages/Tesoreria'
+import Usuarios from './pages/Usuarios'
 
 const cliente = new QueryClient({
   defaultOptions: {
@@ -42,9 +44,11 @@ const router = createBrowserRouter([
     element: <Protegida><Layout /></Protegida>,
     children: [
       { index: true, element: <Inicio /> },
+      { path: 'afiliados', element: <Protegida permiso="AFILIADOS_FICHA:VER"><Afiliados /></Protegida> },
       { path: 'aportes', element: <Protegida permiso="APORTES:VER"><Aportes /></Protegida> },
       { path: 'presente', element: <Protegida permiso="APORTES:VER"><Presente /></Protegida> },
       { path: 'tesoreria', element: <Protegida permiso="TESORERIA:VER"><Tesoreria /></Protegida> },
+      { path: 'usuarios', element: <Protegida permiso="USUARIOS:VER"><Usuarios /></Protegida> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

@@ -6,9 +6,11 @@ type Enlace = { a: string; texto: string; permiso?: string }
 
 const ENLACES: Enlace[] = [
   { a: '/', texto: 'Inicio' },
+  { a: '/afiliados', texto: 'Afiliados', permiso: 'AFILIADOS_FICHA:VER' },
   { a: '/aportes', texto: 'Aportes', permiso: 'APORTES:VER' },
   { a: '/presente', texto: 'Presente Navideño', permiso: 'APORTES:VER' },
   { a: '/tesoreria', texto: 'Tesorería', permiso: 'TESORERIA:VER' },
+  { a: '/usuarios', texto: 'Usuarios', permiso: 'USUARIOS:VER' },
 ]
 
 export default function Layout() {
