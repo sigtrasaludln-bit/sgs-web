@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { useAuth } from '../lib/auth'
 import Sello from '../sitio/sello/Sello'
@@ -47,6 +48,7 @@ export default function Layout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3">
+            {sesion && <FotoSesion cargo={sesion.cargo} nombre={sesion.nombre} />}
             <div className="hidden text-right leading-tight sm:block">
               <p className="text-sm font-medium">{sesion?.nombre}</p>
               <p className="text-xs text-marca-100">{CARGOS[sesion?.cargo ?? ''] ?? sesion?.cargo}</p>
@@ -65,5 +67,24 @@ export default function Layout() {
         <Outlet />
       </main>
     </div>
+  )
+}
+
+/** Foto de quien inició sesión (la de su cargo); si no tiene, sus iniciales. Se recarga al cambiar la foto. */
+function FotoSesion({ cargo, nombre }: { cargo: string; nombre: string }) {
+  const [version, setVersion] = useState(0)
+  const [fallo, setFallo] = useState<number | null>(null)
+  useEffect(() => {
+    const alCambiar = () => setVersion((v) => v + 1)
+    addEventListener('foto-actualizada', alCambiar)
+    return () => removeEventListener('foto-actualizada', alCambiar)
+  }, [])
+  const iniciales = nombre.split(/\s+/).slice(0, 2).map((p) => p[0]).join('')
+  if (fallo === version) {
+    return <span className="grid size-9 flex-none place-items-center rounded-full bg-white/15 text-xs font-semibold ring-2 ring-oro-500" aria-hidden>{iniciales}</span>
+  }
+  return (
+    <img src={`/api/publico/fotos/${cargo}?v=${version}`} alt="" onError={() => setFallo(version)}
+      className="size-9 flex-none rounded-full object-cover ring-2 ring-oro-500" />
   )
 }

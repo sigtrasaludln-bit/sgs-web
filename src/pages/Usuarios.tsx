@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta } from '../components/ui'
+import { ImagenProtegida, ImagenSubida, type ValorImagen } from '../components/ImagenSubida'
 import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -18,10 +19,12 @@ export default function Usuarios() {
   const [verDesactivadas, setVerDesactivadas] = useState(false)
 
   const usuarios = useQuery({ queryKey: ['usuarios'], queryFn: () => api<Usuario[]>('/api/usuarios') })
+  const fotos = useQuery({ queryKey: ['usuarios-fotos'], queryFn: () => api<number[]>('/api/usuarios/fotos') })
+  const conFoto = new Set(fotos.data ?? [])
   const cargos = useQuery({ queryKey: ['cargos'], queryFn: () => api<Cargo[]>('/api/usuarios/cargos'), staleTime: Infinity })
   const nombreCargo = (c: string) => cargos.data?.find((x) => x.codigo === c)?.nombre ?? c
 
-  const refrescar = () => qc.invalidateQueries({ queryKey: ['usuarios'] })
+  const refrescar = () => { qc.invalidateQueries({ queryKey: ['usuarios'] }); qc.invalidateQueries({ queryKey: ['usuarios-fotos'] }) }
   const fallo = (e: unknown) => setMensaje({ tipo: 'error', texto: mensajeDeError(e) })
 
   const restablecer = useMutation({
@@ -75,8 +78,17 @@ export default function Usuarios() {
                 {usuarios.data.filter((u) => verDesactivadas || u.activo).map((u) => (
                   <tr key={u.id} className={u.activo ? '' : 'text-slate-400'}>
                     <td className="px-5 py-3">
-                      <span className="block font-medium text-slate-800">{u.nombreCompleto}</span>
-                      <span className="block text-xs text-slate-500">DNI {u.dni}{u.email ? ` · ${u.email}` : ''}</span>
+                      <div className="flex items-center gap-3">
+                        {conFoto.has(u.id)
+                          ? <ImagenProtegida ruta={`/api/usuarios/${u.id}/foto`} alt="" className="size-10 flex-none rounded-full object-cover ring-2 ring-oro-500" />
+                          : <span className="grid size-10 flex-none place-items-center rounded-full bg-marca-50 text-xs font-semibold text-marca-700 ring-1 ring-marca-600/20" aria-hidden>
+                              {u.nombreCompleto.split(/\s+/).slice(0, 2).map((p) => p[0]).join('')}
+                            </span>}
+                        <div>
+                          <span className="block font-medium text-slate-800">{u.nombreCompleto}</span>
+                          <span className="block text-xs text-slate-500">DNI {u.dni}{u.email ? ` · ${u.email}` : ''}</span>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-2 py-3">{nombreCargo(u.cargo)}</td>
                     <td className="space-x-1 px-2 py-3">
@@ -119,6 +131,7 @@ export default function Usuarios() {
           key={formulario && formulario !== 'nuevo' ? formulario.id : 'nuevo'}
           existente={formulario && formulario !== 'nuevo' ? formulario : null}
           cargos={cargos.data ?? []}
+          tieneFoto={formulario && formulario !== 'nuevo' ? conFoto.has(formulario.id) : false}
           alCerrar={() => setFormulario(null)}
           alCrear={(r) => { setClave({ titulo: 'Cuenta creada', datos: r }); refrescar() }}
           alEditar={() => { setMensaje({ tipo: 'exito', texto: 'Cuenta actualizada. Los cambios de cargo valen desde su próximo inicio de sesión.' }); refrescar() }}
@@ -132,9 +145,10 @@ export default function Usuarios() {
   )
 }
 
-function FormularioUsuario({ existente, cargos, alCerrar, alCrear, alEditar }: {
+function FormularioUsuario({ existente, cargos, tieneFoto, alCerrar, alCrear, alEditar }: {
   existente: Usuario | null
   cargos: Cargo[]
+  tieneFoto: boolean
   alCerrar: () => void
   alCrear: (r: ClaveTemporal) => void
   alEditar: () => void
@@ -143,14 +157,25 @@ function FormularioUsuario({ existente, cargos, alCerrar, alCrear, alEditar }: {
   const [nombre, setNombre] = useState(existente?.nombreCompleto ?? '')
   const [email, setEmail] = useState(existente?.email ?? '')
   const [cargo, setCargo] = useState(existente?.cargo ?? '')
+  const [foto, setFoto] = useState<ValorImagen>({ archivo: null, quitar: false })
   const [error, setError] = useState<string | null>(null)
 
   const guardar = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const datos = { nombreCompleto: nombre.trim(), email: email.trim() || null, cargo }
-      return existente
-        ? api(`/api/usuarios/${existente.id}`, { method: 'PUT', body: datos })
-        : api<ClaveTemporal>('/api/usuarios', { method: 'POST', body: { ...datos, dni } })
+      const r = existente
+        ? await api(`/api/usuarios/${existente.id}`, { method: 'PUT', body: datos })
+        : await api<ClaveTemporal>('/api/usuarios', { method: 'POST', body: { ...datos, dni } })
+      const id = existente?.id ?? (r as ClaveTemporal).usuario.id
+      if (foto.archivo) {
+        const fd = new FormData()
+        fd.append('foto', foto.archivo)
+        await api(`/api/usuarios/${id}/foto`, { method: 'POST', body: fd })
+      } else if (foto.quitar) {
+        await api(`/api/usuarios/${id}/foto`, { method: 'DELETE' })
+      }
+      if (foto.archivo || foto.quitar) dispatchEvent(new Event('foto-actualizada'))
+      return r
     },
     onSuccess: (r) => {
       alCerrar()
@@ -178,6 +203,9 @@ function FormularioUsuario({ existente, cargos, alCerrar, alCrear, alEditar }: {
         <option value="">Elige…</option>
         {cargos.map((c) => <option key={c.codigo} value={c.codigo}>{c.nombre}</option>)}
       </Selector>
+      <ImagenSubida etiqueta="Foto (opcional)" forma="circulo" maxBytes={1024 * 1024} valor={foto} alCambiar={setFoto}
+        rutaActual={existente && tieneFoto ? `/api/usuarios/${existente.id}/foto` : null}
+        ayuda="JPG o PNG de hasta 1 MB, de frente. Se muestra en la página pública junto a los comunicados de su cargo." />
       <div className="flex justify-end gap-2">
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
         <Boton type="submit" cargando={guardar.isPending} disabled={(!existente && dni.length !== 8) || !nombre.trim() || !cargo}>

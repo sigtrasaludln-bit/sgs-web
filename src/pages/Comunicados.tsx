@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { ImagenSubida, type ValorImagen } from '../components/ImagenSubida'
 import { TextoEnriquecido } from '../components/TextoEnriquecido'
-import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Tarjeta, Vacio } from '../components/ui'
+import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { fechaHora } from '../lib/formato'
+import { CARGOS, fechaHora } from '../lib/formato'
 
 type Comunicado = {
   id: number
@@ -17,11 +18,15 @@ type Comunicado = {
   publicadoEn: string | null
   creadoEn: string
   actualizadoEn: string
+  emisorCargo: string | null
+  tieneImagen: boolean
 }
+
+const MAX_IMAGEN = 2 * 1024 * 1024
 
 /** Redacción y publicación de comunicados para la web pública (Actas y Archivo, SG y SSG). */
 export default function Comunicados() {
-  const { tiene } = useAuth()
+  const { tiene, sesion } = useAuth()
   const qc = useQueryClient()
   const puedeEditar = tiene('COMUNICADOS:EDITAR')
   const [editando, setEditando] = useState<Comunicado | 'nuevo' | null>(null)
@@ -60,9 +65,11 @@ export default function Comunicados() {
                     <button onClick={() => setViendo(c)} className="text-left font-medium text-slate-900 hover:text-marca-700">{c.titulo}</button>
                     <Insignia valor={c.estado} />
                     {c.fijado && <span className="text-xs font-medium text-marca-700">📌 Fijado</span>}
+                    {c.tieneImagen && <span className="text-xs text-slate-500">🖼 Con imagen</span>}
                   </div>
                   {c.resumen && <p className="mt-1 text-sm text-slate-600">{c.resumen}</p>}
                   <p className="mt-1 text-xs text-slate-400">
+                    {c.emisorCargo ? `${CARGOS[c.emisorCargo] ?? c.emisorCargo} · ` : <span className="text-amber-700">Sin «Emitido por» (no muestra foto) · </span>}
                     {c.publicadoEn ? `Publicado ${fechaHora(c.publicadoEn)}` : `Creado ${fechaHora(c.creadoEn)}`} · Última edición {fechaHora(c.actualizadoEn)}
                   </p>
                 </div>
@@ -90,6 +97,7 @@ export default function Comunicados() {
         <FormularioComunicado
           key={editando && editando !== 'nuevo' ? editando.id : 'nuevo'}
           existente={editando && editando !== 'nuevo' ? editando : null}
+          cargoPorDefecto={sesion && CARGOS[sesion.cargo] ? sesion.cargo : ''}
           alCerrar={() => setEditando(null)}
           alGuardar={(texto) => { setMensaje({ tipo: 'exito', texto }); refrescar() }}
         />
@@ -107,18 +115,37 @@ export default function Comunicados() {
   )
 }
 
-function FormularioComunicado({ existente, alCerrar, alGuardar }: { existente: Comunicado | null; alCerrar: () => void; alGuardar: (texto: string) => void }) {
+function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar }: {
+  existente: Comunicado | null
+  cargoPorDefecto: string
+  alCerrar: () => void
+  alGuardar: (texto: string) => void
+}) {
   const [titulo, setTitulo] = useState(existente?.titulo ?? '')
   const [resumen, setResumen] = useState(existente?.resumen ?? '')
   const [contenido, setContenido] = useState(existente?.contenido ?? '')
   const [fijado, setFijado] = useState(existente?.fijado ?? false)
+  // Si aún no tiene quién lo emite (comunicados anteriores), se propone el cargo de quien edita
+  const [emisor, setEmisor] = useState(existente?.emisorCargo ?? cargoPorDefecto)
+  const [imagen, setImagen] = useState<ValorImagen>({ archivo: null, quitar: false })
   const [vista, setVista] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const guardar = useMutation({
-    mutationFn: () => {
-      const datos = { titulo: titulo.trim(), resumen: resumen.trim() || null, contenido, fijado }
-      return existente ? api(`/api/comunicados/${existente.id}`, { method: 'PUT', body: datos }) : api('/api/comunicados', { method: 'POST', body: datos })
+    mutationFn: async () => {
+      const datos = { titulo: titulo.trim(), resumen: resumen.trim() || null, contenido, fijado, emisorCargo: emisor || null }
+      const guardado = existente
+        ? await api<Comunicado>(`/api/comunicados/${existente.id}`, { method: 'PUT', body: datos })
+        : await api<Comunicado>('/api/comunicados', { method: 'POST', body: datos })
+      // La imagen va aparte, después de guardar el texto
+      if (imagen.archivo) {
+        const fd = new FormData()
+        fd.append('imagen', imagen.archivo)
+        await api(`/api/comunicados/${guardado.id}/imagen`, { method: 'POST', body: fd })
+      } else if (imagen.quitar) {
+        await api(`/api/comunicados/${guardado.id}/imagen`, { method: 'DELETE' })
+      }
+      return guardado
     },
     onSuccess: () => {
       alGuardar(existente?.estado === 'PUBLICADO' ? 'Cambios guardados: ya se ven en la página pública.' : 'Guardado como borrador. Publícalo cuando esté listo.')
@@ -151,6 +178,16 @@ function FormularioComunicado({ existente, alCerrar, alGuardar }: { existente: C
             className="block w-full rounded-lg border-0 px-3 py-2 font-mono text-sm shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
         )}
         <p className="mt-1 text-xs text-slate-500">Deja una línea en blanco entre párrafos. Formato: **negrita**, *cursiva*, listas con «- » y enlaces [texto](https://…).</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Selector etiqueta="Emitido por" name="emisor" value={emisor} onChange={(e) => setEmisor(e.target.value)}
+          ayuda="Su foto aparecerá junto al comunicado en la página pública.">
+          <option value="">Junta Directiva (sin foto)</option>
+          {Object.entries(CARGOS).map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}
+        </Selector>
+        <ImagenSubida etiqueta="Imagen (opcional)" maxBytes={MAX_IMAGEN} valor={imagen} alCambiar={setImagen}
+          rutaActual={existente?.tieneImagen ? `/api/comunicados/${existente.id}/imagen` : null}
+          ayuda="JPG o PNG de hasta 2 MB, horizontal. Solo se muestra en la página pública." />
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={fijado} onChange={(e) => setFijado(e.target.checked)} className="rounded border-slate-300" />

@@ -5,7 +5,7 @@ import { TextoEnriquecido } from '../components/TextoEnriquecido'
 import { useToast } from '../components/Toasts'
 import { SITIO } from './contenido'
 import Sello from './sello/Sello'
-import { comunicadoPublico, comunicadosPublicos, fechaLarga } from './publico'
+import { comunicadoPublico, comunicadosPublicos, fechaLarga, fotoDeEmisor, imagenDeComunicado } from './publico'
 
 export function ListaComunicados() {
   const q = useQuery({ queryKey: ['publico-comunicados'], queryFn: comunicadosPublicos })
@@ -108,7 +108,7 @@ export function DetalleComunicado() {
               </div>
               <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-balance md:text-4xl">{c.titulo}</h1>
               <p className="mt-4 text-sm text-marca-100 print:text-slate-600">
-                {fechaLarga(c.publicadoEn)} · Lectura de {minutosDeLectura(c.contenido)} min · Junta Directiva
+                {fechaLarga(c.publicadoEn)} · Lectura de {minutosDeLectura(c.contenido)} min · {c.emisor ?? 'Junta Directiva'}
               </p>
             </>
           )}
@@ -120,12 +120,20 @@ export function DetalleComunicado() {
           {c.resumen && (
             <p className="border-l-4 border-oro-500 pl-4 text-lg leading-relaxed text-marca-900">{c.resumen}</p>
           )}
+          {imagenDeComunicado(c) && (
+            <img src={imagenDeComunicado(c)!} alt="" className="mt-8 aspect-[16/9] w-full rounded-2xl object-cover shadow-sm ring-1 ring-slate-200" />
+          )}
           <div className="mt-8 [&_li]:text-base [&_p]:text-base">
             <TextoEnriquecido texto={c.contenido} />
           </div>
-          <div className="mt-10 border-t border-slate-200 pt-5">
-            <p className="font-semibold text-marca-900">Junta Directiva</p>
-            <p className="text-sm text-slate-500">{SITIO.nombre}</p>
+          <div className="mt-10 flex items-center gap-4 border-t border-slate-200 pt-5">
+            {fotoDeEmisor(c) && (
+              <img src={fotoDeEmisor(c)!} alt={`Foto de ${c.emisor}`} className="size-14 rounded-full object-cover ring-2 ring-oro-500" />
+            )}
+            <div>
+              <p className="font-semibold text-marca-900">{c.emisor ?? 'Junta Directiva'}</p>
+              <p className="text-sm text-slate-500">{SITIO.nombre}</p>
+            </div>
           </div>
           <div className="mt-8">
             <Compartir titulo={c.titulo} />

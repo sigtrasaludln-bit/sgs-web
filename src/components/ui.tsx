@@ -135,12 +135,13 @@ export function Campo({ etiqueta, ayuda, error, id, ...resto }: InputHTMLAttribu
   )
 }
 
-export function Selector({ etiqueta, id, children, ...resto }: SelectHTMLAttributes<HTMLSelectElement> & { etiqueta?: string }) {
+export function Selector({ etiqueta, ayuda, id, children, ...resto }: SelectHTMLAttributes<HTMLSelectElement> & { etiqueta?: string; ayuda?: string }) {
   const idCampo = id ?? resto.name
   return (
     <div>
       {etiqueta && <label htmlFor={idCampo} className="mb-1 block text-sm font-medium text-slate-700">{etiqueta}</label>}
       <select id={idCampo} {...resto} className={CAMPO}>{children}</select>
+      {ayuda && <p className="mt-1 text-xs text-slate-500">{ayuda}</p>}
     </div>
   )
 }

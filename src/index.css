@@ -105,6 +105,107 @@ html[data-intro="activo"] .cabecera-sitio {
   to { opacity: 1; filter: blur(0); transform: none; }
 }
 
+/* ===== Carrusel de comunicados (portada) ===== */
+.seccion-com {
+  position: relative;
+  overflow: hidden;
+  color: var(--color-marca-900);
+  background: #fff;
+}
+.seccion-com::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background: repeating-linear-gradient(115deg, #0b4da2 0 1px, transparent 1px 46px);
+  pointer-events: none;
+}
+.pista-com {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 6px 2px 14px;
+}
+.pista-com::-webkit-scrollbar { display: none; }
+.pista-com:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: 4px; border-radius: 16px; }
+/* Fondo azul marino que se desliza a la tarjeta bajo el mouse */
+.fondo-com {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 0;
+  height: 0;
+  background: radial-gradient(circle at 80% 0%, #0b4da2 0, transparent 55%), var(--color-marca-900);
+  border-radius: 16px;
+  box-shadow: 0 14px 34px -6px rgba(6, 30, 84, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.35s, height 0.35s, opacity 0.25s;
+}
+.fondo-com.on { opacity: 1; }
+.tarjeta-com {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 calc((100% - 48px) / 3);
+  min-width: 0;
+  scroll-snap-align: start;
+  padding: 28px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-marca-50);
+  box-shadow: inset 0 0 0 1px rgba(11, 77, 162, 0.12);
+  transition: color 0.3s 0.05s, background-color 0.3s;
+}
+@media (max-width: 980px) { .tarjeta-com { flex-basis: calc((100% - 24px) / 2); } }
+@media (max-width: 620px) { .tarjeta-com { flex-basis: 86%; padding: 22px; } }
+.tc-fecha { display: inline-block; padding-bottom: 14px; border-bottom: 2px solid var(--color-oro-500); }
+.tc-fecha b { display: block; font-size: 34px; font-weight: 600; line-height: 1; }
+.tc-fecha span { display: block; margin-top: 6px; font-size: 14px; opacity: 0.8; }
+.tc-titulo { margin-top: 14px; font-size: 21px; line-height: 1.25; font-weight: 700; transition: color 0.4s ease; }
+.tc-resumen { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.8s ease, opacity 0.6s ease; }
+.tc-resumen p { padding-top: 12px; font-size: 15px; line-height: 1.6; opacity: 0.9; }
+.tc-img { margin-top: 18px; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10; box-shadow: 0 8px 20px rgba(6, 30, 84, 0.18); }
+.tc-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s ease; }
+.tc-mas { margin-top: 16px; align-self: flex-end; font-size: 14px; font-weight: 700; display: inline-flex; gap: 6px; color: var(--color-marca-700); }
+.tc-mas i { font-style: normal; transition: transform 0.4s; }
+/* Tarjeta activa: azul marino, título dorado, resumen visible, imagen agrandada */
+.tarjeta-com.activa { color: #fff; background-color: transparent; box-shadow: none; }
+.tarjeta-com.activa .tc-titulo { color: var(--color-oro-300); }
+.tarjeta-com.activa .tc-resumen { max-height: 12rem; opacity: 1; }
+.tarjeta-com.activa .tc-img img { transform: scale(1.12); }
+.tarjeta-com.activa .tc-mas { color: var(--color-oro-300); }
+.tarjeta-com.activa .tc-mas i { transform: translateX(5px); }
+/* En pantallas táctiles: tarjeta clara y completa */
+@media (hover: none) {
+  .tarjeta-com .tc-titulo { color: var(--color-marca-700); }
+  .tarjeta-com .tc-resumen { max-height: 12rem; opacity: 1; }
+  .fondo-com { display: none; }
+}
+.flecha-com {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-marca-900);
+  box-shadow: 0 6px 22px 2px rgba(6, 30, 84, 0.22), inset 0 0 0 3px var(--color-oro-500);
+  transition: transform 0.2s, opacity 0.2s;
+  cursor: pointer;
+}
+.flecha-com:hover:not(:disabled) { transform: translateY(-50%) scale(1.08); }
+.flecha-com:disabled { opacity: 0.35; cursor: default; }
+@media (max-width: 620px) { .flecha-com { display: none; } }
+
 /* ===== Pie con burbujas (adaptado de «CSS Goey footer», licencia MIT) ===== */
 .pie-burbujas-capa {
   position: absolute;
@@ -135,6 +236,7 @@ html[data-intro="activo"] .cabecera-sitio {
 @media (prefers-reduced-motion: reduce) {
   .pie-burbuja { display: none; }
   .titulo-letras .letra { opacity: 1; filter: none; transform: none; }
+  .pista-com { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

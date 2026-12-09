@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { useAlDesplazar, progresoDe, suave, tramo, useRevelar } from './animaciones'
+import CarruselComunicados from './CarruselComunicados'
 import { SITIO } from './contenido'
 import { comunicadosPublicos, documentosPublicos, fechaLarga, TIPOS_DOC, type ComunicadoPublico } from './publico'
 import { FIGURAS_ABRAZO, prefiereQuieto } from './sello/datos'
@@ -178,28 +179,20 @@ export default function Portada() {
         </div>
       )}
 
-      {/* Comunicados */}
-      <section className="mx-auto max-w-6xl px-4 py-20">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="revela text-sm font-semibold uppercase tracking-wider text-marca-700">Comunicados</p>
-            <h2 className="revela titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900" style={d(1)}>Lo último del sindicato</h2>
+      {/* Comunicados: carrusel, 3 a la vez; las flechas recorren los anteriores */}
+      <section className="seccion-com">
+        <div className="relative mx-auto max-w-6xl px-4 py-16 md:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="revela text-sm font-semibold uppercase tracking-wider text-marca-700">Comunicados</p>
+              <h2 className="revela titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900" style={d(1)}>Lo último del sindicato</h2>
+            </div>
+            <Link to="/comunicados" className="text-sm font-semibold text-marca-700 hover:underline">Ver todos →</Link>
           </div>
-          <Link to="/comunicados" className="hidden text-sm font-semibold text-marca-700 hover:underline sm:block">Ver todos →</Link>
-        </div>
-        {comunicados.isLoading && <p className="text-sm text-slate-500">Cargando…</p>}
-        {comunicados.data?.length === 0 && <p className="text-sm text-slate-500">Pronto publicaremos nuestros comunicados aquí.</p>}
-        {comunicados.error && <p className="text-sm text-slate-500">No pudimos cargar los comunicados. Intenta más tarde.</p>}
-        <div className="grid gap-5 md:grid-cols-3">
-          {recientes.map((x, n) => (
-            <Link key={x.id} to={`/comunicados/${x.id}`} style={d(n + 2)}
-              className="revela group flex flex-col rounded-2xl bg-marca-50 p-6 ring-1 ring-slate-200 hover:-translate-y-1 hover:bg-white hover:shadow-[0_16px_40px_-16px_rgba(11,77,162,0.35)]">
-              <p className="text-xs text-slate-500">{fechaLarga(x.publicadoEn)}</p>
-              <p className="mt-2 text-lg font-semibold leading-snug text-marca-900 group-hover:text-marca-700">{x.titulo}</p>
-              {x.resumen && <p className="mt-2 flex-1 text-sm text-slate-600">{x.resumen}</p>}
-              <p className="mt-4 text-sm font-semibold text-marca-700">Leer más →</p>
-            </Link>
-          ))}
+          {comunicados.isLoading && <p className="mt-8 text-sm text-slate-500">Cargando…</p>}
+          {comunicados.data?.length === 0 && <p className="mt-8 text-sm text-slate-500">Pronto publicaremos nuestros comunicados aquí.</p>}
+          {comunicados.error && <p className="mt-8 text-sm text-slate-500">No pudimos cargar los comunicados. Intenta más tarde.</p>}
+          {!!comunicados.data?.length && <CarruselComunicados comunicados={comunicados.data.slice(0, 12)} />}
         </div>
       </section>
 

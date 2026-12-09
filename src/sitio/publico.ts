@@ -1,6 +1,13 @@
 import { api } from '../lib/api'
 
-export type ComunicadoPublico = { id: number; titulo: string; resumen: string | null; contenido: string; fijado: boolean; publicadoEn: string }
+export type ComunicadoPublico = {
+  id: number; titulo: string; resumen: string | null; contenido: string; fijado: boolean; publicadoEn: string
+  /** Secretaría que lo emite (código y nombre) */
+  emisorCargo: string | null; emisor: string | null
+  tieneImagen: boolean; tieneFotoEmisor: boolean
+}
+export const imagenDeComunicado = (c: ComunicadoPublico) => (c.tieneImagen ? `/api/publico/comunicados/${c.id}/imagen` : null)
+export const fotoDeEmisor = (c: ComunicadoPublico) => (c.tieneFotoEmisor && c.emisorCargo ? `/api/publico/fotos/${c.emisorCargo}` : null)
 export type DocumentoPublico = { id: number; tipo: string; numero: string | null; titulo: string; fechaDocumento: string; descripcion: string | null; tieneArchivo: boolean }
 
 // Peticiones sin token: la página pública no usa la sesión.

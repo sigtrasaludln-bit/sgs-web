@@ -87,6 +87,12 @@ export async function api<T>(ruta: string, opciones: Opciones = {}): Promise<T> 
   return (texto ? JSON.parse(texto) : undefined) as T
 }
 
+/** Trae una imagen protegida (con la sesión) y devuelve una URL local para mostrarla. Liberar con URL.revokeObjectURL. */
+export async function urlDeImagen(ruta: string): Promise<string> {
+  const respuesta = await peticion(ruta)
+  return URL.createObjectURL(await respuesta.blob())
+}
+
 /** Descarga un archivo protegido (Excel, comprobante) y lo guarda con su nombre. */
 export async function descargar(ruta: string, nombrePorDefecto: string): Promise<void> {
   const respuesta = await peticion(ruta)
