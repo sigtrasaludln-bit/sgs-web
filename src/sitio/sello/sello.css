@@ -1,0 +1,104 @@
+/* Sello institucional. El tamaño lo da el ancho del contenedor (unidades cqw). */
+.sello {
+  --sello-borde: #e6a817;
+  --sello-texto: #061e54;
+  --sello-interno: #0b4da2;
+  --sello-marca: #0b4da2;
+  --sello-sub: #061e54;
+  --sello-halo: #fff;
+  position: relative;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  flex: none;
+}
+.sello-oscuro {
+  --sello-texto: #fff;
+  --sello-interno: #f7d154;
+  --sello-marca: #fff;
+  --sello-sub: #f7d154;
+  --sello-halo: rgba(6, 30, 84, 0.9);
+}
+.sello-borde {
+  position: absolute;
+  border-radius: 50%;
+  border: max(1.5px, 0.7cqw) solid var(--sello-borde);
+}
+.sello-borde.b1 { inset: 8%; border-left-color: transparent; border-right-color: transparent; }
+.sello-borde.b2 { inset: 10%; border-top-color: transparent; border-bottom-color: transparent; }
+.sello-borde.b3 { inset: 15%; border-left-color: transparent; border-right-color: transparent; }
+.sello-mini .b2 { display: none; }
+.sello-mini .b1 { inset: 2%; }
+.sello-mini .b3 { inset: 2%; border-color: var(--sello-borde); border-left-color: var(--sello-borde); border-right-color: var(--sello-borde); opacity: 0.35; }
+
+.sello-anillo { position: absolute; top: 50%; left: 50%; width: 0; height: 0; }
+.sello-ranura { position: absolute; top: 0; left: 0; width: 0; height: 0; transform: rotate(calc(var(--i) * 360deg / var(--n))); }
+.sello-letra {
+  position: absolute;
+  display: block;
+  width: 1.2em;
+  margin-left: -0.6em;
+  text-align: center;
+  line-height: 1;
+  font-weight: 900;
+  color: var(--sello-texto);
+}
+.sello-anillo.externo .sello-letra { font-size: 5.2cqw; top: -47cqw; }
+.sello-anillo.interno .sello-letra { font-size: 5.6cqw; top: -31cqw; color: var(--sello-interno); }
+
+.sello-abrazo { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.sello-rueda { position: absolute; inset: 0; }
+.sello-rueda img { position: absolute; display: block; max-width: none; user-select: none; }
+
+.sello-centro {
+  position: absolute;
+  inset: 25%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.sello-marca {
+  display: inline-flex;
+  font-size: 5.6cqw;
+  letter-spacing: 0.06em;
+  color: var(--sello-marca);
+  text-shadow: 0 0 2px var(--sello-halo), 0 0 4px var(--sello-halo), 0 0 8px var(--sello-halo);
+}
+.sello-marca span, .sello-sub span { display: inline-block; }
+.sello-sub {
+  display: inline-flex;
+  margin-top: 1.2cqw;
+  font-size: 3cqw;
+  letter-spacing: 0.14em;
+  perspective: 800px;
+  color: var(--sello-sub);
+  text-shadow: 0 0 2px var(--sello-halo), 0 0 4px var(--sello-halo), 0 0 8px var(--sello-halo);
+}
+
+/* Movimiento (solo variante animada y si la persona no pidió reducirlo) */
+@media (prefers-reduced-motion: no-preference) {
+  .sello-animado .b1 { animation: sello-giro 2s linear reverse infinite; }
+  .sello-animado .b2 { animation: sello-giro 2s linear infinite; }
+  .sello-animado .b3 { animation: sello-giro 1s linear infinite; }
+  .sello-animado .externo { animation: sello-giro 40s linear infinite; }
+  .sello-animado .interno { animation: sello-giro 28s linear infinite reverse; }
+  .sello-animado .sello-letra {
+    animation: sello-latido 5s ease-in-out infinite, sello-parpadeo 5s linear infinite;
+    animation-delay: calc(var(--i) * 0.12s);
+  }
+  .sello-animado .sello-centro { animation: sello-pop 3s ease-in-out infinite; }
+  .sello-animado .sello-sub span { opacity: 0; animation: sello-voltear 0.95s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+}
+@keyframes sello-giro { to { transform: rotate(360deg); } }
+@keyframes sello-latido { 0%, 50%, 100% { transform: scale(1); } 25% { transform: scale(0.7); } 75% { transform: scale(1.3); } }
+@keyframes sello-parpadeo { 0%, 100% { opacity: 0.85; } 25% { opacity: 0.55; } 75% { opacity: 1; } }
+@keyframes sello-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes sello-voltear {
+  0% { transform: rotateY(-100deg) translateY(40px); opacity: 0; }
+  40% { transform: rotateY(30deg) translateY(-18px); }
+  70% { transform: rotateY(-12deg) translateY(8px); }
+  100% { transform: none; opacity: 1; }
+}

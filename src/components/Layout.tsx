@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../lib/auth'
+import Sello from '../sitio/sello/Sello'
 import { CARGOS } from '../lib/formato'
 
 type Enlace = { a: string; texto: string; permiso?: string }
@@ -22,10 +23,10 @@ export default function Layout() {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-10 border-b border-marca-900/20 bg-marca-800 text-white">
+      <header className="sticky top-0 z-10 border-b-[3px] border-oro-500 bg-marca-900 text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-lg bg-white/15 text-xs font-bold">SGS</span>
+            <Sello variante="mini" tema="oscuro" className="w-9" />
             <div className="leading-tight">
               <p className="text-sm font-semibold">SIGTRASALUD</p>
               <p className="text-xs text-marca-100">Lima Norte</p>
@@ -38,7 +39,7 @@ export default function Layout() {
                 to={e.a}
                 end={e.a === '/panel'}
                 className={({ isActive }) =>
-                  `whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white/15 text-white' : 'text-marca-100 hover:bg-white/10 hover:text-white'}`
+                  `whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white/15 text-white shadow-[inset_0_-2px_0_var(--color-oro-300)]' : 'text-marca-100 hover:bg-white/10 hover:text-white'}`
                 }
               >
                 {e.texto}

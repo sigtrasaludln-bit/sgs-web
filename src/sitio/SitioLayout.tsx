@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { SITIO } from './contenido'
+import Sello from './sello/Sello'
 
 const ANIO = new Date().getFullYear()
 
@@ -8,9 +9,9 @@ export function Marca({ claro = false }: { claro?: boolean }) {
     <Link to="/" className="flex items-center gap-3">
       {SITIO.logo
         ? <img src={SITIO.logo} alt="" className="size-10 rounded-lg object-contain" />
-        : <span className={`grid size-10 place-items-center rounded-lg text-xs font-black tracking-tight ${claro ? 'bg-white/15 text-white' : 'bg-marca-700 text-white'}`}>SGS</span>}
+        : <Sello variante="mini" tema={claro ? 'oscuro' : 'claro'} className="w-11" />}
       <span className="leading-tight">
-        <span className={`block text-base font-bold ${claro ? 'text-white' : 'text-slate-900'}`}>SIGTRASALUD</span>
+        <span className={`block text-base font-bold ${claro ? 'text-white' : 'text-marca-900'}`}>SIGTRASALUD</span>
         <span className={`block text-xs ${claro ? 'text-marca-100' : 'text-slate-500'}`}>Lima Norte</span>
       </span>
     </Link>
@@ -19,10 +20,10 @@ export function Marca({ claro = false }: { claro?: boolean }) {
 
 export default function SitioLayout() {
   const enlace = ({ isActive }: { isActive: boolean }) =>
-    `rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? 'text-marca-800' : 'text-slate-600 hover:text-slate-900'}`
+    `rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? 'text-marca-700' : 'text-slate-600 hover:text-marca-900'}`
   return (
     <div className="min-h-dvh bg-white">
-      <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/90 backdrop-blur">
+      <header className="cabecera-sitio sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Marca />
           <nav aria-label="Sitio" className="hidden items-center gap-1 md:flex">
@@ -38,7 +39,7 @@ export default function SitioLayout() {
         </div>
       </header>
       <Outlet />
-      <footer className="bg-marca-900 text-marca-100">
+      <footer className="border-t-4 border-oro-500 bg-marca-900 text-marca-100">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div className="space-y-3">
             <Marca claro />

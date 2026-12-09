@@ -3,17 +3,18 @@ import { useNavigate } from 'react-router'
 import { Aviso, Boton, Campo } from '../components/ui'
 import { mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import Sello from '../sitio/sello/Sello'
 
 export function MarcoAcceso({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <div className="grid min-h-dvh place-items-center bg-gradient-to-br from-marca-900 via-marca-800 to-slate-900 px-4 py-10">
+    <div className="grid min-h-dvh place-items-center bg-[radial-gradient(circle_at_50%_30%,#0B4DA2_0,#061E54_65%)] px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center text-white">
-          <span className="mx-auto grid size-12 place-items-center rounded-xl bg-white/15 text-sm font-bold">SGS</span>
-          <p className="mt-3 text-lg font-semibold">SIGTRASALUD Lima Norte</p>
+          <Sello tema="oscuro" className="sello-aparece mx-auto w-40" />
+          <p className="mt-2 text-lg font-semibold">SIGTRASALUD Lima Norte</p>
           <p className="text-sm text-marca-100">Sistema de Gestión Sindical</p>
         </div>
-        <div className="rounded-2xl bg-white p-6 shadow-xl">
+        <div className="rounded-2xl border-t-4 border-oro-500 bg-white p-6 shadow-xl">
           <h1 className="mb-5 text-base font-semibold text-slate-900">{titulo}</h1>
           {children}
         </div>
