@@ -1,8 +1,21 @@
+import type { CSSProperties } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { SITIO } from './contenido'
 import Sello from './sello/Sello'
 
 const ANIO = new Date().getFullYear()
+
+// Burbujas del pie: posiciones fijas (generadas una vez con una semilla) para que no cambien en cada render.
+function generarBurbujas(n: number) {
+  let s = 20261209
+  const azar = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648)
+  const r = (a: number, b: number) => a + azar() * (b - a)
+  return Array.from({ length: n }, () => ({
+    '--s': `${r(2, 6).toFixed(2)}rem`, '--d': `${r(5, 9).toFixed(2)}rem`, '--x': `${r(-5, 105).toFixed(1)}%`,
+    '--t': `${r(2, 4).toFixed(2)}s`, '--r': `${(-r(2, 4)).toFixed(2)}s`,
+  }) as CSSProperties)
+}
+const BURBUJAS = generarBurbujas(24)
 
 export function Marca({ claro = false }: { claro?: boolean }) {
   return (
@@ -22,7 +35,8 @@ export default function SitioLayout() {
   const enlace = ({ isActive }: { isActive: boolean }) =>
     `rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? 'text-marca-700' : 'text-slate-600 hover:text-marca-900'}`
   return (
-    <div className="min-h-dvh bg-white">
+    // flex + flex-1: con poco contenido, el pie igual queda pegado abajo de la pantalla.
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
       <header className="cabecera-sitio sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
           <Marca />
@@ -46,8 +60,23 @@ export default function SitioLayout() {
       </header>
       {/* Al cambiar de página, empieza arriba (y al volver atrás, recupera donde estabas) */}
       <ScrollRestoration />
-      <Outlet />
-      <footer className="border-t-4 border-oro-500 bg-marca-900 text-marca-100">
+      <div className="flex-1">
+        <Outlet />
+      </div>
+      {/* Pie con burbujas: adaptado de «CSS Goey footer» de Zed Dash (codepen.io/z-/pen/zYxdRQy), licencia MIT */}
+      <footer className="pie-burbujas relative z-[1] mt-16 text-marca-100">
+        <div className="pie-burbujas-capa" aria-hidden>
+          {BURBUJAS.map((estilo, i) => <div key={i} className="pie-burbuja" style={estilo} />)}
+        </div>
+        <svg width="0" height="0" className="absolute" aria-hidden focusable="false">
+          <defs>
+            <filter id="pie-gota">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+              <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" />
+            </filter>
+          </defs>
+        </svg>
+        <div className="relative z-[2] bg-marca-900">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div className="space-y-3">
             <Marca claro />
@@ -55,7 +84,7 @@ export default function SitioLayout() {
             {SITIO.registro && <p className="max-w-sm text-xs text-marca-100/80">{SITIO.registro}</p>}
           </div>
           <div className="text-sm">
-            <p className="mb-2 font-semibold text-white">Secciones</p>
+            <p className="mb-2 font-semibold text-oro-300">Secciones</p>
             <ul className="space-y-1.5">
               <li><a href="/#nosotros" className="hover:text-white">Nosotros</a></li>
               <li><a href="/#afiliate" className="hover:text-white">Cómo afiliarse</a></li>
@@ -65,7 +94,7 @@ export default function SitioLayout() {
             </ul>
           </div>
           <div className="text-sm">
-            <p className="mb-2 font-semibold text-white">Directiva</p>
+            <p className="mb-2 font-semibold text-oro-300">Directiva</p>
             <Link to="/ingresar" className="hover:text-white">Acceso al sistema →</Link>
             <p className="mt-4 text-xs text-marca-100/70">
               Tus datos personales están protegidos conforme a la Ley N.° 29733. Solo la Junta Directiva accede a ellos.
@@ -73,6 +102,7 @@ export default function SitioLayout() {
           </div>
         </div>
         <p className="border-t border-white/10 py-4 text-center text-xs text-marca-100/70">© {ANIO} {SITIO.nombre}</p>
+        </div>
       </footer>
     </div>
   )

@@ -16,16 +16,47 @@ const FLOTANTES: [number, number, number, number, number][] = [
   [1, 6, 8, 0.35, 150], [4, 80, 10, -0.25, 120], [6, 88, 62, 0.5, 170], [8, 10, 72, -0.4, 110], [2, 46, 88, 0.2, 90],
 ]
 
-function TextoPortada({ destacado }: { destacado?: ComunicadoPublico }) {
+const LINEAS_TITULO = ['Unidos por nuestros derechos', 'y por una salud digna']
+const MS_POR_LETRA = 40
+
+/** Título que aparece letra por letra (con desenfoque) cuando se le agrega la clase "animar". */
+function TituloLetras() {
+  let n = 0
+  return (
+    <h1 id="titulo-portada" className="titulo-letras mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
+      {/* Los lectores de pantalla leen la frase completa, no letra por letra */}
+      <span className="sr-only">{LINEAS_TITULO.join(' ')}</span>
+      <span aria-hidden>
+        {LINEAS_TITULO.map((linea, li) => (
+          <span key={li} className="block">
+            {linea.split(' ').map((palabra, pi) => (
+              <span key={pi}>
+                {pi > 0 && ' '}
+                <span className="inline-block whitespace-nowrap">
+                  {[...palabra].map((letra, i) => (
+                    <span key={i} className="letra" style={{ animationDelay: `${n++ * MS_POR_LETRA}ms` }}>{letra}</span>
+                  ))}
+                </span>
+              </span>
+            ))}
+          </span>
+        ))}
+      </span>
+    </h1>
+  )
+}
+
+function TextoPortada({ destacado, animado = false }: { destacado?: ComunicadoPublico; animado?: boolean }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 text-center">
       <span data-h className="inline-block rounded-full px-3 py-1 text-xs font-medium tracking-wide text-oro-300 ring-1 ring-oro-500/70">
         Sindicato General de Trabajadores de Salud · DIRIS Lima Norte
       </span>
-      <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight text-balance md:text-6xl">
-        <span data-h className="block">Unidos por nuestros derechos</span>
-        <span data-h className="block">y por una salud digna</span>
-      </h1>
+      {animado ? <TituloLetras /> : (
+        <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight text-balance md:text-6xl">
+          {LINEAS_TITULO.map((l) => <span key={l} className="block">{l}</span>)}
+        </h1>
+      )}
       <p data-h className="mx-auto mt-5 max-w-xl text-lg text-marca-100">{SITIO.lema}.</p>
       <div data-h className="mt-8 flex flex-wrap justify-center gap-3">
         <a href="#afiliate" className="rounded-lg bg-white px-5 py-3 text-sm font-semibold text-marca-900 shadow hover:bg-marca-50">Cómo afiliarte</a>
@@ -92,6 +123,9 @@ export default function Portada() {
         el.style.opacity = String(q)
         el.style.transform = `translateY(${(1 - q) * 60}px)`
       })
+      // El título aparece letra por letra cuando la ventana del sello ya mostró la portada.
+      const titulo = h.querySelector('#titulo-portada')
+      if (titulo && p >= 0.6) titulo.classList.add('animar')
       if (pista.current) pista.current.style.opacity = String(1 - tramo(p, 0, 0.08))
       document.documentElement.dataset.intro = p > 0.85 ? 'fin' : 'activo'
     }
@@ -134,7 +168,7 @@ export default function Portada() {
               </div>
             </div>
             <div ref={heroe} className="absolute inset-0 z-[4] grid grid-cols-[minmax(0,1fr)] place-items-center text-white" style={{ background: FONDO_PORTADA, clipPath: 'circle(0px at 50% 50%)' }}>
-              <TextoPortada destacado={recientes[0]} />
+              <TextoPortada destacado={recientes[0]} animado />
             </div>
             <div ref={pista} className="absolute bottom-7 left-1/2 z-[5] flex -translate-x-1/2 flex-col items-center gap-2 text-xs uppercase tracking-widest text-marca-100" aria-hidden>
               <span className="pista-raton" />

@@ -91,7 +91,50 @@ html[data-intro="activo"] .cabecera-sitio {
   animation: sello-aparece 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* Título de la portada letra por letra (se activa con la clase "animar") */
+.titulo-letras .letra {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(12px);
+  transform: translateY(24px);
+}
+.titulo-letras.animar .letra {
+  animation: letra-aparece 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes letra-aparece {
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+
+/* ===== Pie con burbujas (adaptado de «CSS Goey footer», licencia MIT) ===== */
+.pie-burbujas-capa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1rem;
+  background: var(--color-marca-900);
+  filter: url("#pie-gota");
+}
+.pie-burbuja {
+  position: absolute;
+  left: var(--x, 50%);
+  background: var(--color-marca-900);
+  border-radius: 100%;
+  transform: translate(-50%, 100%);
+  animation: pie-tam var(--t, 4s) ease-in infinite var(--r, 0s), pie-sube var(--t, 4s) ease-in infinite var(--r, 0s);
+}
+@keyframes pie-tam {
+  0%, 75% { width: var(--s, 4rem); height: var(--s, 4rem); }
+  100% { width: 0; height: 0; }
+}
+@keyframes pie-sube {
+  0% { bottom: -4rem; }
+  100% { bottom: var(--d, 8rem); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .pie-burbuja { display: none; }
+  .titulo-letras .letra { opacity: 1; filter: none; transform: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
