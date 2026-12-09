@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Aviso, Boton, Campo, Selector } from '../components/ui'
 import { ApiError, mensajeDeError } from '../lib/api'
@@ -83,6 +83,12 @@ export default function ConsultaAfiliado() {
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [enviando, setEnviando] = useState(false)
   const [resultado, setResultado] = useState<ConsultaResponse | null>(null)
+  const tarjeta = useRef<HTMLDivElement>(null)
+
+  // En el celular la tarjeta queda más abajo: al mostrar el resultado o un error, la trae a la vista.
+  useEffect(() => {
+    if (resultado || error) tarjeta.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [resultado, error])
 
   function limpiar() {
     setDocumento(''); setMes(''); setAnio(''); setCelular4('')
@@ -129,7 +135,7 @@ export default function ConsultaAfiliado() {
           <Link to="/" className="mt-6 inline-block text-sm font-semibold text-marca-700 hover:underline">← Volver al inicio</Link>
         </div>
 
-        <div className="rounded-2xl border-t-4 border-oro-500 bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <div ref={tarjeta} className="scroll-mt-24 rounded-2xl border-t-4 border-oro-500 bg-white p-6 shadow-sm ring-1 ring-slate-200">
           {resultado ? (
             <Resultado r={resultado} salir={() => setResultado(null)} />
           ) : (

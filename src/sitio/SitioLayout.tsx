@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { SITIO } from './contenido'
 import Sello from './sello/Sello'
 
@@ -44,6 +44,8 @@ export default function SitioLayout() {
           </div>
         </div>
       </header>
+      {/* Al cambiar de página, empieza arriba (y al volver atrás, recupera donde estabas) */}
+      <ScrollRestoration />
       <Outlet />
       <footer className="border-t-4 border-oro-500 bg-marca-900 text-marca-100">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr]">

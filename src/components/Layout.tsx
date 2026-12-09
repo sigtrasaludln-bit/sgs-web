@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { useAuth } from '../lib/auth'
 import Sello from '../sitio/sello/Sello'
 import { CARGOS } from '../lib/formato'
@@ -61,6 +61,7 @@ export default function Layout() {
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8">
+        <ScrollRestoration />
         <Outlet />
       </main>
     </div>

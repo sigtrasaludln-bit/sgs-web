@@ -89,19 +89,31 @@ export function FiltroLista({ etiqueta, todos, opciones, seleccion, alCambiar }:
       </button>
 
       {abierto && (
+        // En celular: fondo oscuro detrás, para tocar fuera y cerrar.
+        <div aria-hidden className="fixed inset-0 z-40 bg-slate-900/40 sm:hidden" onClick={() => setAbierto(false)} />
+      )}
+      {abierto && (
+        // En celular: panel centrado arriba, de borde a borde, para que no se salga de la pantalla
+        // ni lo tape el teclado. En computadora: desplegable bajo el botón.
         <div role="dialog" aria-label={`Filtrar por ${etiqueta}`}
-          className="absolute right-0 z-20 mt-1 w-80 rounded-xl bg-white p-3 shadow-xl ring-1 ring-slate-200">
+          className="fixed inset-x-3 top-16 z-50 flex max-h-[calc(100dvh-5rem)] flex-col rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-slate-200 sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:z-20 sm:mt-1 sm:max-h-none sm:w-80 sm:rounded-xl sm:p-3 sm:shadow-xl">
+          <div className="mb-3 flex items-center justify-between sm:hidden">
+            <p className="text-base font-semibold text-marca-900">Filtrar por {etiqueta}</p>
+            <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar"
+              className="grid size-9 place-items-center rounded-full text-xl text-slate-500 hover:bg-slate-100">×</button>
+          </div>
           <input
             type="search"
-            autoFocus
+            // En celular no abre el teclado de inmediato: primero se ve la lista.
+            autoFocus={window.matchMedia('(pointer: fine)').matches}
             placeholder="Buscar"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') aceptar() }}
             className="mb-2 block w-full rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600"
           />
-          <div className="max-h-72 overflow-y-auto rounded-lg ring-1 ring-slate-100">
-            <label className="flex cursor-pointer items-center gap-2 border-b border-slate-100 px-3 py-2 text-sm font-medium hover:bg-slate-50">
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-lg ring-1 ring-slate-100 sm:max-h-72 sm:flex-none">
+            <label className="flex cursor-pointer items-center gap-3 border-b border-slate-100 px-3 py-3 text-sm font-medium hover:bg-slate-50 sm:gap-2 sm:py-2">
               <input
                 type="checkbox"
                 checked={todosVisiblesMarcados}
@@ -113,7 +125,7 @@ export function FiltroLista({ etiqueta, todos, opciones, seleccion, alCambiar }:
             </label>
             {visibles.length === 0 && <p className="px-3 py-4 text-center text-sm text-slate-500">Sin coincidencias</p>}
             {visibles.map((o) => (
-              <label key={o.valor} className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm hover:bg-slate-50">
+              <label key={o.valor} className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-slate-50 sm:gap-2 sm:py-1.5">
                 <input
                   type="checkbox"
                   checked={marcados.has(o.valor)}
@@ -125,15 +137,15 @@ export function FiltroLista({ etiqueta, todos, opciones, seleccion, alCambiar }:
               </label>
             ))}
           </div>
-          <div className="mt-3 flex items-center justify-between">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <button type="button" onClick={() => { alCambiar([]); setAbierto(false) }} className="text-sm text-slate-500 hover:text-slate-700">
               Quitar filtro
             </button>
             <div className="flex gap-2">
               <button type="button" onClick={() => setAbierto(false)}
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">Cancelar</button>
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 sm:py-1.5">Cancelar</button>
               <button type="button" onClick={aceptar} disabled={busqueda.trim() ? !algunoVisibleMarcado : marcados.size === 0}
-                className="rounded-lg bg-marca-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-marca-800 disabled:opacity-50">Aceptar</button>
+                className="rounded-lg bg-marca-700 px-4 py-2 text-sm font-medium text-white hover:bg-marca-800 disabled:opacity-50 sm:px-3 sm:py-1.5">Aceptar</button>
             </div>
           </div>
         </div>
