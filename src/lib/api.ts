@@ -71,7 +71,8 @@ async function peticion(ruta: string, opciones: Opciones = {}): Promise<Response
     } catch {
       // respuesta sin cuerpo JSON
     }
-    if (respuesta.status === 401 && !opciones.token && obtenerToken()) {
+    // Solo cierra la sesión si la petición usó el token de la sesión (no en la página pública).
+    if (respuesta.status === 401 && opciones.token === undefined && obtenerToken()) {
       alNoAutorizado()
     }
     throw new ApiError(respuesta.status, detalle || MENSAJES[respuesta.status] || `Error ${respuesta.status}`, errores)

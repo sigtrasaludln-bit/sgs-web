@@ -1,0 +1,164 @@
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
+import { Aviso, Boton, Campo, Selector } from '../components/ui'
+import { ApiError, mensajeDeError } from '../lib/api'
+import { enSoles, MESES, MESES_LARGOS } from '../lib/formato'
+import { consultarAfiliado, fechaLarga, type ConsultaResponse, type MesConsulta } from './publico'
+
+/**
+ * Consulta del afiliado, sin cuenta: se identifica con su documento, el mes y año en que se afilió
+ * y los últimos 4 dígitos de su celular. No se guarda nada en el navegador.
+ */
+
+const ESTILO_MES: Record<MesConsulta['situacion'], { clase: string; texto: string }> = {
+  CUMPLIDO: { clase: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20', texto: 'Al día' },
+  EXONERADO: { clase: 'bg-marca-50 text-marca-800 ring-marca-600/20', texto: 'Exonerado' },
+  PENDIENTE: { clase: 'bg-amber-50 text-amber-800 ring-amber-600/30', texto: 'Pendiente' },
+  SIN_REGISTRO: { clase: 'bg-amber-50 text-amber-800 ring-amber-600/30', texto: 'Sin registro' },
+}
+
+function Resultado({ r, salir }: { r: ConsultaResponse; salir: () => void }) {
+  const tarjeta = {
+    ACREDITA: {
+      clase: 'bg-emerald-50 ring-emerald-600/20 text-emerald-900',
+      titulo: r.entregado ? `Ya recibiste tu Presente Navideño ${r.anio}` : `Te corresponde el Presente Navideño ${r.anio}`,
+      texto: r.entregado && r.entregadoEn
+        ? `Lo recibiste el ${fechaLarga(r.entregadoEn)}.`
+        : `Tus aportes de ${MESES_LARGOS[r.mesInicio - 1].toLowerCase()} a ${MESES_LARGOS[r.mesFin - 1].toLowerCase()} están completos.`,
+    },
+    DEBE: {
+      clase: 'bg-amber-50 ring-amber-600/30 text-amber-900',
+      titulo: `Te falta regularizar ${enSoles(r.deuda)}`,
+      texto: 'Puedes ponerte al día antes de la entrega. Acércate a tu delegado o a la Junta Directiva. Los casos especiales los evalúa la Secretaría General.',
+    },
+    NO_RECIBE: {
+      clase: 'bg-slate-50 ring-slate-300 text-slate-800',
+      titulo: 'Figuras como desafiliado',
+      texto: 'Si crees que es un error, comunícate con la Junta Directiva.',
+    },
+  }[r.estado]
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-2xl font-bold text-marca-900">Hola, {r.nombre}</p>
+        <p className="text-sm text-slate-500">{r.establecimiento}</p>
+      </div>
+      <div className={`rounded-2xl p-5 ring-1 ${tarjeta.clase}`}>
+        <p className="text-lg font-semibold">{tarjeta.titulo}</p>
+        <p className="mt-1 text-sm">{tarjeta.texto}</p>
+      </div>
+      {r.estado !== 'NO_RECIBE' && (
+        <div>
+          <p className="mb-3 text-sm font-semibold text-marca-900">Tus aportes {r.anio}</p>
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {r.meses.map((m) => {
+              const e = ESTILO_MES[m.situacion]
+              return (
+                <li key={m.mes} className={`rounded-xl px-3 py-2 ring-1 ${e.clase}`}>
+                  <p className="text-sm font-semibold">{MESES[m.mes - 1]}</p>
+                  <p className="text-xs">{e.texto}{m.monto > 0 ? ` · ${enSoles(m.monto)}` : ''}</p>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+      <p className="text-xs text-slate-500">
+        Solo te mostramos tu nombre y tu situación de aportes. Tus datos están protegidos conforme a la Ley N.° 29733.
+      </p>
+      <Boton variante="secundario" onClick={salir}>Salir de la consulta</Boton>
+    </div>
+  )
+}
+
+const ANIO_ACTUAL = new Date().getFullYear()
+
+export default function ConsultaAfiliado() {
+  const [documento, setDocumento] = useState('')
+  const [mes, setMes] = useState('')
+  const [anio, setAnio] = useState('')
+  const [celular4, setCelular4] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [errores, setErrores] = useState<Record<string, string>>({})
+  const [enviando, setEnviando] = useState(false)
+  const [resultado, setResultado] = useState<ConsultaResponse | null>(null)
+
+  function limpiar() {
+    setDocumento(''); setMes(''); setAnio(''); setCelular4('')
+  }
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    const doc = documento.replace(/\D/g, '')
+    const faltan: Record<string, string> = {}
+    if (doc.length < 8 || doc.length > 12) faltan.documento = 'Escribe tu DNI (8 dígitos) o Carnet de Extranjería.'
+    if (!mes) faltan.mes = 'Elige el mes.'
+    const a = Number(anio)
+    if (!anio || a < 1980 || a > ANIO_ACTUAL) faltan.anio = 'Escribe el año.'
+    if (!/^\d{4}$/.test(celular4)) faltan.celular4 = 'Escribe 4 dígitos.'
+    setErrores(faltan)
+    if (Object.keys(faltan).length) return
+    setEnviando(true)
+    try {
+      const r = await consultarAfiliado({ documento: doc, mesAfiliacion: Number(mes), anioAfiliacion: a, celular4 })
+      limpiar()
+      setResultado(r)
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 0 ? 'No pudimos conectarnos. Intenta en unos minutos.' : mensajeDeError(err))
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <main className="bg-marca-50">
+      <div className="mx-auto grid max-w-5xl gap-10 px-4 py-14 md:grid-cols-[1fr_1.1fr] md:py-20">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-marca-700">Afiliados</p>
+          <h1 className="titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900">Consulta tu Presente Navideño</h1>
+          <p className="mt-5 text-slate-700">
+            Revisa si te corresponde el presente de este año y si tienes meses por regularizar. No necesitas cuenta ni contraseña.
+          </p>
+          <ul className="mt-5 space-y-2 text-sm text-slate-600">
+            <li>• Usamos tres datos que solo tú y el sindicato conocen.</li>
+            <li>• Si tu celular cambió, pide a tu delegado que lo actualice.</li>
+            <li>• Por seguridad, tras varios intentos fallidos la consulta se bloquea unos minutos.</li>
+          </ul>
+          <Link to="/" className="mt-6 inline-block text-sm font-semibold text-marca-700 hover:underline">← Volver al inicio</Link>
+        </div>
+
+        <div className="rounded-2xl border-t-4 border-oro-500 bg-white p-6 shadow-sm ring-1 ring-slate-200">
+          {resultado ? (
+            <Resultado r={resultado} salir={() => setResultado(null)} />
+          ) : (
+            <form onSubmit={enviar} className="space-y-4" noValidate>
+              {error && <Aviso>{error}</Aviso>}
+              <Campo etiqueta="DNI o Carnet de Extranjería" name="documento" inputMode="numeric" autoComplete="off"
+                maxLength={12} value={documento} onChange={(e) => setDocumento(e.target.value)} error={errores.documento} />
+              <fieldset>
+                <legend className="mb-1 block text-sm font-medium text-slate-700">¿Cuándo te afiliaste?</legend>
+                <div className="grid grid-cols-[1.4fr_1fr] gap-3">
+                  <Selector name="mes" aria-label="Mes de afiliación" value={mes} onChange={(e) => setMes(e.target.value)}>
+                    <option value="">Mes</option>
+                    {MESES_LARGOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+                  </Selector>
+                  <input name="anio" aria-label="Año de afiliación" inputMode="numeric" maxLength={4} placeholder="Año"
+                    value={anio} onChange={(e) => setAnio(e.target.value.replace(/\D/g, ''))}
+                    className="block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-marca-600" />
+                </div>
+                {(errores.mes || errores.anio) && <p className="mt-1 text-xs text-red-600">{errores.mes ?? errores.anio}</p>}
+                <p className="mt-1 text-xs text-slate-500">Si no lo recuerdas, pregúntale a tu delegado.</p>
+              </fieldset>
+              <Campo etiqueta="Últimos 4 dígitos de tu celular" name="celular4" inputMode="numeric" autoComplete="off"
+                maxLength={4} value={celular4} onChange={(e) => setCelular4(e.target.value.replace(/\D/g, ''))} error={errores.celular4}
+                ayuda="El celular que registraste en el sindicato." />
+              <Boton type="submit" cargando={enviando} className="w-full">Consultar</Boton>
+            </form>
+          )}
+        </div>
+      </div>
+    </main>
+  )
+}

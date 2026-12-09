@@ -8,6 +8,15 @@ export const comunicadosPublicos = () => api<ComunicadoPublico[]>('/api/publico/
 export const comunicadoPublico = (id: string) => api<ComunicadoPublico>(`/api/publico/comunicados/${id}`, { token: '' })
 export const documentosPublicos = () => api<DocumentoPublico[]>('/api/publico/documentos', { token: '' })
 
+export type ConsultaRequest = { documento: string; mesAfiliacion: number; anioAfiliacion: number; celular4: string }
+export type MesConsulta = { mes: number; situacion: 'CUMPLIDO' | 'EXONERADO' | 'PENDIENTE' | 'SIN_REGISTRO'; monto: number }
+export type ConsultaResponse = {
+  nombre: string; establecimiento: string; anio: number; mesInicio: number; mesFin: number
+  estado: 'ACREDITA' | 'DEBE' | 'NO_RECIBE'; deuda: number; meses: MesConsulta[]; entregado: boolean; entregadoEn: string | null
+}
+export const consultarAfiliado = (datos: ConsultaRequest) =>
+  api<ConsultaResponse>('/api/publico/consulta', { method: 'POST', body: datos, token: '' })
+
 export const TIPOS_DOC: Record<string, string> = { ACTA: 'Acta', RESOLUCION: 'Resolución', CONVENIO: 'Convenio', OFICIO: 'Oficio', INFORME: 'Informe', OTRO: 'Documento' }
 
 export function fechaLarga(iso: string): string {

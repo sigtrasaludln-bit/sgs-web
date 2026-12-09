@@ -24,7 +24,7 @@ export default function SitioLayout() {
   return (
     <div className="min-h-dvh bg-white">
       <header className="cabecera-sitio sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
           <Marca />
           <nav aria-label="Sitio" className="hidden items-center gap-1 md:flex">
             <NavLink to="/" end className={enlace}>Inicio</NavLink>
@@ -32,10 +32,16 @@ export default function SitioLayout() {
             <a href="/#afiliate" className={enlace({ isActive: false })}>Afíliate</a>
             <NavLink to="/comunicados" className={enlace}>Comunicados</NavLink>
             <a href="/#documentos" className={enlace({ isActive: false })}>Documentos</a>
+            <NavLink to="/consulta" className={enlace}>Mi consulta</NavLink>
           </nav>
-          <Link to="/ingresar" className="rounded-lg bg-marca-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-marca-800">
-            Acceso directiva
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link to="/consulta" className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-marca-700 ring-1 ring-marca-600/30 hover:bg-marca-50 md:hidden">
+              Mi consulta
+            </Link>
+            <Link to="/ingresar" className="whitespace-nowrap rounded-lg bg-marca-700 px-2.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-marca-800 sm:px-4">
+              <span className="sm:hidden">Directiva</span><span className="hidden sm:inline">Acceso directiva</span>
+            </Link>
+          </div>
         </div>
       </header>
       <Outlet />
@@ -53,6 +59,7 @@ export default function SitioLayout() {
               <li><a href="/#afiliate" className="hover:text-white">Cómo afiliarse</a></li>
               <li><Link to="/comunicados" className="hover:text-white">Comunicados</Link></li>
               <li><a href="/#documentos" className="hover:text-white">Documentos</a></li>
+              <li><Link to="/consulta" className="hover:text-white">Consulta tu Presente Navideño</Link></li>
             </ul>
           </div>
           <div className="text-sm">

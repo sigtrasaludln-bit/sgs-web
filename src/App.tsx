@@ -19,6 +19,7 @@ import Presente from './pages/Presente'
 import Tesoreria from './pages/Tesoreria'
 import Usuarios from './pages/Usuarios'
 import { DetalleComunicado, ListaComunicados } from './sitio/ComunicadosPublicos'
+import ConsultaAfiliado from './sitio/ConsultaAfiliado'
 import Portada from './sitio/Portada'
 import SitioLayout from './sitio/SitioLayout'
 
@@ -53,6 +54,7 @@ const router = createBrowserRouter([
       { index: true, element: <Portada /> },
       { path: 'comunicados', element: <ListaComunicados /> },
       { path: 'comunicados/:id', element: <DetalleComunicado /> },
+      { path: 'consulta', element: <ConsultaAfiliado /> },
     ],
   },
   { path: '/ingresar', element: <SoloSinSesion><Login /></SoloSinSesion> },

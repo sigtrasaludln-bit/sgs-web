@@ -190,9 +190,10 @@ export default function Portada() {
             <p className="text-sm font-semibold uppercase tracking-wider text-marca-700">Beneficio</p>
             <h3 className="mt-1 text-2xl font-bold text-marca-900">{SITIO.presente.titulo}</h3>
             <p className="mt-4 text-slate-700">{SITIO.presente.texto}</p>
-            <div className="mt-6 rounded-xl bg-marca-50 p-4 text-sm text-marca-900 ring-1 ring-marca-600/20">
-              <strong>Pronto:</strong> podrás consultar aquí, de forma segura, si te corresponde el presente y si tienes meses pendientes.
-            </div>
+            <Link to="/consulta" className="mt-6 flex items-center justify-between gap-3 rounded-xl bg-marca-700 px-4 py-3 text-sm font-semibold text-white hover:bg-marca-800">
+              Consulta si te corresponde y si tienes meses pendientes
+              <span aria-hidden>→</span>
+            </Link>
           </div>
         </div>
       </section>
