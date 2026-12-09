@@ -37,7 +37,7 @@ export default function SitioLayout() {
   return (
     // flex + flex-1: con poco contenido, el pie igual queda pegado abajo de la pantalla.
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
-      <header className="cabecera-sitio sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 backdrop-blur">
+      <header className="cabecera-sitio print:hidden sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
           <Marca />
           <nav aria-label="Sitio" className="hidden items-center gap-1 md:flex">
@@ -64,7 +64,7 @@ export default function SitioLayout() {
         <Outlet />
       </div>
       {/* Pie con burbujas: adaptado de «CSS Goey footer» de Zed Dash (codepen.io/z-/pen/zYxdRQy), licencia MIT */}
-      <footer className="pie-burbujas relative z-[1] mt-16 text-marca-100">
+      <footer className="pie-burbujas print:hidden relative z-[1] mt-16 text-marca-100">
         <div className="pie-burbujas-capa" aria-hidden>
           {BURBUJAS.map((estilo, i) => <div key={i} className="pie-burbuja" style={estilo} />)}
         </div>

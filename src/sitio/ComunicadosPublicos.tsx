@@ -1,21 +1,25 @@
 import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { TextoEnriquecido } from '../components/TextoEnriquecido'
+import { useToast } from '../components/Toasts'
+import { SITIO } from './contenido'
+import Sello from './sello/Sello'
 import { comunicadoPublico, comunicadosPublicos, fechaLarga } from './publico'
 
 export function ListaComunicados() {
   const q = useQuery({ queryKey: ['publico-comunicados'], queryFn: comunicadosPublicos })
   return (
     <main className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">Comunicados</h1>
+      <h1 className="titulo-seccion text-3xl font-bold tracking-tight text-marca-900">Comunicados</h1>
       {q.isLoading && <p className="mt-6 text-sm text-slate-500">Cargando…</p>}
       {q.data?.length === 0 && <p className="mt-6 text-sm text-slate-500">Aún no hay comunicados publicados.</p>}
       <ul className="mt-8 space-y-4">
         {q.data?.map((c) => (
           <li key={c.id}>
             <Link to={`/comunicados/${c.id}`} className="block rounded-2xl p-6 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:shadow">
-              <p className="text-xs text-slate-500">{c.fijado && <span className="mr-2 font-semibold text-marca-700">Importante ·</span>}{fechaLarga(c.publicadoEn)}</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">{c.titulo}</p>
+              <p className="text-xs text-slate-500">{c.fijado && <span className="mr-2 rounded-full bg-oro-500 px-2 py-0.5 font-bold text-marca-900">Importante</span>}{fechaLarga(c.publicadoEn)}</p>
+              <p className="mt-2 text-lg font-semibold text-marca-900">{c.titulo}</p>
               {c.resumen && <p className="mt-1 text-sm text-slate-600">{c.resumen}</p>}
             </Link>
           </li>
@@ -25,23 +29,124 @@ export function ListaComunicados() {
   )
 }
 
+function minutosDeLectura(texto: string) {
+  const palabras = texto.trim().split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.round(palabras / 200))
+}
+
+/** Barra dorada arriba de la pantalla que muestra cuánto se ha leído. */
+function BarraLectura() {
+  const barra = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    let id = 0
+    const actualizar = () => {
+      id = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      if (barra.current) barra.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`
+    }
+    const programar = () => { if (!id) id = requestAnimationFrame(actualizar) }
+    actualizar()
+    addEventListener('scroll', programar, { passive: true })
+    addEventListener('resize', programar)
+    return () => { removeEventListener('scroll', programar); removeEventListener('resize', programar); cancelAnimationFrame(id) }
+  }, [])
+  return <div ref={barra} aria-hidden className="fixed inset-x-0 top-0 z-40 h-1 origin-left scale-x-0 bg-oro-500 print:hidden" />
+}
+
+function Compartir({ titulo }: { titulo: string }) {
+  const avisar = useToast()
+  const url = window.location.href
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(url)
+      avisar({ tipo: 'exito', titulo: 'Enlace copiado' })
+    } catch {
+      avisar({ tipo: 'info', titulo: 'Copia el enlace desde la barra de direcciones' })
+    }
+  }
+  const boton = 'inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition'
+  return (
+    <div className="flex flex-wrap gap-2 print:hidden">
+      <a href={`https://wa.me/?text=${encodeURIComponent(`${titulo} – SIGTRASALUD Lima Norte\n${url}`)}`} target="_blank" rel="noopener noreferrer"
+        className={`${boton} bg-marca-700 text-white hover:bg-marca-800`}>
+        <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z" /></svg>
+        Compartir por WhatsApp
+      </a>
+      <button type="button" onClick={copiar} className={`${boton} text-marca-700 ring-1 ring-inset ring-marca-600/30 hover:bg-marca-50`}>Copiar enlace</button>
+      <button type="button" onClick={() => window.print()} className={`${boton} text-marca-700 ring-1 ring-inset ring-marca-600/30 hover:bg-marca-50`}>Imprimir</button>
+    </div>
+  )
+}
+
 export function DetalleComunicado() {
   const { id = '' } = useParams()
   const q = useQuery({ queryKey: ['publico-comunicado', id], queryFn: () => comunicadoPublico(id), retry: false })
+  const todos = useQuery({ queryKey: ['publico-comunicados'], queryFn: comunicadosPublicos })
+  const otros = (todos.data ?? []).filter((c) => String(c.id) !== id).slice(0, 3)
+  const c = q.data
+
   return (
-    <main className="mx-auto max-w-3xl px-4 py-14">
-      <Link to="/comunicados" className="text-sm font-semibold text-marca-700 hover:underline">← Todos los comunicados</Link>
-      {q.isLoading && <p className="mt-6 text-sm text-slate-500">Cargando…</p>}
-      {q.error && <p className="mt-6 text-slate-600">Este comunicado no existe o ya no está publicado.</p>}
-      {q.data && (
-        <article className="mt-6">
-          <p className="text-sm text-slate-500">{fechaLarga(q.data.publicadoEn)}</p>
-          <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-slate-900">{q.data.titulo}</h1>
-          {q.data.resumen && <p className="mt-4 text-lg text-slate-600">{q.data.resumen}</p>}
-          <div className="mt-8 border-t border-slate-200 pt-8 [&_p]:text-base [&_li]:text-base">
-            <TextoEnriquecido texto={q.data.contenido} />
+    <main>
+      <BarraLectura />
+      {/* Membrete */}
+      <header className="border-b-[3px] border-oro-500 bg-marca-900 text-white print:border-b-2 print:bg-white print:text-marca-900">
+        <div className="mx-auto max-w-3xl px-4 pb-10 pt-8">
+          <div className="flex items-center justify-between gap-3">
+            <Link to="/comunicados" className="text-sm font-semibold text-marca-100 hover:text-white print:hidden">← Todos los comunicados</Link>
+            <div className="hidden items-center gap-2 text-sm print:flex">
+              <Sello variante="mini" className="w-10" /> SIGTRASALUD Lima Norte · Comunicado
+            </div>
+          </div>
+          {q.isLoading && <p className="mt-8 text-marca-100">Cargando…</p>}
+          {q.error && <p className="mt-8 text-marca-100">Este comunicado no existe o ya no está publicado.</p>}
+          {c && (
+            <>
+              <div className="mt-8 flex flex-wrap items-center gap-2">
+                <Sello variante="mini" tema="oscuro" className="w-9 print:hidden" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-marca-100 print:text-marca-700">Comunicado</span>
+                {c.fijado && <span className="rounded-full bg-oro-500 px-2.5 py-0.5 text-xs font-bold text-marca-900">Importante</span>}
+              </div>
+              <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-balance md:text-4xl">{c.titulo}</h1>
+              <p className="mt-4 text-sm text-marca-100 print:text-slate-600">
+                {fechaLarga(c.publicadoEn)} · Lectura de {minutosDeLectura(c.contenido)} min · Junta Directiva
+              </p>
+            </>
+          )}
+        </div>
+      </header>
+
+      {c && (
+        <article className="mx-auto max-w-3xl px-4 py-10">
+          {c.resumen && (
+            <p className="border-l-4 border-oro-500 pl-4 text-lg leading-relaxed text-marca-900">{c.resumen}</p>
+          )}
+          <div className="mt-8 [&_li]:text-base [&_p]:text-base">
+            <TextoEnriquecido texto={c.contenido} />
+          </div>
+          <div className="mt-10 border-t border-slate-200 pt-5">
+            <p className="font-semibold text-marca-900">Junta Directiva</p>
+            <p className="text-sm text-slate-500">{SITIO.nombre}</p>
+          </div>
+          <div className="mt-8">
+            <Compartir titulo={c.titulo} />
           </div>
         </article>
+      )}
+
+      {c && otros.length > 0 && (
+        <section className="bg-marca-50 print:hidden">
+          <div className="mx-auto max-w-3xl px-4 py-12">
+            <p className="text-sm font-semibold uppercase tracking-wider text-marca-700">Otros comunicados</p>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              {otros.map((o) => (
+                <Link key={o.id} to={`/comunicados/${o.id}`} className="group rounded-xl bg-white p-4 ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md">
+                  <p className="text-xs text-slate-500">{fechaLarga(o.publicadoEn)}</p>
+                  <p className="mt-1 font-semibold leading-snug text-marca-900 group-hover:text-marca-700">{o.titulo}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
       )}
     </main>
   )
