@@ -11,28 +11,28 @@ import { consultarAfiliado, fechaLarga, type ConsultaResponse, type MesConsulta 
  */
 
 const ESTILO_MES: Record<MesConsulta['situacion'], { clase: string; texto: string }> = {
-  CUMPLIDO: { clase: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20', texto: 'Al día' },
-  EXONERADO: { clase: 'bg-marca-50 text-marca-800 ring-marca-600/20', texto: 'Exonerado' },
-  PENDIENTE: { clase: 'bg-amber-50 text-amber-800 ring-amber-600/30', texto: 'Pendiente' },
-  SIN_REGISTRO: { clase: 'bg-amber-50 text-amber-800 ring-amber-600/30', texto: 'Sin registro' },
+  CUMPLIDO: { clase: 'bg-emerald-50 noche:bg-emerald-400/10 text-emerald-800 noche:text-emerald-300 ring-emerald-600/20', texto: 'Al día' },
+  EXONERADO: { clase: 'bg-marca-50 noche:bg-marca-900 text-marca-800 noche:text-[#7DB8F2] ring-marca-600/20', texto: 'Exonerado' },
+  PENDIENTE: { clase: 'bg-amber-50 noche:bg-amber-400/10 text-amber-800 noche:text-amber-300 ring-amber-600/30', texto: 'Pendiente' },
+  SIN_REGISTRO: { clase: 'bg-amber-50 noche:bg-amber-400/10 text-amber-800 noche:text-amber-300 ring-amber-600/30', texto: 'Sin registro' },
 }
 
 function Resultado({ r, salir }: { r: ConsultaResponse; salir: () => void }) {
   const tarjeta = {
     ACREDITA: {
-      clase: 'bg-emerald-50 ring-emerald-600/20 text-emerald-900',
+      clase: 'bg-emerald-50 noche:bg-emerald-400/10 ring-emerald-600/20 text-emerald-900 noche:text-emerald-200',
       titulo: r.entregado ? `Ya recibiste tu Presente Navideño ${r.anio}` : `Te corresponde el Presente Navideño ${r.anio}`,
       texto: r.entregado && r.entregadoEn
         ? `Lo recibiste el ${fechaLarga(r.entregadoEn)}.`
         : `Tus aportes de ${MESES_LARGOS[r.mesInicio - 1].toLowerCase()} a ${MESES_LARGOS[r.mesFin - 1].toLowerCase()} están completos.`,
     },
     DEBE: {
-      clase: 'bg-amber-50 ring-amber-600/30 text-amber-900',
+      clase: 'bg-amber-50 noche:bg-amber-400/10 ring-amber-600/30 text-amber-900 noche:text-amber-200',
       titulo: `Te falta regularizar ${enSoles(r.deuda)}`,
       texto: 'Puedes ponerte al día antes de la entrega. Acércate a tu delegado o a la Junta Directiva. Los casos especiales los evalúa la Secretaría General.',
     },
     NO_RECIBE: {
-      clase: 'bg-slate-50 ring-slate-300 text-slate-800',
+      clase: 'bg-slate-50 noche:bg-white/5 ring-slate-300 noche:ring-white/20 text-slate-800 noche:text-[#E6EEF8]',
       titulo: 'Figuras como desafiliado',
       texto: 'Si crees que es un error, comunícate con la Junta Directiva.',
     },
@@ -41,8 +41,8 @@ function Resultado({ r, salir }: { r: ConsultaResponse; salir: () => void }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-2xl font-bold text-marca-900">Hola, {r.nombre}</p>
-        <p className="text-sm text-slate-500">{r.establecimiento}</p>
+        <p className="text-2xl font-bold text-marca-900 noche:text-[#E6EEF8]">Hola, {r.nombre}</p>
+        <p className="text-sm text-slate-500 noche:text-[#A9BCD6]">{r.establecimiento}</p>
       </div>
       <div className={`rounded-2xl p-5 ring-1 ${tarjeta.clase}`}>
         <p className="text-lg font-semibold">{tarjeta.titulo}</p>
@@ -50,7 +50,7 @@ function Resultado({ r, salir }: { r: ConsultaResponse; salir: () => void }) {
       </div>
       {r.estado !== 'NO_RECIBE' && (
         <div>
-          <p className="mb-3 text-sm font-semibold text-marca-900">Tus aportes {r.anio}</p>
+          <p className="mb-3 text-sm font-semibold text-marca-900 noche:text-[#E6EEF8]">Tus aportes {r.anio}</p>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {r.meses.map((m) => {
               const e = ESTILO_MES[m.situacion]
@@ -64,7 +64,7 @@ function Resultado({ r, salir }: { r: ConsultaResponse; salir: () => void }) {
           </ul>
         </div>
       )}
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500 noche:text-[#A9BCD6]">
         Solo te mostramos tu nombre y tu situación de aportes. Tus datos están protegidos conforme a la Ley N.° 29733.
       </p>
       <Boton variante="secundario" onClick={salir}>Salir de la consulta</Boton>
@@ -119,23 +119,23 @@ export default function ConsultaAfiliado() {
   }
 
   return (
-    <main className="bg-marca-50">
+    <main className="bg-marca-50 noche:bg-marca-900">
       <div className="mx-auto grid max-w-5xl gap-10 px-4 py-14 md:grid-cols-[1fr_1.1fr] md:py-20">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-marca-700">Afiliados</p>
-          <h1 className="titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900">Consulta tu Presente Navideño</h1>
-          <p className="mt-5 text-slate-700">
+          <p className="text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Afiliados</p>
+          <h1 className="titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8]">Consulta tu Presente Navideño</h1>
+          <p className="mt-5 text-slate-700 noche:text-[#E6EEF8]">
             Revisa si te corresponde el presente de este año y si tienes meses por regularizar. No necesitas cuenta ni contraseña.
           </p>
-          <ul className="mt-5 space-y-2 text-sm text-slate-600">
+          <ul className="mt-5 space-y-2 text-sm text-slate-600 noche:text-[#A9BCD6]">
             <li>• Usamos tres datos que solo tú y el sindicato conocen.</li>
             <li>• Si tu celular cambió, pide a tu delegado que lo actualice.</li>
             <li>• Por seguridad, tras varios intentos fallidos la consulta se bloquea unos minutos.</li>
           </ul>
-          <Link to="/" className="mt-6 inline-block text-sm font-semibold text-marca-700 hover:underline">← Volver al inicio</Link>
+          <Link to="/" className="mt-6 inline-block text-sm font-semibold text-marca-700 noche:text-[#7DB8F2] hover:underline">← Volver al inicio</Link>
         </div>
 
-        <div ref={tarjeta} className="scroll-mt-24 rounded-2xl border-t-4 border-oro-500 bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <div ref={tarjeta} className="scroll-mt-24 rounded-2xl border-t-4 border-oro-500 bg-white noche:bg-[#0A2560] p-6 shadow-sm ring-1 ring-slate-200 noche:ring-white/10">
           {resultado ? (
             <Resultado r={resultado} salir={() => setResultado(null)} />
           ) : (
@@ -144,7 +144,7 @@ export default function ConsultaAfiliado() {
               <Campo etiqueta="DNI o Carnet de Extranjería" name="documento" inputMode="numeric" autoComplete="off"
                 maxLength={12} value={documento} onChange={(e) => setDocumento(e.target.value)} error={errores.documento} />
               <fieldset>
-                <legend className="mb-1 block text-sm font-medium text-slate-700">¿Cuándo te afiliaste?</legend>
+                <legend className="mb-1 block text-sm font-medium text-slate-700 noche:text-[#E6EEF8]">¿Cuándo te afiliaste?</legend>
                 <div className="grid grid-cols-[1.4fr_1fr] gap-3">
                   <Selector name="mes" aria-label="Mes de afiliación" value={mes} onChange={(e) => setMes(e.target.value)}>
                     <option value="">Mes</option>
@@ -152,10 +152,10 @@ export default function ConsultaAfiliado() {
                   </Selector>
                   <input name="anio" aria-label="Año de afiliación" inputMode="numeric" maxLength={4} placeholder="Año"
                     value={anio} onChange={(e) => setAnio(e.target.value.replace(/\D/g, ''))}
-                    className="block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-marca-600" />
+                    className="block w-full rounded-lg border-0 bg-white noche:bg-[#0A2560] px-3 py-2 text-sm text-slate-900 noche:text-[#E6EEF8] shadow-sm ring-1 ring-inset ring-slate-300 noche:ring-white/20 placeholder:text-slate-400 noche:placeholder:text-[#7f93b3] focus:ring-2 focus:ring-inset focus:ring-marca-600" />
                 </div>
-                {(errores.mes || errores.anio) && <p className="mt-1 text-xs text-red-600">{errores.mes ?? errores.anio}</p>}
-                <p className="mt-1 text-xs text-slate-500">Si no lo recuerdas, pregúntale a tu delegado.</p>
+                {(errores.mes || errores.anio) && <p className="mt-1 text-xs text-red-600 noche:text-red-400">{errores.mes ?? errores.anio}</p>}
+                <p className="mt-1 text-xs text-slate-500 noche:text-[#A9BCD6]">Si no lo recuerdas, pregúntale a tu delegado.</p>
               </fieldset>
               <Campo etiqueta="Últimos 4 dígitos de tu celular" name="celular4" inputMode="numeric" autoComplete="off"
                 maxLength={4} value={celular4} onChange={(e) => setCelular4(e.target.value.replace(/\D/g, ''))} error={errores.celular4}

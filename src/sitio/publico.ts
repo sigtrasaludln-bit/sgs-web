@@ -30,3 +30,6 @@ export function fechaLarga(iso: string): string {
   const d = iso.length === 10 ? new Date(`${iso}T12:00:00`) : new Date(iso)
   return d.toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Lima' })
 }
+
+/** Cifras públicas (solo totales, sin datos personales). */
+export const estadisticasPublicas = () => api<{ afiliadosActivos: number }>('/api/publico/estadisticas', { token: '' })

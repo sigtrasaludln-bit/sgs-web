@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { SITIO } from './contenido'
 import Sello from './sello/Sello'
+import InterruptorModo from './InterruptorModo'
+import { useModo } from './modo'
 
 const ANIO = new Date().getFullYear()
 
@@ -23,21 +25,22 @@ export function Marca({ claro = false }: { claro?: boolean }) {
       {SITIO.logo
         ? <img src={SITIO.logo} alt="" className="size-10 rounded-lg object-contain" />
         : <Sello variante="mini" tema={claro ? 'oscuro' : 'claro'} className="w-11" />}
-      <span className="leading-tight">
-        <span className={`block text-base font-bold ${claro ? 'text-white' : 'text-marca-900'}`}>SIGTRASALUD</span>
-        <span className={`block text-xs ${claro ? 'text-marca-100' : 'text-slate-500'}`}>Lima Norte</span>
+      <span className={`leading-tight ${claro ? "" : "max-[400px]:hidden"}`}>
+        <span className={`block text-base font-bold ${claro ? 'text-white' : 'text-marca-900 noche:text-[#E6EEF8]'}`}>SIGTRASALUD</span>
+        <span className={`block text-xs ${claro ? 'text-marca-100' : 'text-slate-500 noche:text-[#A9BCD6]'}`}>Lima Norte</span>
       </span>
     </Link>
   )
 }
 
 export default function SitioLayout() {
+  const [modo, cambiarModo] = useModo()
   const enlace = ({ isActive }: { isActive: boolean }) =>
-    `rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? 'text-marca-700' : 'text-slate-600 hover:text-marca-900'}`
+    `rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? 'text-marca-700 noche:text-[#7DB8F2]' : 'text-slate-600 noche:text-[#A9BCD6] hover:text-marca-900 noche:hover:text-white'}`
   return (
     // flex + flex-1: con poco contenido, el pie igual queda pegado abajo de la pantalla.
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
-      <header className="cabecera-sitio print:hidden sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 backdrop-blur">
+    <div data-modo={modo} className="flex min-h-dvh flex-col overflow-x-clip bg-white transition-colors duration-500 noche:bg-[#030F2E] noche:[color-scheme:dark]">
+      <header className="cabecera-sitio print:hidden sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 noche:bg-[#030F2E]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
           <Marca />
           <nav aria-label="Sitio" className="hidden items-center gap-1 md:flex">
@@ -49,7 +52,8 @@ export default function SitioLayout() {
             <NavLink to="/consulta" className={enlace}>Mi consulta</NavLink>
           </nav>
           <div className="flex items-center gap-2">
-            <Link to="/consulta" className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-marca-700 ring-1 ring-marca-600/30 hover:bg-marca-50 md:hidden">
+            <InterruptorModo modo={modo} alCambiar={cambiarModo} />
+            <Link to="/consulta" className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-marca-700 noche:text-[#7DB8F2] ring-1 ring-marca-600/30 noche:ring-[#7DB8F2]/40 hover:bg-marca-50 noche:hover:bg-white/5 md:hidden">
               Mi consulta
             </Link>
             <Link to="/ingresar" className="whitespace-nowrap rounded-lg bg-marca-700 px-2.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-marca-800 sm:px-4">

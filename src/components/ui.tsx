@@ -4,7 +4,7 @@ type Variante = 'primario' | 'secundario' | 'peligro' | 'fantasma'
 
 const VARIANTES: Record<Variante, string> = {
   primario: 'bg-marca-700 text-white hover:bg-marca-800 focus-visible:outline-marca-700',
-  secundario: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus-visible:outline-slate-400',
+  secundario: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus-visible:outline-slate-400 noche:bg-white/5 noche:text-[#E6EEF8] noche:ring-white/20 noche:hover:bg-white/10',
   peligro: 'bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600',
   fantasma: 'text-marca-700 hover:bg-marca-50 focus-visible:outline-marca-700',
 }
@@ -111,7 +111,7 @@ export function Insignia({ valor }: { valor: string | null | undefined }) {
 
 export function Aviso({ tipo = 'error', children }: { tipo?: 'error' | 'exito' | 'info'; children: ReactNode }) {
   const estilos = {
-    error: 'bg-red-50 text-red-800 ring-red-200',
+    error: 'bg-red-50 text-red-800 ring-red-200 noche:bg-red-400/10 noche:text-red-200 noche:ring-red-400/30',
     exito: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
     info: 'bg-sky-50 text-sky-800 ring-sky-200',
   }[tipo]
@@ -122,15 +122,15 @@ export function Aviso({ tipo = 'error', children }: { tipo?: 'error' | 'exito' |
   )
 }
 
-const CAMPO = 'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-marca-600 disabled:bg-slate-50 disabled:text-slate-500'
+const CAMPO = 'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-marca-600 disabled:bg-slate-50 disabled:text-slate-500 noche:bg-white/5 noche:text-[#E6EEF8] noche:ring-white/20 noche:placeholder:text-[#7f93b3] noche:focus:ring-[#7DB8F2]'
 
 export function Campo({ etiqueta, ayuda, error, id, ...resto }: InputHTMLAttributes<HTMLInputElement> & { etiqueta: string; ayuda?: string; error?: string }) {
   const idCampo = id ?? resto.name
   return (
     <div>
-      <label htmlFor={idCampo} className="mb-1 block text-sm font-medium text-slate-700">{etiqueta}</label>
+      <label htmlFor={idCampo} className="mb-1 block text-sm font-medium text-slate-700 noche:text-[#E6EEF8]">{etiqueta}</label>
       <input id={idCampo} {...resto} className={`${CAMPO} ${error ? 'ring-red-400' : ''}`} aria-invalid={error ? true : undefined} />
-      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : ayuda && <p className="mt-1 text-xs text-slate-500">{ayuda}</p>}
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : ayuda && <p className="mt-1 text-xs text-slate-500 noche:text-[#A9BCD6]">{ayuda}</p>}
     </div>
   )
 }
@@ -139,9 +139,9 @@ export function Selector({ etiqueta, ayuda, id, children, ...resto }: SelectHTML
   const idCampo = id ?? resto.name
   return (
     <div>
-      {etiqueta && <label htmlFor={idCampo} className="mb-1 block text-sm font-medium text-slate-700">{etiqueta}</label>}
+      {etiqueta && <label htmlFor={idCampo} className="mb-1 block text-sm font-medium text-slate-700 noche:text-[#E6EEF8]">{etiqueta}</label>}
       <select id={idCampo} {...resto} className={CAMPO}>{children}</select>
-      {ayuda && <p className="mt-1 text-xs text-slate-500">{ayuda}</p>}
+      {ayuda && <p className="mt-1 text-xs text-slate-500 noche:text-[#A9BCD6]">{ayuda}</p>}
     </div>
   )
 }

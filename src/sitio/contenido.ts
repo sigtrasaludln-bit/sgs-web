@@ -15,11 +15,27 @@ export const SITIO = {
   registro: 'Organización sindical inscrita en el Registro de Organizaciones Sindicales de Servidores Públicos (ROSSP).',
 
   afiliacion: {
-    pasos: [
-      { titulo: 'Verifica que puedes afiliarte', texto: 'Pueden afiliarse los trabajadores de cualquier establecimiento de salud de la DIRIS Lima Norte, nombrados o CAS.' },
-      { titulo: 'Llena tu ficha', texto: 'Acércate al delegado de tu establecimiento o a la Junta Directiva con tu DNI o Carnet de Extranjería.' },
-      { titulo: 'Autoriza tu cuota', texto: 'La cuota sindical de S/ 12 mensuales se descuenta por planilla. Incluye S/ 2 para el Presente Navideño.' },
+    // Beneficios que se muestran en «¿Por qué afiliarme?» (icono: presente | defensa | representacion | capacitacion)
+    beneficios: [
+      { icono: 'presente', titulo: 'Presente Navideño', texto: 'Cada año, para los afiliados con sus aportes al día.' },
+      { icono: 'defensa', titulo: 'Defensa legal y laboral', texto: 'Asesoría ante despidos, sanciones o cambios de condición.' },
+      { icono: 'representacion', titulo: 'Representación', texto: 'Tu voz ante la DIRIS Lima Norte y en la negociación colectiva.' },
+      { icono: 'capacitacion', titulo: 'Capacitaciones', texto: 'Cursos y talleres para tu desarrollo profesional.' },
     ],
+    requisitos: [
+      'Soy nombrado (D.L. 276) o CAS (D.L. 1057)',
+      'Trabajo en un EESS de la DIRIS Lima Norte',
+      'Tengo mi DNI o Carnet de Extranjería',
+    ],
+    // imagen: ruta de una foto en public/ (p. ej. '/afiliacion/paso1.webp'); si está vacía se usa la ilustración.
+    pasos: [
+      { titulo: 'Verifica que puedes afiliarte', texto: 'Pueden afiliarse los trabajadores nombrados (D.L. 276) y CAS (D.L. 1057) de cualquier establecimiento de salud de la DIRIS Lima Norte.', etiquetas: ['Nombrado', 'CAS', 'DIRIS Lima Norte'], imagen: '' },
+      { titulo: 'Llena tu ficha', texto: 'Con tu DNI o Carnet de Extranjería. Puedes hacerlo con el delegado de tu establecimiento o con la Junta Directiva.', etiquetas: ['DNI o CE', '5 minutos'], imagen: '' },
+      { titulo: 'Autoriza tu cuota', texto: 'La cuota es de S/ 12 al mes y se descuenta por planilla: S/ 10 de cuota sindical y S/ 2 para el Presente Navideño.', etiquetas: ['S/ 12 al mes', 'Por planilla'], imagen: '' },
+      { titulo: '¡Bienvenido al sindicato!', texto: 'Desde ese momento eres parte de SIGTRASALUD Lima Norte: con voz, voto y todos los beneficios.', etiquetas: [], imagen: '' },
+    ],
+    // Enlace al formulario de afiliación en línea. Mientras esté vacío, el botón dice «Ficha en línea: muy pronto».
+    formulario: '',
   },
 
   presente: {

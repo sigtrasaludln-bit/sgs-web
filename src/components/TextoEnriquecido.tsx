@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 export function TextoEnriquecido({ texto }: { texto: string }) {
   const bloques = texto.replace(/\r\n/g, '\n').split(/\n{2,}/)
   return (
-    <div className="space-y-3 text-sm leading-relaxed text-slate-700">
+    <div className="space-y-3 text-sm leading-relaxed text-slate-700 noche:text-[#E6EEF8]">
       {bloques.map((b, i) => {
         const lineas = b.split('\n')
         if (lineas.every((l) => /^\s*[-•]\s+/.test(l))) {
@@ -37,7 +37,7 @@ function enLinea(texto: string): ReactNode[] {
     if (m.index > ultimo) partes.push(texto.slice(ultimo, m.index))
     if (m[1]) partes.push(<strong key={n++}>{m[1]}</strong>)
     else if (m[2]) partes.push(<em key={n++}>{m[2]}</em>)
-    else partes.push(<a key={n++} href={m[4]} target="_blank" rel="noopener noreferrer" className="font-medium text-marca-700 underline">{m[3]}</a>)
+    else partes.push(<a key={n++} href={m[4]} target="_blank" rel="noopener noreferrer" className="font-medium text-marca-700 noche:text-[#7DB8F2] underline">{m[3]}</a>)
     ultimo = patron.lastIndex
   }
   if (ultimo < texto.length) partes.push(texto.slice(ultimo))

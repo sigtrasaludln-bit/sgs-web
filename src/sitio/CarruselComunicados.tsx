@@ -132,7 +132,7 @@ export default function CarruselComunicados({ comunicados }: { comunicados: Comu
           {Array.from({ length: paginas }, (_, i) => (
             <button key={i} type="button" aria-label={`Ir al grupo ${i + 1}`} aria-current={i === pagina}
               onClick={() => pista.current?.scrollTo({ left: i * paso() })}
-              className={`h-2.5 rounded-full bg-marca-700 transition-all duration-500 ${i === pagina ? 'w-20 opacity-100' : 'w-3 opacity-25 hover:opacity-50'}`} />
+              className={`h-2.5 rounded-full bg-marca-700 noche:bg-[#7DB8F2] transition-all duration-500 ${i === pagina ? 'w-20 opacity-100' : 'w-3 opacity-25 hover:opacity-50'}`} />
           ))}
         </div>
       )}
