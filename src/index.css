@@ -302,7 +302,7 @@ html[data-intro="activo"] .cabecera-sitio {
   display: flex;
   align-items: center;
   gap: 0.25em;
-  padding: 0.85em 1.35em 0.85em 1.05em;
+  padding: 0.85em 1.5em;
   border-radius: 100px;
   background: var(--bg);
   font-size: 0.95rem;
@@ -376,7 +376,6 @@ html[data-intro="activo"] .cabecera-sitio {
 .dst-sparkle path:nth-of-type(3) { --scale: 2.5; --delay: 0.35; --base: 62%; }
 .dst-texto {
   position: relative;
-  translate: 2% -6%;
   letter-spacing: 0.01ch;
   background: linear-gradient(90deg, #ffffff, hsl(212 60% calc(var(--active) * 20% + 82%)));
   -webkit-background-clip: text;
@@ -409,7 +408,7 @@ html[data-intro="activo"] .cabecera-sitio {
   animation: dst-flotar calc(var(--duration, 1) * 1s) calc(var(--delay) * -1s) infinite linear;
   animation-play-state: var(--play-state, paused);
 }
-.dst-particula path { fill: #f7d154; }
+.dst-particula circle { fill: #f7d154; }
 .dst-particula:nth-of-type(even) { animation-direction: reverse; }
 @keyframes dst-flip { to { rotate: 360deg; } }
 @keyframes dst-rotar { to { transform: rotate(90deg); } }
