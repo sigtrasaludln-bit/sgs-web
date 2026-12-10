@@ -7,6 +7,8 @@ import { SITIO } from './contenido'
 import { comunicadosPublicos, documentosPublicos, fechaLarga, TIPOS_DOC, type ComunicadoPublico } from './publico'
 import { FIGURAS_ABRAZO, prefiereQuieto } from './sello/datos'
 import Sello from './sello/Sello'
+import Bienvenida from './Bienvenida'
+import { DURACION_BIENVENIDA, debeMostrarBienvenida } from './bienvenidaDatos'
 
 const d = (n: number) => ({ '--d': n }) as CSSProperties
 const FONDO_ENTRADA = 'radial-gradient(circle at 50% 45%, #0B4DA2 0, #061E54 62%)'
@@ -83,6 +85,10 @@ export default function Portada() {
   const pasos = SITIO.afiliacion.pasos
 
   const [quieto] = useState(prefiereQuieto)
+  // Pantalla de bienvenida con el logo (una vez por visita); el sello grande aparece cuando termina
+  const [bienvenida, setBienvenida] = useState(() => debeMostrarBienvenida(prefiereQuieto()))
+  const [conBienvenida] = useState(bienvenida)
+  const terminarBienvenida = useCallback(() => setBienvenida(false), [])
   const raiz = useRef<HTMLElement>(null)
   const intro = useRef<HTMLDivElement>(null)
   const zoom = useRef<HTMLDivElement>(null)
@@ -152,6 +158,7 @@ export default function Portada() {
 
   return (
     <main ref={raiz}>
+      {bienvenida && <Bienvenida alTerminar={terminarBienvenida} />}
       {/* Momentos 1 y 2: entrada con el sello */}
       {quieto ? (
         <section className="text-white" style={{ background: FONDO_PORTADA }}>
@@ -165,7 +172,8 @@ export default function Portada() {
           <div className="sticky top-0 h-dvh overflow-hidden" style={{ background: FONDO_ENTRADA }}>
             <div className="absolute inset-0 z-[3] grid place-items-center">
               <div ref={zoom} className="w-[min(500px,82vmin)] will-change-transform">
-                <Sello tema="oscuro" className="sello-aparece w-full" abrazoRef={abrazo} />
+                <Sello tema="oscuro" className="sello-aparece w-full" abrazoRef={abrazo}
+                  style={conBienvenida ? { animationDelay: `${DURACION_BIENVENIDA - 700}ms` } : undefined} />
               </div>
             </div>
             <div ref={heroe} className="absolute inset-0 z-[4] grid grid-cols-[minmax(0,1fr)] place-items-center text-white" style={{ background: FONDO_PORTADA, clipPath: 'circle(0px at 50% 50%)' }}>
