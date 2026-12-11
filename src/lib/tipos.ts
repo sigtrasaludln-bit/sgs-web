@@ -164,6 +164,8 @@ export type Movimiento = {
   registradoEn: string
   revisadoPor: number | null
   revisadoEn: string | null
+  /** Lo registró el usuario de la sesión: no puede aprobarlo ni observarlo. */
+  propio: boolean
 }
 
 export type MovimientoRequest = {
@@ -186,7 +188,13 @@ export type ResumenTesoreria = {
   montoPendiente: number
   observados: number
   porCategoria: { tipo: TipoMovimiento; categoria: string; total: number }[]
+  saldoInicial: number | null
+  fechaSaldoInicial: string | null
+  /** Saldo inicial + todo lo aprobado hasta 'hasta'. null si 'hasta' es anterior al saldo inicial. */
+  saldoCaja: number | null
 }
+
+export type SaldoInicial = { fecha: string; monto: number; descripcion: string | null; registradoEn: string }
 
 export type Conciliacion = {
   anio: number

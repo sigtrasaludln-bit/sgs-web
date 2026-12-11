@@ -22,8 +22,8 @@ export function MarcoAcceso({ titulo, children }: { titulo: string; children: Re
           {children}
         </div>
         <Link to="/" aria-label="Volver a la página principal" title="Volver a la página principal"
-          className="mx-auto mt-8 grid size-16 place-items-center rounded-full bg-marca-600 text-white shadow-lg ring-2 ring-oro-500 transition hover:scale-105 hover:bg-marca-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oro-300">
-          <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          className="brl-boton brl-flecha mx-auto mt-8 size-16">{/* botón con reflejo (Uiverse.io, mrhyddenn, licencia MIT) */}
+          <svg viewBox="0 0 24 24" className="flecha-mov atras size-8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
         </Link>

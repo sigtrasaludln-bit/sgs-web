@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { Aviso, Boton, Campo, Selector } from '../components/ui'
+import { Aviso, Campo, Selector } from '../components/ui'
+import BotonBrillo from './BotonBrillo'
 import { ApiError, mensajeDeError } from '../lib/api'
 import { enSoles, MESES, MESES_LARGOS } from '../lib/formato'
+import { SITIO } from './contenido'
+import { diaYMes, rangoEntrega } from './presente'
 import { consultarAfiliado, fechaLarga, type ConsultaResponse, type MesConsulta } from './publico'
 
 /**
@@ -10,64 +13,234 @@ import { consultarAfiliado, fechaLarga, type ConsultaResponse, type MesConsulta 
  * y los últimos 4 dígitos de su celular. No se guarda nada en el navegador.
  */
 
-const ESTILO_MES: Record<MesConsulta['situacion'], { clase: string; texto: string }> = {
-  CUMPLIDO: { clase: 'bg-emerald-50 noche:bg-emerald-400/10 text-emerald-800 noche:text-emerald-300 ring-emerald-600/20', texto: 'Al día' },
-  EXONERADO: { clase: 'bg-marca-50 noche:bg-marca-900 text-marca-800 noche:text-[#7DB8F2] ring-marca-600/20', texto: 'Exonerado' },
-  PENDIENTE: { clase: 'bg-amber-50 noche:bg-amber-400/10 text-amber-800 noche:text-amber-300 ring-amber-600/30', texto: 'Pendiente' },
-  SIN_REGISTRO: { clase: 'bg-amber-50 noche:bg-amber-400/10 text-amber-800 noche:text-amber-300 ring-amber-600/30', texto: 'Sin registro' },
+const ESTILO_MES: Record<MesConsulta['situacion'], { clase: string; texto: string; icono: string }> = {
+  CUMPLIDO: { clase: 'bg-emerald-50 noche:bg-emerald-400/10 text-emerald-700 noche:text-emerald-300 ring-emerald-600/25', texto: 'Cumplido', icono: '✓' },
+  PENDIENTE: { clase: 'bg-amber-50 noche:bg-amber-400/10 text-amber-700 noche:text-amber-300 ring-amber-500/40', texto: 'Pendiente', icono: '!' },
+  SIN_REGISTRO: { clase: 'bg-red-50 noche:bg-red-400/10 text-red-700 noche:text-red-300 ring-red-500/30', texto: 'Sin registro', icono: '—' },
+  EXONERADO: { clase: 'bg-slate-100 noche:bg-white/5 text-slate-500 noche:text-[#A9BCD6] ring-slate-400/30', texto: 'Exonerado', icono: '○' },
+}
+
+const LEYENDA: Record<MesConsulta['situacion'], [string, string]> = {
+  CUMPLIDO: ['bg-emerald-300', 'Cumplido'],
+  PENDIENTE: ['bg-amber-300', `Pendiente S/ ${SITIO.presente.regularizacionMes.toFixed(2)}`],
+  SIN_REGISTRO: ['bg-red-300', 'Sin registro'],
+  EXONERADO: ['bg-slate-300', 'Exonerado'],
+}
+
+const COLORES_CONFETI = ['#F7D154', '#E6A817', '#1D7AD6', '#FFFFFF', '#FBE08A']
+
+/** «16 de diciembre de 2026 · 10:32 a. m.» (la hora solo si el registro la trae). */
+function fechaEntrega(iso: string): string {
+  if (iso.length <= 10) return fechaLarga(iso)
+  const hora = new Date(iso).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Lima' })
+  return `${fechaLarga(iso)} · ${hora}`
+}
+
+/** Destellos dorados que caen una sola vez al mostrar la entrega. */
+function Confeti() {
+  const [piezas] = useState(() => Array.from({ length: 46 }, (_, i) => ({
+    izq: Math.random() * 100, retraso: Math.random() * 0.5, x: Math.random() * 80 - 40,
+    y: 280 + Math.random() * 260, giro: Math.random() * 720 - 360, redondo: i % 3 === 0,
+    color: COLORES_CONFETI[i % COLORES_CONFETI.length],
+  })))
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>
+      {piezas.map((p, i) => (
+        <i key={i} className="confeti-pieza" style={{
+          left: `${p.izq}%`, background: p.color, animationDelay: `${p.retraso}s`,
+          width: 6, height: p.redondo ? 6 : 10, borderRadius: p.redondo ? '50%' : 2,
+          '--x': `${p.x}px`, '--y': `${p.y}px`, '--r': `${p.giro}deg`,
+        } as CSSProperties} />
+      ))}
+    </div>
+  )
 }
 
 function Resultado({ r, salir }: { r: ConsultaResponse; salir: () => void }) {
-  const tarjeta = {
+  const debidos = r.meses.filter((m) => m.situacion === 'PENDIENTE' || m.situacion === 'SIN_REGISTRO')
+  const alDia = r.meses.length - debidos.length
+  const nombresDebidos = debidos.map((m) => MESES_LARGOS[m.mes - 1].toLowerCase())
+  const listaDebidos = nombresDebidos.length > 1
+    ? `${nombresDebidos.slice(0, -1).join(', ')} y ${nombresDebidos.at(-1)}`
+    : nombresDebidos[0] ?? ''
+  const wa = SITIO.contacto.whatsapp
+  const entrega = SITIO.presente.entrega
+  const recibido = r.estado === 'ACREDITA' && r.entregado
+  const [verMeses, setVerMeses] = useState(r.estado === 'DEBE')
+  const [celebrar] = useState(() => recibido && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // Los mensajes de WhatsApp no llevan el documento ni otros datos personales.
+  const waPago = `Hola, quiero regularizar ${enSoles(r.deuda)} de mi Presente Navideño ${r.anio}. ¿Cómo y dónde pago?`
+  const waReporte = `Hola, en la consulta figura que recibí el Presente Navideño ${r.anio} en ${r.establecimiento}, pero yo no lo recogí.`
+  const situaciones = (Object.keys(LEYENDA) as MesConsulta['situacion'][]).filter((x) => r.meses.some((m) => m.situacion === x))
+  const desde = MESES_LARGOS[r.mesInicio - 1].toLowerCase()
+  const hasta = MESES_LARGOS[r.mesFin - 1].toLowerCase()
+
+  const aviso = {
     ACREDITA: {
       clase: 'bg-emerald-50 noche:bg-emerald-400/10 ring-emerald-600/20 text-emerald-900 noche:text-emerald-200',
-      titulo: r.entregado ? `Ya recibiste tu Presente Navideño ${r.anio}` : `Te corresponde el Presente Navideño ${r.anio}`,
-      texto: r.entregado && r.entregadoEn
-        ? `Lo recibiste el ${fechaLarga(r.entregadoEn)}.`
-        : `Tus aportes de ${MESES_LARGOS[r.mesInicio - 1].toLowerCase()} a ${MESES_LARGOS[r.mesFin - 1].toLowerCase()} están completos.`,
+      icono: '🎁',
+      titulo: `Te corresponde el Presente Navideño ${r.anio}`,
+      texto: `Tus aportes de ${desde} a ${hasta} están completos.`,
     },
     DEBE: {
       clase: 'bg-amber-50 noche:bg-amber-400/10 ring-amber-600/30 text-amber-900 noche:text-amber-200',
+      icono: '⏳',
       titulo: `Te falta regularizar ${enSoles(r.deuda)}`,
-      texto: 'Puedes ponerte al día antes de la entrega. Acércate a tu delegado o a la Junta Directiva. Los casos especiales los evalúa la Secretaría General.',
+      texto: `${debidos.length === 1 ? 'Tienes 1 mes pendiente' : `Tienes ${debidos.length} meses pendientes`}. Regulariza hasta el ${diaYMes(entrega.limiteRegularizacion)} para recibir tu presente. Los casos especiales los evalúa la Secretaría General.`,
     },
     NO_RECIBE: {
       clase: 'bg-slate-50 noche:bg-white/5 ring-slate-300 noche:ring-white/20 text-slate-800 noche:text-[#E6EEF8]',
+      icono: 'ℹ️',
       titulo: 'Figuras como desafiliado',
       texto: 'Si crees que es un error, comunícate con la Junta Directiva.',
     },
   }[r.estado]
 
+  const casillas = (
+    <ul className="grid grid-cols-6 gap-1.5 lg:grid-cols-11">
+      {r.meses.map((m, i) => {
+        const e = ESTILO_MES[m.situacion]
+        return (
+          <li key={m.mes} title={`${MESES_LARGOS[m.mes - 1]}: ${e.texto}${m.monto > 0 ? ` · ${enSoles(m.monto)}` : ''}`}
+            className={`mes-consulta rounded-lg py-2 text-center ring-1 ${e.clase}`} style={{ animationDelay: `${i * 45}ms` }}>
+            <span className="block text-base font-bold leading-tight" aria-hidden>{e.icono}</span>
+            <span className="text-[11px] font-bold">{MESES[m.mes - 1]}</span>
+            <span className="sr-only">: {e.texto}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+
   return (
-    <div className="space-y-6">
+    <div className="relative space-y-6">
+      {celebrar && <Confeti />}
       <div>
-        <p className="text-2xl font-bold text-marca-900 noche:text-[#E6EEF8]">Hola, {r.nombre}</p>
+        <p className="text-2xl font-bold text-marca-900 noche:text-[#E6EEF8]">{recibido ? `¡Felices fiestas, ${r.nombre}! 🎄` : `Hola, ${r.nombre}`}</p>
         <p className="text-sm text-slate-500 noche:text-[#A9BCD6]">{r.establecimiento}</p>
       </div>
-      <div className={`rounded-2xl p-5 ring-1 ${tarjeta.clase}`}>
-        <p className="text-lg font-semibold">{tarjeta.titulo}</p>
-        <p className="mt-1 text-sm">{tarjeta.texto}</p>
-      </div>
-      {r.estado !== 'NO_RECIBE' && (
-        <div>
-          <p className="mb-3 text-sm font-semibold text-marca-900 noche:text-[#E6EEF8]">Tus aportes {r.anio}</p>
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {r.meses.map((m) => {
-              const e = ESTILO_MES[m.situacion]
-              return (
-                <li key={m.mes} className={`rounded-xl px-3 py-2 ring-1 ${e.clase}`}>
-                  <p className="text-sm font-semibold">{MESES[m.mes - 1]}</p>
-                  <p className="text-xs">{e.texto}{m.monto > 0 ? ` · ${enSoles(m.monto)}` : ''}</p>
-                </li>
-              )
-            })}
-          </ul>
+
+      {recibido ? (
+        <div className="tarjeta-presente relative overflow-hidden rounded-2xl p-5 text-[#E6EEF8]">
+          <div className="flex items-center gap-4">
+            <span className="grid size-14 flex-none place-items-center rounded-2xl border border-oro-300/40 bg-oro-300/15 text-3xl" aria-hidden>🎁</span>
+            <div>
+              <p className="text-lg font-bold text-white">Ya recibiste tu Presente Navideño {r.anio}</p>
+              <p className="text-sm text-marca-100">Gracias por mantener tus aportes al día.</p>
+            </div>
+          </div>
+          {r.entregadoEn && (
+            <p className="mt-4 rounded-xl bg-white/[.07] px-3 py-2 text-sm">
+              <span className="block text-[10px] uppercase tracking-wider text-[#A9BCD6]">Fecha de entrega</span>
+              <b className="text-white">{fechaEntrega(r.entregadoEn)}</b>
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className={`flex items-start gap-4 rounded-2xl p-5 ring-1 ${aviso.clase}`}>
+          <span className="grid size-12 flex-none place-items-center rounded-xl bg-white/70 text-2xl noche:bg-white/10" aria-hidden>{aviso.icono}</span>
+          <div>
+            <p className="text-lg font-semibold">{aviso.titulo}</p>
+            <p className="mt-1 text-sm">{aviso.texto}</p>
+          </div>
         </div>
       )}
+
+      {r.estado !== 'NO_RECIBE' && (
+        <div>
+          {r.estado === 'ACREDITA' ? (
+            <div className="flex items-center gap-4">
+              <div className="anillo-meses grid size-[72px] flex-none place-items-center rounded-full"
+                style={{ '--p': Math.round((alDia / Math.max(r.meses.length, 1)) * 100) } as CSSProperties}>
+                <span className="grid size-14 place-items-center rounded-full bg-white text-[15px] font-extrabold text-marca-900 noche:bg-[#0A2560] noche:text-[#E6EEF8]">
+                  {alDia}/{r.meses.length}
+                </span>
+              </div>
+              <div>
+                <p className="font-bold text-marca-900 noche:text-[#E6EEF8]">{alDia} de {r.meses.length} meses al día</p>
+                <p className="text-sm text-slate-500 noche:text-[#A9BCD6]">Aportes de {desde} a {hasta} {r.anio}</p>
+                <button type="button" onClick={() => setVerMeses((v) => !v)} aria-expanded={verMeses}
+                  className="brl-boton brl-claro brl-chico">
+                  {verMeses ? 'Ocultar detalle ▴' : 'Ver detalle ▾'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Tus aportes {r.anio}</p>
+          )}
+          {verMeses && (
+            <div className={r.estado === 'ACREDITA' ? 'pt-4' : ''}>
+              {casillas}
+              <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500 noche:text-[#A9BCD6]">
+                {situaciones.map((x) => <span key={x}><i className={`mr-1 inline-block size-2.5 rounded-sm align-[-1px] ${LEYENDA[x][0]}`} />{LEYENDA[x][1]}</span>)}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {r.estado === 'DEBE' && (
+        <div className="rounded-2xl bg-gradient-to-b from-amber-50 to-white p-5 ring-1 ring-amber-400/50 noche:from-amber-400/10 noche:to-transparent">
+          <p className="font-semibold text-marca-900 noche:text-[#E6EEF8]">Cómo regularizar</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700 noche:text-[#E6EEF8]">
+            <li>Acércate a tu <strong>delegado</strong> o a la Secretaría de Economía.</li>
+            <li>Paga <strong>S/ {SITIO.presente.regularizacionMes.toFixed(2)} por cada mes pendiente</strong>{listaDebidos && ` (${listaDebidos})`}.</li>
+            <li>Pide tu constancia. Tu consulta se actualizará cuando se registre el pago.</li>
+          </ol>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-amber-400/60 pt-4">
+            <p className="text-sm text-slate-600 noche:text-[#A9BCD6]">
+              Total a regularizar<br />
+              <strong className="text-2xl text-amber-700 noche:text-amber-300">{enSoles(r.deuda)}</strong>
+              <span className="text-xs"> · plazo: {diaYMes(entrega.limiteRegularizacion)}</span>
+            </p>
+            {wa && (
+              <a href={`https://wa.me/${wa}?text=${encodeURIComponent(waPago)}`} target="_blank" rel="noopener noreferrer"
+                className="rounded-xl bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-700">Escribir por WhatsApp</a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {r.estado !== 'NO_RECIBE' && !r.entregado && (
+        <div className="flex gap-3 rounded-xl bg-marca-50 p-4 text-sm text-slate-700 noche:bg-white/5 noche:text-[#E6EEF8]">
+          <span aria-hidden>📍</span>
+          <p>Recoges en <strong>{r.establecimiento}</strong>, del {rangoEntrega()}. Lleva tu DNI o CE; si recoge otra persona, una carta simple firmada.</p>
+        </div>
+      )}
+
+      {recibido && (
+        <>
+          <div className="rounded-2xl bg-marca-50 p-4 ring-1 ring-marca-100 noche:bg-white/5 noche:ring-white/10">
+            <p className="font-bold text-marca-900 noche:text-[#E6EEF8]">Tu Presente Navideño {r.anio + 1} ya empezó a contar</p>
+            <p className="mt-1 text-sm text-slate-600 noche:text-[#A9BCD6]">
+              Con tu cuota de S/ {SITIO.presente.cuotaMensual} al mes, de enero a noviembre, aseguras el siguiente.
+            </p>
+            <div className="mt-3 grid grid-cols-11 gap-[3px]" aria-hidden>
+              {MESES.slice(0, 11).map((m) => <i key={m} className="h-2 rounded bg-marca-100 noche:bg-white/15" />)}
+            </div>
+            <p className="mt-1 flex justify-between text-[11px] text-slate-500 noche:text-[#A9BCD6]"><span>Ene</span><span>Nov</span></p>
+          </div>
+          <details className="group rounded-xl bg-red-50/60 text-sm ring-1 ring-red-200 noche:bg-red-400/10 noche:ring-red-400/30">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-bold text-red-700 noche:text-red-300 [&::-webkit-details-marker]:hidden">
+              ¿No lo recibiste tú?
+              <span className="font-normal group-open:hidden" aria-hidden>＋</span>
+              <span className="hidden font-normal group-open:inline" aria-hidden>－</span>
+            </summary>
+            <div className="px-4 pb-4 text-slate-700 noche:text-[#E6EEF8]">
+              <p>Si tú no recogiste este presente, avísanos de inmediato para revisarlo{wa ? '.' : ': comunícate con tu delegado o con la Junta Directiva.'} No hace falta que envíes tu DNI.</p>
+              {wa && (
+                <a href={`https://wa.me/${wa}?text=${encodeURIComponent(waReporte)}`} target="_blank" rel="noopener noreferrer"
+                  className="mt-3 inline-flex rounded-xl bg-green-600 px-4 py-2.5 font-bold text-white hover:bg-green-700">Reportar por WhatsApp</a>
+              )}
+            </div>
+          </details>
+        </>
+      )}
+
       <p className="text-xs text-slate-500 noche:text-[#A9BCD6]">
         Solo te mostramos tu nombre y tu situación de aportes. Tus datos están protegidos conforme a la Ley N.° 29733.
       </p>
-      <Boton variante="secundario" onClick={salir}>Salir de la consulta</Boton>
+      <BotonBrillo tono="claro" chico onClick={salir}>Salir de la consulta</BotonBrillo>
     </div>
   )
 }
@@ -132,7 +305,7 @@ export default function ConsultaAfiliado() {
             <li>• Si tu celular cambió, pide a tu delegado que lo actualice.</li>
             <li>• Por seguridad, tras varios intentos fallidos la consulta se bloquea unos minutos.</li>
           </ul>
-          <Link to="/" className="mt-6 inline-block text-sm font-semibold text-marca-700 noche:text-[#7DB8F2] hover:underline">← Volver al inicio</Link>
+          <Link to="/" className="mt-6 inline-block text-sm font-semibold text-marca-700 noche:text-[#7DB8F2] hover:underline"><span className="flecha-mov atras" aria-hidden>←</span> Volver al inicio</Link>
         </div>
 
         <div ref={tarjeta} className="scroll-mt-24 rounded-2xl border-t-4 border-oro-500 bg-white noche:bg-[#0A2560] p-6 shadow-sm ring-1 ring-slate-200 noche:ring-white/10">
@@ -160,7 +333,7 @@ export default function ConsultaAfiliado() {
               <Campo etiqueta="Últimos 4 dígitos de tu celular" name="celular4" inputMode="numeric" autoComplete="off"
                 maxLength={4} value={celular4} onChange={(e) => setCelular4(e.target.value.replace(/\D/g, ''))} error={errores.celular4}
                 ayuda="El celular que registraste en el sindicato." />
-              <Boton type="submit" cargando={enviando} className="w-full">Consultar</Boton>
+              <BotonBrillo type="submit" tono="solido" cargando={enviando} className="w-full">Consultar</BotonBrillo>
             </form>
           )}
         </div>

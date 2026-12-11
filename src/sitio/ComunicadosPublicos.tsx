@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router'
+import { claseBrillo } from './brilloClases'
 import { TextoEnriquecido } from '../components/TextoEnriquecido'
 import { useToast } from '../components/Toasts'
 import { SITIO } from './contenido'
@@ -64,16 +65,15 @@ function Compartir({ titulo }: { titulo: string }) {
       avisar({ tipo: 'info', titulo: 'Copia el enlace desde la barra de direcciones' })
     }
   }
-  const boton = 'inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition'
   return (
     <div className="flex flex-wrap gap-2 print:hidden">
       <a href={`https://wa.me/?text=${encodeURIComponent(`${titulo} – SIGTRASALUD Lima Norte\n${url}`)}`} target="_blank" rel="noopener noreferrer"
-        className={`${boton} bg-marca-700 text-white hover:bg-marca-800`}>
+        className={claseBrillo('solido', true)}>
         <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z" /></svg>
         Compartir por WhatsApp
       </a>
-      <button type="button" onClick={copiar} className={`${boton} text-marca-700 noche:text-[#7DB8F2] ring-1 ring-inset ring-marca-600/30 noche:ring-[#7DB8F2]/40 hover:bg-marca-50 noche:hover:bg-white/5`}>Copiar enlace</button>
-      <button type="button" onClick={() => window.print()} className={`${boton} text-marca-700 noche:text-[#7DB8F2] ring-1 ring-inset ring-marca-600/30 noche:ring-[#7DB8F2]/40 hover:bg-marca-50 noche:hover:bg-white/5`}>Imprimir</button>
+      <button type="button" onClick={copiar} className={claseBrillo('claro', true)}>Copiar enlace</button>
+      <button type="button" onClick={() => window.print()} className={claseBrillo('claro', true)}>Imprimir</button>
     </div>
   )
 }
@@ -92,7 +92,7 @@ export function DetalleComunicado() {
       <header className="border-b-[3px] border-oro-500 bg-marca-900 text-white print:border-b-2 print:bg-white print:text-marca-900">
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-8">
           <div className="flex items-center justify-between gap-3">
-            <Link to="/comunicados" className="text-sm font-semibold text-marca-100 hover:text-white print:hidden">← Todos los comunicados</Link>
+            <Link to="/comunicados" className="text-sm font-semibold text-marca-100 hover:text-white print:hidden"><span className="flecha-mov atras" aria-hidden>←</span> Todos los comunicados</Link>
             <div className="hidden items-center gap-2 text-sm print:flex">
               <Sello variante="mini" className="w-10" /> SIGTRASALUD Lima Norte · Comunicado
             </div>

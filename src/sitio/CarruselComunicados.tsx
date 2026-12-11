@@ -56,7 +56,7 @@ function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLE
           ? <img src={imagen} alt="" loading="lazy" />
           : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_70%_20%,#1D7AD6_0,#0B4DA2_60%)]"><Sello variante="mini" tema="oscuro" className="w-20" /></div>}
       </div>
-      <span className="tc-mas">Leer más <i aria-hidden>→</i></span>
+      <span className="tc-mas">Leer más <i className="flecha-mov not-italic" aria-hidden>→</i></span>
     </Link>
   )
 }

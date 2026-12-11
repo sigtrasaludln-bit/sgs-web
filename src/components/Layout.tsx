@@ -33,15 +33,14 @@ export default function Layout() {
               <p className="text-xs text-marca-100">Lima Norte</p>
             </div>
           </div>
-          <nav aria-label="Principal" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
+          <nav aria-label="Principal" className="order-3 -mx-1 -my-3 flex w-full gap-1 overflow-x-auto px-1 py-3 md:order-none md:w-auto">
             {visibles.map((e) => (
               <NavLink
                 key={e.a}
                 to={e.a}
                 end={e.a === '/panel'}
-                className={({ isActive }) =>
-                  `whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white/15 text-white shadow-[inset_0_-2px_0_var(--color-oro-300)]' : 'text-marca-100 hover:bg-white/10 hover:text-white'}`
-                }
+                // Estilo del botón con reflejo (Uiverse.io, mrhyddenn, licencia MIT): ver .brl-menu en index.css
+                className={({ isActive }) => `brl-boton brl-menu ${isActive ? 'activo' : ''}`}
               >
                 {e.texto}
               </NavLink>
@@ -55,7 +54,7 @@ export default function Layout() {
             </div>
             <button
               onClick={() => salir()}
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-marca-100 ring-1 ring-white/25 hover:bg-white/10 hover:text-white"
+              className="brl-boton brl-chico" // botón con reflejo (Uiverse.io, mrhyddenn, licencia MIT)
             >
               Salir
             </button>

@@ -6,7 +6,7 @@ import { useMensaje } from '../components/Toasts'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { anioActual, enSoles, fecha, hoyLima, MESES_LARGOS } from '../lib/formato'
-import type { Categoria, Conciliacion, Movimiento, MovimientoRequest, ResumenTesoreria } from '../lib/tipos'
+import type { Categoria, Conciliacion, Movimiento, MovimientoRequest, ResumenTesoreria, SaldoInicial } from '../lib/tipos'
 
 type Accion = { tipo: 'observar' | 'anular'; movimiento: Movimiento }
 
@@ -25,6 +25,7 @@ export default function Tesoreria() {
   const setMensaje = useMensaje()
   const archivoRef = useRef<HTMLInputElement>(null)
   const [paraComprobante, setParaComprobante] = useState<Movimiento | null>(null)
+  const [editandoSaldo, setEditandoSaldo] = useState(false)
 
   const filtro = new URLSearchParams({ desde, hasta, ...(estado && { estado }), ...(tipo && { tipo }) }).toString()
   const movimientos = useQuery({ queryKey: ['movimientos', filtro], queryFn: () => api<Movimiento[]>(`/api/tesoreria/movimientos?${filtro}`) })
@@ -38,6 +39,7 @@ export default function Tesoreria() {
     qc.invalidateQueries({ queryKey: ['movimientos'] })
     qc.invalidateQueries({ queryKey: ['tesoreria-resumen'] })
     qc.invalidateQueries({ queryKey: ['conciliacion'] })
+    qc.invalidateQueries({ queryKey: ['saldo-inicial'] })
   }
 
   const aprobar = useMutation({
@@ -118,10 +120,31 @@ export default function Tesoreria() {
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Cifra etiqueta="Ingresos aprobados" valor={r ? enSoles(r.ingresos) : '…'} />
-        <Cifra etiqueta="Egresos aprobados" valor={r ? enSoles(r.egresos) : '…'} />
-        <Cifra etiqueta="Saldo del período" valor={r ? enSoles(r.saldo) : '…'} tono={r && r.saldo < 0 ? 'mal' : 'bien'} />
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="sm:col-span-2 xl:col-span-1">
+          <Cifra
+            etiqueta="Saldo en caja"
+            valor={!r ? '…' : r.saldoCaja === null ? '—' : enSoles(r.saldoCaja)}
+            tono={r?.saldoCaja != null && r.saldoCaja < 0 ? 'mal' : 'neutro'}
+            detalle={r && (
+              <>
+                {r.saldoCaja === null
+                  ? `El período termina antes del saldo inicial (${fecha(r.fechaSaldoInicial!)}).`
+                  : r.saldoInicial === null
+                    ? <span className="text-amber-700">Falta el saldo inicial: sin él no cuadra con el banco.</span>
+                    : `Al ${fecha(r.hasta)} · inicial ${enSoles(r.saldoInicial)} (${fecha(r.fechaSaldoInicial!)})`}
+                {puedeAprobar && (
+                  <button onClick={() => setEditandoSaldo(true)} className="ml-1 font-medium text-marca-700 hover:underline">
+                    {r.saldoInicial === null ? 'Definir' : 'Cambiar'}
+                  </button>
+                )}
+              </>
+            )}
+          />
+        </div>
+        <Cifra etiqueta="Ingresos aprobados" valor={r ? enSoles(r.ingresos) : '…'} detalle="En el período" />
+        <Cifra etiqueta="Egresos aprobados" valor={r ? enSoles(r.egresos) : '…'} detalle="En el período" />
+        <Cifra etiqueta="Resultado del período" valor={r ? enSoles(r.saldo) : '…'} tono={r && r.saldo < 0 ? 'mal' : 'bien'} detalle="Ingresos − egresos" />
         <Cifra
           etiqueta="En revisión"
           valor={r ? r.pendientesDeRevision : '…'}
@@ -190,7 +213,7 @@ export default function Tesoreria() {
                       <td className="px-2 py-3 align-top">
                         <Insignia valor={m.estado} />
                         {cerrado && <span className="ml-1 text-xs text-slate-500" title="Mes cerrado: ya no se modifica">🔒</span>}
-                        {m.observacion && <p className="mt-1 max-w-56 text-xs text-amber-800">{m.observacion}</p>}
+                        <NotaEstado m={m} />
                       </td>
                       <td className="whitespace-nowrap px-2 py-3 align-top">
                         {m.tieneComprobante
@@ -209,9 +232,11 @@ export default function Tesoreria() {
                       <td className="whitespace-nowrap px-5 py-3 text-right align-top">
                         <div className="flex justify-end gap-1">
                           {puedeEditar && enRevision && <Boton variante="fantasma" onClick={() => setFormulario(m)}>Corregir</Boton>}
-                          {puedeAprobar && !cerrado && m.estado === 'REGISTRADO' && (
+                          {puedeAprobar && !cerrado && m.estado === 'REGISTRADO' && !m.propio && (
                             <>
-                              <Boton variante="fantasma" cargando={aprobar.isPending && aprobar.variables?.id === m.id} onClick={() => aprobar.mutate(m)}>Aprobar</Boton>
+                              <span title={faltaComprobante(m) ? 'Falta el comprobante: Economía debe adjuntarlo antes de aprobar.' : undefined}>
+                                <Boton variante="fantasma" disabled={faltaComprobante(m)} cargando={aprobar.isPending && aprobar.variables?.id === m.id} onClick={() => aprobar.mutate(m)}>Aprobar</Boton>
+                              </span>
                               <Boton variante="fantasma" onClick={() => setAccion({ tipo: 'observar', movimiento: m })}>Observar</Boton>
                             </>
                           )}
@@ -219,6 +244,11 @@ export default function Tesoreria() {
                             <Boton variante="fantasma" className="text-red-700 hover:bg-red-50" onClick={() => setAccion({ tipo: 'anular', movimiento: m })}>Anular</Boton>
                           )}
                         </div>
+                        {puedeAprobar && !cerrado && m.estado === 'REGISTRADO' && (m.propio || faltaComprobante(m)) && (
+                          <p className="mt-1 max-w-56 whitespace-normal text-right text-xs text-slate-500">
+                            {m.propio ? 'Lo registraste tú: debe revisarlo otro miembro de la SG.' : 'Falta el comprobante para aprobar.'}
+                          </p>
+                        )}
                       </td>
                     </tr>
                   )
@@ -252,6 +282,14 @@ export default function Tesoreria() {
           refrescar()
         }}
       />
+      <DialogoSaldoInicial
+        abierto={editandoSaldo}
+        alCerrar={() => setEditandoSaldo(false)}
+        alGuardar={(si) => {
+          setMensaje({ tipo: 'exito', texto: `Saldo inicial guardado: ${enSoles(si.monto)} al ${fecha(si.fecha)}.` })
+          refrescar()
+        }}
+      />
       <DialogoMotivo
         accion={accion}
         alCerrar={() => setAccion(null)}
@@ -261,6 +299,82 @@ export default function Tesoreria() {
         }}
       />
     </>
+  )
+}
+
+const faltaComprobante = (m: Movimiento) => m.tipo === 'EGRESO' && !m.tieneComprobante
+
+/** El campo observacion guarda el motivo de la última observación o de la anulación; se rotula según el estado. */
+function NotaEstado({ m }: { m: Movimiento }) {
+  if (!m.observacion) return null
+  if (m.estado === 'OBSERVADO') return <p className="mt-1 max-w-56 text-xs text-amber-800"><span className="font-medium">Observación:</span> {m.observacion}</p>
+  if (m.estado === 'ANULADO') return <p className="mt-1 max-w-56 text-xs text-slate-500"><span className="font-medium">Motivo:</span> {m.observacion}</p>
+  if (m.estado === 'REGISTRADO') {
+    return <p className="mt-1 max-w-56 text-xs text-slate-400"><span className="font-medium">Corregido.</span> Observación anterior: {m.observacion}</p>
+  }
+  return null
+}
+
+function DialogoSaldoInicial({ abierto, alCerrar, alGuardar }: { abierto: boolean; alCerrar: () => void; alGuardar: (s: SaldoInicial) => void }) {
+  return (
+    <Dialogo abierto={abierto} titulo="Saldo inicial" alCerrar={alCerrar}>
+      {abierto && <ContenidoSaldoInicial alCerrar={alCerrar} alGuardar={alGuardar} />}
+    </Dialogo>
+  )
+}
+
+function ContenidoSaldoInicial({ alCerrar, alGuardar }: { alCerrar: () => void; alGuardar: (s: SaldoInicial) => void }) {
+  const actual = useQuery({
+    queryKey: ['saldo-inicial'],
+    queryFn: async () => (await api<SaldoInicial | undefined>('/api/tesoreria/saldo-inicial')) ?? null,
+  })
+  if (actual.isLoading) return <Cargando />
+  return <FormularioSaldoInicial actual={actual.data ?? null} alCerrar={alCerrar} alGuardar={alGuardar} />
+}
+
+function FormularioSaldoInicial({ actual, alCerrar, alGuardar }: { actual: SaldoInicial | null; alCerrar: () => void; alGuardar: (s: SaldoInicial) => void }) {
+  const [fechaSaldo, setFechaSaldo] = useState(actual?.fecha ?? `${anioActual()}-01-01`)
+  const [monto, setMonto] = useState(actual ? String(actual.monto) : '')
+  const [descripcion, setDescripcion] = useState(actual?.descripcion ?? '')
+  const [error, setError] = useState<string | null>(null)
+
+  const guardar = useMutation({
+    mutationFn: (datos: { fecha: string; monto: number; descripcion: string | null }) =>
+      api<SaldoInicial>('/api/tesoreria/saldo-inicial', { method: 'PUT', body: datos }),
+    onSuccess: (si) => { alGuardar(si); alCerrar() },
+    onError: (e) => setError(mensajeDeError(e)),
+  })
+
+  function enviar(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    const valor = Number(monto.replace(',', '.'))
+    if (monto.trim() === '' || !(valor >= 0)) {
+      setError('Escribe el monto (0 o más), sin separador de miles. Ej.: 1250.50')
+      return
+    }
+    guardar.mutate({ fecha: fechaSaldo, monto: Math.round(valor * 100) / 100, descripcion: descripcion.trim() || null })
+  }
+
+  return (
+    <form onSubmit={enviar} className="space-y-4">
+      <p className="text-sm text-slate-600">
+        Es el dinero que el sindicato tenía (caja + cuenta del banco) <strong>al empezar el día</strong> indicado.
+        Desde esa fecha, el saldo en caja suma los ingresos y resta los egresos aprobados. Los movimientos con fecha
+        anterior ya están incluidos en este monto y no se pueden registrar después.
+      </p>
+      {actual && <Aviso tipo="info">Actual: {enSoles(actual.monto)} al {fecha(actual.fecha)}. El cambio queda en la auditoría.</Aviso>}
+      {error && <Aviso>{error}</Aviso>}
+      <div className="grid grid-cols-2 gap-3">
+        <Campo etiqueta="Al inicio del día" name="fecha" type="date" max={hoyLima()} value={fechaSaldo} onChange={(e) => setFechaSaldo(e.target.value)} required />
+        <Campo etiqueta="Monto (S/)" name="monto" inputMode="decimal" placeholder="0.00" value={monto} onChange={(e) => setMonto(e.target.value)} required />
+      </div>
+      <Campo etiqueta="Sustento (opcional)" name="descripcion" maxLength={300} placeholder="Ej.: Saldo BBVA según estado de cuenta + caja chica" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
+      <div className="flex justify-end gap-2">
+        <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
+        <Boton type="submit" cargando={guardar.isPending}>Guardar</Boton>
+      </div>
+    </form>
   )
 }
 

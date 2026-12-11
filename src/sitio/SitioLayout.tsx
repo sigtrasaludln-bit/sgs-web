@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { claseBrillo } from './brilloClases'
 import { SITIO } from './contenido'
 import Sello from './sello/Sello'
 import InterruptorModo from './InterruptorModo'
@@ -36,7 +37,7 @@ export function Marca({ claro = false }: { claro?: boolean }) {
 export default function SitioLayout() {
   const [modo, cambiarModo] = useModo()
   const enlace = ({ isActive }: { isActive: boolean }) =>
-    `rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? 'text-marca-700 noche:text-[#7DB8F2]' : 'text-slate-600 noche:text-[#A9BCD6] hover:text-marca-900 noche:hover:text-white'}`
+    `brl-boton brl-menu brl-menu-claro ${isActive ? 'activo' : ''}`
   return (
     // flex + flex-1: con poco contenido, el pie igual queda pegado abajo de la pantalla.
     <div data-modo={modo} className="flex min-h-dvh flex-col overflow-x-clip bg-white transition-colors duration-500 noche:bg-[#030F2E] noche:[color-scheme:dark]">
@@ -53,10 +54,10 @@ export default function SitioLayout() {
           </nav>
           <div className="flex items-center gap-2">
             <InterruptorModo modo={modo} alCambiar={cambiarModo} />
-            <Link to="/consulta" className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-marca-700 noche:text-[#7DB8F2] ring-1 ring-marca-600/30 noche:ring-[#7DB8F2]/40 hover:bg-marca-50 noche:hover:bg-white/5 md:hidden">
+            <Link to="/consulta" className={claseBrillo('claro', true, 'whitespace-nowrap brl-solo-movil')}>
               Mi consulta
             </Link>
-            <Link to="/ingresar" className="whitespace-nowrap rounded-lg bg-marca-700 px-2.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-marca-800 sm:px-4">
+            <Link to="/ingresar" className={claseBrillo('solido', true, 'whitespace-nowrap')}>
               <span className="sm:hidden">Directiva</span><span className="hidden sm:inline">Acceso directiva</span>
             </Link>
           </div>
@@ -99,7 +100,7 @@ export default function SitioLayout() {
           </div>
           <div className="text-sm">
             <p className="mb-2 font-semibold text-oro-300">Directiva</p>
-            <Link to="/ingresar" className="hover:text-white">Acceso al sistema →</Link>
+            <Link to="/ingresar" className="hover:text-white">Acceso al sistema <span className="flecha-mov" aria-hidden>→</span></Link>
             <p className="mt-4 text-xs text-marca-100/70">
               Tus datos personales están protegidos conforme a la Ley N.° 29733. Solo la Junta Directiva accede a ellos.
             </p>

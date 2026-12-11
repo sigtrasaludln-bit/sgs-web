@@ -7,7 +7,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useAlDesplazar, limitar } from './animaciones'
-import BotonDestello from './BotonDestello'
+import BotonBrillo from './BotonBrillo'
+import { claseBrillo } from './brilloClases'
 import { SITIO } from './contenido'
 import { ILUSTRACIONES_AFILIACION } from './ilustracionesAfiliacion'
 import { estadisticasPublicas } from './publico'
@@ -164,7 +165,7 @@ export default function SeccionAfiliacion({ quieto }: { quieto: boolean }) {
           <div className="w-full md:max-w-md">
             {A.pasos.map((s, i) => (
               <article key={s.titulo} data-paso className={`flex flex-col justify-center py-10 ${quieto ? '' : 'md:min-h-dvh'}`}>
-                <span className="grid size-11 place-items-center rounded-full bg-marca-700 text-lg font-extrabold text-white ring-[3px] ring-oro-500">{i + 1}</span>
+                <span className={claseBrillo('oro', false, 'brl-numero')}>{i + 1}</span>
                 <h3 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-marca-900 noche:text-[#E6EEF8] md:text-4xl">{s.titulo}</h3>
                 <p className="mt-3 text-lg leading-relaxed text-slate-600 noche:text-[#A9BCD6]">{s.texto}</p>
                 {s.etiquetas.length > 0 && (
@@ -175,11 +176,11 @@ export default function SeccionAfiliacion({ quieto }: { quieto: boolean }) {
                 {i === A.pasos.length - 1 && (
                   <div className="mt-7 flex flex-wrap items-center gap-4">
                     {A.formulario
-                      ? <BotonDestello a={A.formulario} principal>Llenar mi ficha</BotonDestello>
+                      ? <BotonBrillo a={A.formulario} tono="solido">Llenar mi ficha</BotonBrillo>
                       : <span className="rounded-full bg-oro-500 px-5 py-3 text-sm font-bold text-marca-900">Ficha en línea: muy pronto</span>}
                     {SITIO.contacto.whatsapp && (
                       <a href={`https://wa.me/${SITIO.contacto.whatsapp}`} target="_blank" rel="noopener noreferrer"
-                        className="rounded-full px-5 py-3 text-sm font-bold text-marca-900 ring-2 ring-marca-600/25 hover:bg-white/50 noche:text-[#E6EEF8] noche:ring-white/20">Escríbenos por WhatsApp</a>
+                        className={claseBrillo('claro')}>Escríbenos por WhatsApp</a>
                     )}
                   </div>
                 )}

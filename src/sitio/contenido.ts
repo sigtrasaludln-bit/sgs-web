@@ -1,3 +1,4 @@
+import type { ArteDocumento } from './artesDocumentos'
 /**
  * Textos de la página pública. Edítalos aquí sin tocar el diseño.
  * Lo que está vacío ('') no se muestra. Revisa con la Junta Directiva antes de publicar.
@@ -39,6 +40,16 @@ export const SITIO = {
   },
 
   presente: {
+    // Fechas de la campaña: actualízalas cada año (hora de Lima). La portada muestra la cuenta regresiva
+    // y la consulta muestra el plazo y los días de recojo.
+    entrega: {
+      anio: 2026,
+      inicio: '2026-12-14T08:00:00-05:00', // inicio de la entrega (fecha y hora)
+      fin: '2026-12-21',                    // último día de entrega
+      limiteRegularizacion: '2026-12-13',   // último día para regularizar meses pendientes
+    },
+    cuotaMensual: 2,        // S/ al mes para el presente (incluido en la cuota de S/ 12)
+    regularizacionMes: 2.3, // S/ por cada mes pendiente
     titulo: 'Presente Navideño',
     texto: 'Cada año, los afiliados con sus aportes de enero a noviembre al día reciben el Presente Navideño. Si te falta algún mes, puedes regularizarlo con S/ 2.30 por mes antes de la entrega. Los casos especiales los evalúa la Secretaría General.',
   },
@@ -51,4 +62,21 @@ export const SITIO = {
     direccion: '',
     horario: '',
   },
+  // Documentos institucionales (sección «Documentos» de la portada). En el título, lo que va entre *asteriscos*
+  // se pinta en dorado. «numero» enlaza la tarjeta con el documento publicado en el panel (módulo Documentos):
+  // cuando publiques uno con ese mismo número, el botón «Ver documento» se activa solo.
+  documentosInstitucionales: [
+    { etiqueta: 'Constitución', titulo: 'Fundado el *23 de febrero* de 2024', numero: '', boton: 'Acta de constitución', arte: 'cubos',
+      texto: 'Fecha en que los trabajadores de los establecimientos de salud de la DIRIS Lima Norte constituyeron el sindicato.' },
+    { etiqueta: 'SUNAT', titulo: 'RUC N.° *20614344629*', numero: '20614344629', boton: 'Ficha RUC', arte: 'red', copiar: '20614344629',
+      texto: 'Registro Único de Contribuyentes del sindicato.' },
+    { etiqueta: 'FENTRASSALUD', titulo: 'Resolución Sindical\nN.° 002-2026-CEN-FENTRASSALUD', numero: '002-2026-CEN-FENTRASSALUD', boton: 'Ver documento', arte: 'malla',
+      texto: 'Emitida por el Comité Ejecutivo Nacional de FENTRASSALUD.' },
+    { etiqueta: 'CTE Perú', titulo: 'Resolución Sindical\nN.° 004-CEN-CTE PERÚ-2026', numero: '004-CEN-CTE PERÚ-2026', boton: 'Ver documento', arte: 'nube',
+      texto: 'Emitida por el Comité Ejecutivo Nacional de la CTE Perú.' },
+    { etiqueta: 'DIRIS Lima Norte', titulo: 'RA N.° D001249-2026-\nORH-DIRIS.LN', numero: 'D001249-2026-ORH-DIRIS.LN', boton: 'Ver documento', arte: 'esfera',
+      texto: 'Resolución Administrativa de la Oficina de Recursos Humanos de la DIRIS Lima Norte.' },
+    { etiqueta: 'Ministerio de Trabajo', titulo: 'ROSSP N.° 25528-2024/MTPE', numero: '25528-2024/MTPE', boton: 'Ver documento', arte: 'ondas',
+      texto: 'Inscripción en el Registro de Organizaciones Sindicales de Servidores Públicos.' },
+  ] as { etiqueta: string; titulo: string; numero: string; boton: string; arte: ArteDocumento; texto: string; copiar?: string }[],
 }
