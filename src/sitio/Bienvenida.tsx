@@ -1,36 +1,50 @@
-import { useEffect, useState } from 'react'
-import { DURACION_BIENVENIDA, marcarBienvenidaVista } from './bienvenidaDatos'
+import { useEffect, useRef, useState } from 'react'
+import { CARGA_BIENVENIDA, marcarBienvenidaVista, NEGRO_BIENVENIDA, SALIDA_BIENVENIDA } from './bienvenidaDatos'
 import Sello from './sello/Sello'
 
+type Fase = 'carga' | 'negro' | 'sale'
+
 /**
- * Pantalla de entrada, al estilo de la web de GTA VI: fondo oscuro con el logo que aparece con un brillo
- * suave; a los pocos segundos todo se desvanece y queda la portada. Un clic o una tecla la saltan.
+ * Pantalla de carga con el logo (2.4 s). Después el fondo pasa a negro y el logo se apaga por partes:
+ * aros y letras circulares, luego las personas y LIMA NORTE; SIGTRASALUD es lo último en irse.
+ * Mientras el negro se desvanece aparece la página (alRevelar); al final se retira (alTerminar).
+ * Un clic o una tecla la adelantan.
  */
-export default function Bienvenida({ alTerminar }: { alTerminar: () => void }) {
-  const [saliendo, setSaliendo] = useState(false)
+export default function Bienvenida({ alRevelar, alTerminar }: { alRevelar: () => void; alTerminar: () => void }) {
+  const [fase, setFase] = useState<Fase>('carga')
+  const avisos = useRef({ alRevelar, alTerminar })
 
   useEffect(() => {
     marcarBienvenidaVista()
     const html = document.documentElement
     html.style.overflow = 'hidden'
-    const t1 = setTimeout(() => setSaliendo(true), DURACION_BIENVENIDA - 900)
-    const t2 = setTimeout(alTerminar, DURACION_BIENVENIDA)
-    const saltar = () => { setSaliendo(true); clearTimeout(t1); clearTimeout(t2); setTimeout(alTerminar, 600) }
+    const { alRevelar: revelar, alTerminar: terminar } = avisos.current
+    let tiempos: ReturnType<typeof setTimeout>[] = []
+    const salir = () => {
+      tiempos.forEach(clearTimeout)
+      setFase('sale')
+      revelar()
+      tiempos = [setTimeout(terminar, SALIDA_BIENVENIDA)]
+    }
+    tiempos = [
+      setTimeout(() => setFase('negro'), CARGA_BIENVENIDA),
+      setTimeout(salir, CARGA_BIENVENIDA + NEGRO_BIENVENIDA),
+    ]
+    const saltar = () => salir()
     addEventListener('keydown', saltar, { once: true })
+    addEventListener('pointerdown', saltar, { once: true })
     return () => {
       html.style.overflow = ''
-      clearTimeout(t1); clearTimeout(t2)
+      tiempos.forEach(clearTimeout)
       removeEventListener('keydown', saltar)
+      removeEventListener('pointerdown', saltar)
     }
-  }, [alTerminar])
+  }, [])
 
   return (
-    <div className={`bienvenida ${saliendo ? 'saliendo' : ''}`} role="presentation"
-      onClick={() => { setSaliendo(true); setTimeout(alTerminar, 600) }}>
+    <div className="bienvenida" data-fase={fase} role="presentation">
       <div className="bienvenida-logo">
-        <Sello variante="mini" tema="oscuro" className="mx-auto w-28 md:w-32" />
-        <p className="mt-5 text-lg font-extrabold tracking-[0.3em] text-white">SIGTRASALUD</p>
-        <p className="mt-1 text-xs font-semibold tracking-[0.45em] text-oro-300">LIMA NORTE</p>
+        <Sello variante="animado" tema="oscuro" abrazo="personas" marca="crecer" className="mx-auto w-[min(78vw,62vh,460px)]" />
       </div>
     </div>
   )

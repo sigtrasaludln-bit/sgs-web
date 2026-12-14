@@ -14,6 +14,8 @@ const ENLACES: Enlace[] = [
   { a: '/panel/tesoreria', texto: 'Tesorería', permiso: 'TESORERIA:VER' },
   { a: '/panel/documentos', texto: 'Documentos', permiso: 'DOCUMENTOS:VER' },
   { a: '/panel/comunicados', texto: 'Comunicados', permiso: 'COMUNICADOS:VER' },
+  { a: '/panel/web-beneficios', texto: 'Web: Beneficios', permiso: 'COMUNICADOS:VER' },
+  { a: '/panel/web-transmisiones', texto: 'Web: En vivo', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/catalogos', texto: 'Catálogos', permiso: 'CATALOGOS:EDITAR' },
   { a: '/panel/usuarios', texto: 'Usuarios', permiso: 'USUARIOS:VER' },
 ]

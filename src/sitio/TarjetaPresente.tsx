@@ -66,11 +66,8 @@ export default function TarjetaPresente({ quieto }: { quieto: boolean }) {
 
       <ol className="linea-presente relative mt-7 grid gap-4 sm:grid-cols-3 sm:gap-0" style={{ '--avance': avance } as CSSProperties}>
         {pasos.map((x, i) => (
-          <li key={x.titulo} className="relative grid grid-cols-[40px_1fr] items-center gap-3 sm:block sm:px-1 sm:text-center">
-            <span className={`relative z-[1] grid size-10 place-items-center rounded-full border-2 text-sm font-extrabold sm:mx-auto sm:mb-2 ${
-              x.estado === 'hecho' ? 'border-oro-300 bg-oro-300 text-marca-900'
-                : x.estado === 'ahora' ? 'border-oro-300 bg-marca-900 text-white shadow-[0_0_0_6px_rgba(247,209,84,.2)]'
-                  : 'border-white/30 bg-marca-900 text-white'}`}>
+          <li key={x.titulo} className="paso-li relative grid grid-cols-[56px_1fr] items-center gap-3 sm:block sm:px-1 sm:text-center">
+            <span className={`paso-presente paso-${x.estado} relative z-[1] grid place-items-center rounded-full text-lg font-extrabold sm:mx-auto sm:mb-2`}>
               {x.estado === 'hecho' ? '✓' : i + 1}
             </span>
             <span>

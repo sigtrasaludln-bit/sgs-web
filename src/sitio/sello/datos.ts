@@ -9,6 +9,12 @@ import f07 from './img/f07.webp'
 import f08 from './img/f08.webp'
 import f09 from './img/f09.webp'
 import f10 from './img/f10.webp'
+import pRojo from './img/persona-rojo.webp'
+import pNaranja from './img/persona-naranja.webp'
+import pAmarillo from './img/persona-amarillo.webp'
+import pVerde from './img/persona-verde.webp'
+import pAzul from './img/persona-azul.webp'
+import pMorado from './img/persona-morado.webp'
 
 // Posición de cada figura en el dibujo original (px) y su punto de giro.
 export const CENTRO = { x: 1063.37, y: 996.53 }
@@ -26,6 +32,13 @@ export const FIGURAS = [
 ]
 export const FIGURAS_ABRAZO = FIGURAS.map((f) => f.src)
 export const RADIO_ORIGINAL = Math.max(...FIGURAS.flatMap((f) => [CENTRO.x - f.x, f.x + f.w - CENTRO.x, CENTRO.y - f.y, f.y + f.h - CENTRO.y]))
+
+/**
+ * Abrazo de 6 personas (pantalla de bienvenida): en sentido horario desde arriba, con la cabeza hacia afuera.
+ * Medidas en fracción del radio del abrazo.
+ */
+export const PERSONAS = [pRojo, pNaranja, pAmarillo, pVerde, pAzul, pMorado]
+export const PERSONA = { ancho: 0.75, distancia: 0.6, proporcion: 250 / 256 }
 
 export function prefiereQuieto() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches

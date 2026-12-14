@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { ImagenSubida, type ValorImagen } from '../components/ImagenSubida'
+import { type ValorImagen } from '../components/ImagenSubida'
+import { SubidorImagen } from '../components/SubidorImagen'
+import { FORMATO_PORTADA_COMUNICADO } from '../components/formatosImagen'
+import { VistasPortadaComunicado } from '../components/VistasImagen'
 import { TextoEnriquecido } from '../components/TextoEnriquecido'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { useMensaje } from '../components/Toasts'
@@ -22,7 +25,6 @@ type Comunicado = {
   tieneImagen: boolean
 }
 
-const MAX_IMAGEN = 2 * 1024 * 1024
 
 /** Redacción y publicación de comunicados para la web pública (Actas y Archivo, SG y SSG). */
 export default function Comunicados() {
@@ -185,10 +187,12 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
           <option value="">Junta Directiva (sin foto)</option>
           {Object.entries(CARGOS).map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}
         </Selector>
-        <ImagenSubida etiqueta="Imagen (opcional)" maxBytes={MAX_IMAGEN} valor={imagen} alCambiar={setImagen}
-          rutaActual={existente?.tieneImagen ? `/api/comunicados/${existente.id}/imagen` : null}
-          ayuda="JPG o PNG de hasta 2 MB, horizontal. Solo se muestra en la página pública." />
       </div>
+      <SubidorImagen etiqueta="Imagen de portada (opcional)" formato={FORMATO_PORTADA_COMUNICADO}
+        nombreArchivo={`comunicado_${existente?.id ?? 'nuevo'}`} valor={imagen} alCambiar={setImagen}
+        rutaActual={existente?.tieneImagen ? `/api/comunicados/${existente.id}/imagen` : null}
+        ayuda="JPG, PNG o WebP de hasta 5 MB, horizontal. Se guarda en 1200 × 675 px (16:9). Solo se muestra en la página pública."
+        vistas={(url) => <VistasPortadaComunicado url={url} titulo={titulo} />} />
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={fijado} onChange={(e) => setFijado(e.target.checked)} className="rounded border-slate-300" />
         Fijar al inicio de la página pública

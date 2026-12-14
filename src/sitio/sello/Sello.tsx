@@ -1,11 +1,14 @@
+import TextType from './TextType'
 import { useEffect, useRef, type CSSProperties, type Ref } from 'react'
-import { CENTRO, FIGURAS, prefiereQuieto, RADIO_ORIGINAL } from './datos'
+import { CENTRO, FIGURAS, PERSONA, PERSONAS, prefiereQuieto, RADIO_ORIGINAL } from './datos'
 import './sello.css'
 
 /**
- * Sello institucional: anillos de texto, abrazo de 10 figuras y SIGTRASALUD · LIMA NORTE.
+ * Sello institucional: anillos de texto, abrazo de 6 personas y SIGTRASALUD · LIMA NORTE.
  * - variante "animado": aparece, late, gira y anima las letras.
  * - variante "mini": solo aros y abrazo, quieto (cabecera, pie, favicon).
+ * - abrazo "personas": 6 personas en cadena en sentido horario (pantalla de bienvenida) en vez de las 10 figuras.
+ * - marca "crecer": cada letra de SIGTRASALUD crece de la S a la D y regresa; "escribir": máquina de escribir.
  * Con «reducir movimiento» activado en el dispositivo, todo se muestra quieto.
  */
 
@@ -41,12 +44,15 @@ type Props = {
   style?: CSSProperties
   /** Contenedor del abrazo, para moverlo desde fuera (zoom de la portada). */
   abrazoRef?: Ref<HTMLDivElement>
+  abrazo?: 'figuras' | 'personas'
+  marca?: 'escribir' | 'crecer'
 }
 
-export default function Sello({ variante = 'animado', tema = 'claro', className = '', style, abrazoRef }: Props) {
+export default function Sello({ variante = 'animado', tema = 'claro', className = '', style, abrazoRef, abrazo = 'personas', marca = 'crecer' }: Props) {
+  const personas = abrazo === 'personas'
+  const marcaRef = useRef<HTMLSpanElement>(null)
   const animado = variante === 'animado'
   const rueda = useRef<HTMLDivElement>(null)
-  const marca = useRef<HTMLSpanElement>(null)
   const raiz = useRef<HTMLDivElement>(null)
   const radio = animado ? 0.25 : 0.4
 
@@ -54,13 +60,17 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
   useEffect(() => {
     const r = rueda.current
     if (!animado || !r) return
-    const imgs = [...r.querySelectorAll('img')]
+    const todas = [...r.querySelectorAll('img')]
+    // En el abrazo de personas la última imagen es la copia que cierra la cadena: copia el estado de la primera.
+    const cierre = personas ? todas.pop() : undefined
+    const imgs = todas
+    const ini = personas ? PASO * (PERSONAS.length - 1) + FLORECER : INICIO_OLA
     const pintar = (t: number) => {
       imgs.forEach((im, i) => {
         const p = 1 - Math.pow(1 - Math.min(1, Math.max(0, (t - i * PASO) / FLORECER)), 3)
         let escala = 0.45 + 0.55 * p
         let brillo = 0
-        const tl = t - INICIO_OLA
+        const tl = t - ini
         if (tl >= 0) {
           const x = ((((tl - i * PASO) % CICLO) + CICLO) % CICLO) / LATIDO
           if (x < 1) {
@@ -69,14 +79,19 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
           }
         }
         im.style.opacity = String(p)
-        im.style.transform = `scale(${escala})`
-        im.style.zIndex = brillo > 0 ? '2' : '1'
+        im.style.transform = personas ? `rotate(${(i * 360) / PERSONAS.length}deg) scale(${escala})` : `scale(${escala})`
+        if (!personas) im.style.zIndex = brillo > 0 ? '2' : '1'
         im.style.filter = brillo > 0.001 ? `saturate(${1 + 0.9 * brillo}) brightness(${1 + 0.054 * brillo})` : 'none'
       })
-      r.style.transform = `rotate(${(360 / VUELTA) * Math.max(0, t - INICIO_OLA) % 360}deg)`
+      if (cierre) {
+        cierre.style.opacity = imgs[0].style.opacity
+        cierre.style.transform = imgs[0].style.transform
+        cierre.style.filter = imgs[0].style.filter
+      }
+      r.style.transform = `rotate(${(360 / VUELTA) * Math.max(0, t - ini) % 360}deg)`
     }
     if (prefiereQuieto()) {
-      pintar(INICIO_OLA - 0.01)
+      pintar(ini - 0.01)
       return
     }
     let inicio: number | null = null
@@ -92,19 +107,19 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
     pintar(0)
     id = requestAnimationFrame(bucle)
     return () => { cancelAnimationFrame(id); obs.disconnect() }
-  }, [animado])
+  }, [animado, personas])
 
-  // SIGTRASALUD: cada letra crece de la S a la D y regresa.
+  // SIGTRASALUD (marca "crecer"): cada letra crece de la S a la D y regresa.
   useEffect(() => {
-    const m = marca.current
-    if (!animado || !m || prefiereQuieto()) return
+    const m = marcaRef.current
+    if (!animado || marca !== 'crecer' || !m || prefiereQuieto()) return
     const letras = [...m.children] as HTMLElement[]
     const n = letras.length
     const ms = 200
     const dur = 380
     const pasos = 2 * (n - 1)
     const total = pasos * ms + dur
-    const anims = letras.map((s, i) => {
+    const anims = letras.map((l, i) => {
       const picos = [i]
       if (i > 0 && i < n - 1) picos.push(pasos - i)
       const fr: Keyframe[] = [{ transform: 'scale(1)', offset: 0 }]
@@ -113,10 +128,10 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
         fr.push({ transform: 'scale(1)', offset: a / total }, { transform: 'scale(1.6)', offset: (a + dur / 2) / total }, { transform: 'scale(1)', offset: (a + dur) / total })
       })
       fr.push({ transform: 'scale(1)', offset: 1 })
-      return s.animate(fr, { duration: total, iterations: Infinity })
+      return l.animate(fr, { duration: total, iterations: Infinity })
     })
     return () => anims.forEach((a) => a.cancel())
-  }, [animado])
+  }, [animado, marca])
 
   return (
     <div
@@ -133,7 +148,13 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
       {animado && <Anillo texto={TEXTO_INTERNO} n={18} clase="interno" />}
       <div className="sello-abrazo" ref={abrazoRef} aria-hidden>
         <div className="sello-rueda" ref={rueda}>
-          {FIGURAS.map((f) => {
+          {personas ? (
+            <>
+              {PERSONAS.map((src, i) => <ImgPersona key={src} src={src} i={i} radio={radio} animado={animado} />)}
+              {/* copia de la primera persona (mitad izquierda) encima de la última: cierra la cadena */}
+              <ImgPersona src={PERSONAS[0]} i={0} radio={radio} animado={animado} cierre />
+            </>
+          ) : FIGURAS.map((f) => {
             const k = (radio / RADIO_ORIGINAL) * 100
             return (
               <img
@@ -156,9 +177,27 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
       </div>
       {animado && (
         <div className="sello-centro" aria-hidden>
-          <span className="sello-marca" ref={marca}>
-            {[...'SIGTRASALUD'].map((l, i) => <span key={i}>{l}</span>)}
-          </span>
+          {marca === 'crecer' ? (
+            <span className="sello-marca" ref={marcaRef}>
+              {[...'SIGTRASALUD'].map((l, i) => <span key={i}>{l}</span>)}
+            </span>
+          ) : (
+            /* SIGTRASALUD se escribe y se borra como en una máquina de escribir (TextType de React Bits) */
+            <TextType
+              as="span"
+              className="sello-marca"
+              text={['SIGTRASALUD']}
+              typingSpeed={75}
+              pauseDuration={1500}
+              deletingSpeed={50}
+              deleteMode="backspace"
+              typeEffect="fade"
+              mistakes={0.2}
+              cursorStyle="bar"
+              cursorGlide
+              showCursor
+            />
+          )}
           <span className="sello-sub">
             {[...'LIMA NORTE'].map((l, i) => (
               <span key={i} style={{ animationDelay: `${150 + i * 55}ms` }}>{l === ' ' ? ' ' : l}</span>
@@ -167,5 +206,31 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
         </div>
       )}
     </div>
+  )
+}
+
+/** Una persona del abrazo, en su lugar del círculo (cadena en sentido horario: cada una encima de la anterior). */
+function ImgPersona({ src, i, radio, animado, cierre = false }: { src: string; i: number; radio: number; animado: boolean; cierre?: boolean }) {
+  const a = (i * 2 * Math.PI) / PERSONAS.length
+  const w = radio * PERSONA.ancho * 100
+  const h = w * PERSONA.proporcion
+  const d = radio * PERSONA.distancia * 100
+  return (
+    <img
+      src={src}
+      alt=""
+      draggable={false}
+      style={{
+        left: `${50 + Math.sin(a) * d - w / 2}%`,
+        top: `${50 - Math.cos(a) * d - h / 2}%`,
+        width: `${w}%`,
+        height: `${h}%`,
+        transformOrigin: '50% 50%',
+        transform: `rotate(${(i * 360) / PERSONAS.length}deg)`,
+        zIndex: cierre ? PERSONAS.length + 1 : i + 1,
+        clipPath: cierre ? 'inset(0 50% 0 0)' : undefined,
+        opacity: animado ? 0 : 1,
+      }}
+    />
   )
 }

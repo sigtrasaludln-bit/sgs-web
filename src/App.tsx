@@ -8,6 +8,8 @@ import { ApiError } from './lib/api'
 import { AuthProvider, useAuth } from './lib/auth'
 import Afiliados from './pages/Afiliados'
 import Aportes from './pages/Aportes'
+import BeneficiosWeb from './pages/BeneficiosWeb'
+import TransmisionesWeb from './pages/TransmisionesWeb'
 import CambiarClave from './pages/CambiarClave'
 import Catalogos from './pages/Catalogos'
 import Comunicados from './pages/Comunicados'
@@ -20,6 +22,8 @@ import Tesoreria from './pages/Tesoreria'
 import Usuarios from './pages/Usuarios'
 import { DetalleComunicado, ListaComunicados } from './sitio/ComunicadosPublicos'
 import ConsultaAfiliado from './sitio/ConsultaAfiliado'
+import IngresoAfiliado from './sitio/portal/IngresoAfiliado'
+import PortalAfiliado from './sitio/portal/PortalAfiliado'
 import Portada from './sitio/Portada'
 import SitioLayout from './sitio/SitioLayout'
 
@@ -55,6 +59,9 @@ const router = createBrowserRouter([
       { path: 'comunicados', element: <ListaComunicados /> },
       { path: 'comunicados/:id', element: <DetalleComunicado /> },
       { path: 'consulta', element: <ConsultaAfiliado /> },
+      // Portal del afiliado (sesión propia por cookie, distinta de la del panel)
+      { path: 'mi-cuenta', element: <PortalAfiliado /> },
+      { path: 'mi-cuenta/ingresar', element: <IngresoAfiliado /> },
     ],
   },
   { path: '/ingresar', element: <SoloSinSesion><Login /></SoloSinSesion> },
@@ -71,6 +78,8 @@ const router = createBrowserRouter([
       { path: 'tesoreria', element: <Protegida permiso="TESORERIA:VER"><Tesoreria /></Protegida> },
       { path: 'documentos', element: <Protegida permiso="DOCUMENTOS:VER"><Documentos /></Protegida> },
       { path: 'comunicados', element: <Protegida permiso="COMUNICADOS:VER"><Comunicados /></Protegida> },
+      { path: 'web-beneficios', element: <Protegida permiso="COMUNICADOS:VER"><BeneficiosWeb /></Protegida> },
+      { path: 'web-transmisiones', element: <Protegida permiso="COMUNICADOS:VER"><TransmisionesWeb /></Protegida> },
       { path: 'catalogos', element: <Protegida permiso="CATALOGOS:VER"><Catalogos /></Protegida> },
       { path: 'usuarios', element: <Protegida permiso="USUARIOS:VER"><Usuarios /></Protegida> },
       { path: '*', element: <Navigate to="/panel" replace /> },

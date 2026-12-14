@@ -52,7 +52,7 @@ export function Tarjeta({ titulo, accion, children, className = '' }: { titulo?:
     <section className={`rounded-xl bg-white shadow-sm ring-1 ring-slate-200 ${className}`}>
       {(titulo || accion) && (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
-          {titulo && <h2 className="text-sm font-semibold text-slate-800">{titulo}</h2>}
+          {titulo && <h2 className="min-w-0 max-w-full text-sm font-semibold text-slate-800">{titulo}</h2>}
           {accion}
         </header>
       )}
@@ -170,7 +170,8 @@ export function Dialogo({ abierto, titulo, alCerrar, children, ancho = 'normal' 
   return (
     <dialog
       ref={ref}
-      onClose={alCerrar}
+      // Solo su propio cierre: el de un diálogo anidado (p. ej. el editor de imagen) no debe cerrar este
+      onClose={(e) => { if (e.target === e.currentTarget) alCerrar() }}
       className={`m-auto ${ancho === 'amplio' ? 'w-[min(48rem,calc(100vw-2rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40`}
     >
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">

@@ -4,6 +4,7 @@ import { claseBrillo } from './brilloClases'
 import { SITIO } from './contenido'
 import Sello from './sello/Sello'
 import InterruptorModo from './InterruptorModo'
+import CintaEnVivo from './envivo/CintaEnVivo'
 import { useModo } from './modo'
 
 const ANIO = new Date().getFullYear()
@@ -41,6 +42,8 @@ export default function SitioLayout() {
   return (
     // flex + flex-1: con poco contenido, el pie igual queda pegado abajo de la pantalla.
     <div data-modo={modo} className="flex min-h-dvh flex-col overflow-x-clip bg-white transition-colors duration-500 noche:bg-[#030F2E] noche:[color-scheme:dark]">
+      {/* Aviso de transmisión en vivo o próxima (solo si hay una) */}
+      <CintaEnVivo />
       <header className="cabecera-sitio print:hidden sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 noche:bg-[#030F2E]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
           <Marca />
@@ -51,6 +54,7 @@ export default function SitioLayout() {
             <NavLink to="/comunicados" className={enlace}>Comunicados</NavLink>
             <a href="/#documentos" className={enlace({ isActive: false })}>Documentos</a>
             <NavLink to="/consulta" className={enlace}>Mi consulta</NavLink>
+            <NavLink to="/mi-cuenta" className={enlace}>Mi cuenta</NavLink>
           </nav>
           <div className="flex items-center gap-2">
             <InterruptorModo modo={modo} alCambiar={cambiarModo} />
@@ -96,6 +100,7 @@ export default function SitioLayout() {
               <li><Link to="/comunicados" className="hover:text-white">Comunicados</Link></li>
               <li><a href="/#documentos" className="hover:text-white">Documentos</a></li>
               <li><Link to="/consulta" className="hover:text-white">Consulta tu Presente Navideño</Link></li>
+              <li><Link to="/mi-cuenta" className="hover:text-white">Mi cuenta de afiliado</Link></li>
             </ul>
           </div>
           <div className="text-sm">

@@ -1,4 +1,5 @@
 import { api } from '../lib/api'
+import type { BeneficioApi } from './beneficios/datos'
 
 export type ComunicadoPublico = {
   id: number; titulo: string; resumen: string | null; contenido: string; fijado: boolean; publicadoEn: string
@@ -33,3 +34,9 @@ export function fechaLarga(iso: string): string {
 
 /** Cifras públicas (solo totales, sin datos personales). */
 export const estadisticasPublicas = () => api<{ afiliadosActivos: number }>('/api/publico/estadisticas', { token: '' })
+
+/** Tarjetas visibles de «¿Por qué afiliarme?» (se editan en el panel). */
+export const beneficiosPublicos = () => api<BeneficioApi[]>('/api/publico/beneficios', { token: '' })
+
+/** Nombres de los establecimientos activos (para «¿Puedo afiliarme?»). */
+export const establecimientosPublicos = () => api<string[]>('/api/publico/establecimientos', { token: '' })

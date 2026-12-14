@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta } from '../components/ui'
-import { ImagenProtegida, ImagenSubida, type ValorImagen } from '../components/ImagenSubida'
+import { ImagenProtegida, type ValorImagen } from '../components/ImagenSubida'
+import { SubidorImagen } from '../components/SubidorImagen'
+import { FORMATO_FOTO_USUARIO } from '../components/formatosImagen'
+import { VistasFotoUsuario } from '../components/VistasImagen'
 import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -203,9 +206,11 @@ function FormularioUsuario({ existente, cargos, tieneFoto, alCerrar, alCrear, al
         <option value="">Elige…</option>
         {cargos.map((c) => <option key={c.codigo} value={c.codigo}>{c.nombre}</option>)}
       </Selector>
-      <ImagenSubida etiqueta="Foto (opcional)" forma="circulo" maxBytes={1024 * 1024} valor={foto} alCambiar={setFoto}
+      <SubidorImagen etiqueta="Foto de perfil (opcional)" formato={FORMATO_FOTO_USUARIO}
+        nombreArchivo={`usuario_${existente?.id ?? 'nuevo'}`} valor={foto} alCambiar={setFoto}
         rutaActual={existente && tieneFoto ? `/api/usuarios/${existente.id}/foto` : null}
-        ayuda="JPG o PNG de hasta 1 MB, de frente. Se muestra en la página pública junto a los comunicados de su cargo." />
+        ayuda="JPG, PNG o WebP de hasta 5 MB, de frente. Se guarda en 400 × 400 px y se muestra en la página pública junto a los comunicados de su cargo."
+        vistas={(url) => <VistasFotoUsuario url={url} nombre={nombre} cargo={cargos.find((c) => c.codigo === cargo)?.nombre ?? ''} />} />
       <div className="flex justify-end gap-2">
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
         <Boton type="submit" cargando={guardar.isPending} disabled={(!existente && dni.length !== 8) || !nombre.trim() || !cargo}>

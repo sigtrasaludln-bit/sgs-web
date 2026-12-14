@@ -29,6 +29,8 @@ type Opciones = {
   body?: unknown
   /** Token a usar en lugar del de la sesión (por ejemplo, el token temporal de cambio de clave). */
   token?: string
+  /** Cabeceras extra (por ejemplo «X-Portal» en el portal del afiliado). */
+  headers?: Record<string, string>
 }
 
 const MENSAJES: Record<number, string> = {
@@ -42,7 +44,7 @@ const MENSAJES: Record<number, string> = {
 }
 
 async function peticion(ruta: string, opciones: Opciones = {}): Promise<Response> {
-  const headers: Record<string, string> = { Accept: 'application/json, application/problem+json, */*' }
+  const headers: Record<string, string> = { Accept: 'application/json, application/problem+json, */*', ...opciones.headers }
   const token = opciones.token ?? obtenerToken()
   if (token) headers.Authorization = `Bearer ${token}`
 

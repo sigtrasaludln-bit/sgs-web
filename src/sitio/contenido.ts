@@ -15,14 +15,52 @@ export const SITIO = {
   ],
   registro: 'Organización sindical inscrita en el Registro de Organizaciones Sindicales de Servidores Públicos (ROSSP).',
 
-  afiliacion: {
-    // Beneficios que se muestran en «¿Por qué afiliarme?» (icono: presente | defensa | representacion | capacitacion)
-    beneficios: [
-      { icono: 'presente', titulo: 'Presente Navideño', texto: 'Cada año, para los afiliados con sus aportes al día.' },
-      { icono: 'defensa', titulo: 'Defensa legal y laboral', texto: 'Asesoría ante despidos, sanciones o cambios de condición.' },
-      { icono: 'representacion', titulo: 'Representación', texto: 'Tu voz ante la DIRIS Lima Norte y en la negociación colectiva.' },
-      { icono: 'capacitacion', titulo: 'Capacitaciones', texto: 'Cursos y talleres para tu desarrollo profesional.' },
+  // Sección «Quiénes somos»: lo que nos mueve y nuestra historia. Las cifras (afiliados activos y establecimientos)
+  // salen en vivo del sistema; si no responde, se ocultan o se usa el catálogo de respaldo.
+  nosotros: {
+    fundacion: '2024-02-23',
+    // icono: unidad | dignidad | acuerdos | familia
+    valores: [
+      { icono: 'unidad', titulo: 'Unidad', texto: 'Nombrados y CAS de todos los establecimientos, juntos y con una sola voz ante la DIRIS Lima Norte.' },
+      { icono: 'dignidad', titulo: 'Condiciones dignas', texto: 'Trabajamos por un trato justo, recursos suficientes y un ambiente de trabajo seguro en cada establecimiento.' },
+      { icono: 'acuerdos', titulo: 'Acuerdos que se cumplen', texto: 'Vigilamos que se respeten los acuerdos colectivos y te informamos de cada avance en asambleas y comunicados.' },
+      { icono: 'familia', titulo: 'Bienestar para tu familia', texto: 'Presente Navideño, convenios en salud, asesoría legal y estudios para ti y tu familia directa.' },
     ],
+    // Hitos en orden; «fecha» es el texto que se muestra.
+    historia: [
+      { fecha: '23 de febrero de 2024', titulo: 'Nace el sindicato', texto: 'Los trabajadores de los establecimientos de salud de la DIRIS Lima Norte constituyen SIGTRASALUD Lima Norte.' },
+      { fecha: '2024', titulo: 'Inscripción en el Ministerio de Trabajo', texto: 'Registro de Organizaciones Sindicales de Servidores Públicos: ROSSP N.° 25528-2024/MTPE.' },
+      { fecha: '2026', titulo: 'Respaldo sindical nacional', texto: 'Resoluciones sindicales de FENTRASSALUD (N.° 002-2026-CEN) y de la CTE Perú (N.° 004-CEN-2026).' },
+      { fecha: '2026', titulo: 'Resolución de la DIRIS Lima Norte', texto: 'Resolución Administrativa N.° D001249-2026-ORH-DIRIS.LN de la Oficina de Recursos Humanos.' },
+      { fecha: 'Diciembre de 2026', titulo: 'Nueva web y consulta en línea', texto: 'Cada afiliado revisa sus aportes y su Presente Navideño desde cualquier lugar, con su documento.' },
+    ],
+  },
+
+  afiliacion: {
+    // Beneficios que se muestran en «¿Por qué afiliarme?» (icono: presente | defensa | representacion | capacitacion | convenios).
+    // nuevo: muestra la etiqueta «Nuevo» y el recuadro dorado; etiquetas y enlace son opcionales.
+    // «¿Por qué afiliarme?»: se editan en el panel (Web: ¿Por qué afiliarme?). Estos textos son el respaldo
+    // que se muestra solo si la API no responde. abierta: la tarjeta que aparece abierta al cargar.
+    beneficios: [
+      { icono: 'presente', titulo: 'Presente Navideño', subtitulo: 'Entrega en tu establecimiento', encabezado: '¿Cómo funciona?',
+        texto: 'Cada diciembre entregamos el Presente Navideño a los afiliados que tienen sus aportes de enero a noviembre al día. Lo recoges en tu propio establecimiento con tu DNI o CE; si te falta algún mes, puedes regularizarlo antes de la entrega.',
+        etiquetas: ['S/ 2 al mes', 'Diciembre', 'En tu establecimiento'], enlace: { texto: 'Consulta si te corresponde', a: '/consulta' } },
+      { icono: 'defensa', titulo: 'Defensa legal y laboral', subtitulo: 'Asesoría y acompañamiento', encabezado: '¿En qué te ayudamos?',
+        texto: 'Te orientamos y acompañamos ante despidos, sanciones, procesos administrativos, cambios de condición o cualquier vulneración de tus derechos laborales, como nombrado (D.L. 276) o CAS (D.L. 1057).',
+        etiquetas: ['Asesoría', 'Acompañamiento', 'Nombrados y CAS'] },
+      { icono: 'representacion', titulo: 'Representación', subtitulo: 'Unidos por nuestros derechos', encabezado: 'Tu voz cuenta', abierta: true,
+        texto: 'Representamos a los trabajadores ante la DIRIS Lima Norte y en la negociación colectiva: llevamos tus propuestas, defendemos los acuerdos y te informamos de cada avance en asambleas y comunicados.',
+        etiquetas: ['Negociación colectiva', 'Asambleas', 'Voz y voto'], enlace: { texto: 'Ver comunicados', a: '/comunicados' } },
+      { icono: 'capacitacion', titulo: 'Capacitaciones', subtitulo: 'Cursos y talleres para afiliados', encabezado: 'Sigue creciendo',
+        texto: 'Organizamos cursos, talleres y charlas para tu desarrollo profesional y para que conozcas mejor tus derechos laborales. Las fechas se anuncian en los comunicados del sindicato.',
+        etiquetas: ['Cursos', 'Talleres', 'Derechos laborales'], enlace: { texto: 'Ver próximas fechas', a: '/comunicados' } },
+      { icono: 'convenios', titulo: 'Convenios exclusivos', subtitulo: 'Para ti y tu familia directa', encabezado: 'Beneficios para tu familia', nuevo: true,
+        texto: 'Gracias a nuestros convenios, tú y tu familia directa acceden a beneficios en salud, asesoría legal y estudios con instituciones aliadas como Pro Policlínico, Roggeroni Abogados y CIDEPS.',
+        etiquetas: ['Salud', 'Legal', 'Educación'], enlace: { texto: 'Ver convenios', a: '#convenios' } },
+    ] as {
+      icono: string; titulo: string; subtitulo: string; encabezado: string; texto: string
+      nuevo?: boolean; abierta?: boolean; etiquetas?: string[]; enlace?: { texto: string; a: string }
+    }[],
     requisitos: [
       'Soy nombrado (D.L. 276) o CAS (D.L. 1057)',
       'Trabajo en un EESS de la DIRIS Lima Norte',
@@ -30,12 +68,18 @@ export const SITIO = {
     ],
     // imagen: ruta de una foto en public/ (p. ej. '/afiliacion/paso1.webp'); si está vacía se usa la ilustración.
     pasos: [
-      { titulo: 'Verifica que puedes afiliarte', texto: 'Pueden afiliarse los trabajadores nombrados (D.L. 276) y CAS (D.L. 1057) de cualquier establecimiento de salud de la DIRIS Lima Norte.', etiquetas: ['Nombrado', 'CAS', 'DIRIS Lima Norte'], imagen: '' },
-      { titulo: 'Llena tu ficha', texto: 'Con tu DNI o Carnet de Extranjería. Puedes hacerlo con el delegado de tu establecimiento o con la Junta Directiva.', etiquetas: ['DNI o CE', '5 minutos'], imagen: '' },
-      { titulo: 'Autoriza tu cuota', texto: 'La cuota es de S/ 12 al mes y se descuenta por planilla: S/ 10 de cuota sindical y S/ 2 para el Presente Navideño.', etiquetas: ['S/ 12 al mes', 'Por planilla'], imagen: '' },
-      { titulo: '¡Bienvenido al sindicato!', texto: 'Desde ese momento eres parte de SIGTRASALUD Lima Norte: con voz, voto y todos los beneficios.', etiquetas: [], imagen: '' },
+      { titulo: 'Verifica que puedes afiliarte', rotulo: 'Requisitos', texto: 'Pueden afiliarse los trabajadores nombrados (D.L. 276) y CAS (D.L. 1057) de cualquier establecimiento de salud de la DIRIS Lima Norte. Solo necesitas tu DNI o Carnet de Extranjería.', etiquetas: ['Nombrado', 'CAS', 'DIRIS Lima Norte'], imagen: '' },
+      { titulo: 'Llena tu hoja de afiliación', rotulo: 'Tu ficha', texto: 'Complétala en línea desde esta página o en papel con el delegado de tu establecimiento. Ten a la mano tu DNI o CE, tu cargo y tu establecimiento: toma unos 5 minutos.', etiquetas: ['En línea o en papel', 'DNI o CE', '5 minutos'], imagen: '' },
+      { titulo: 'Autoriza tu cuota', rotulo: 'Tu aporte', texto: 'Firma la autorización de descuento por planilla: S/ 12 al mes (S/ 10 de cuota sindical y S/ 2 para el Presente Navideño). Pon tu huella y entrégala a tu delegado o a la Junta Directiva.', etiquetas: ['S/ 12 al mes', 'Por planilla', 'Firma y huella'], imagen: '' },
+      { titulo: '¡Bienvenido al sindicato!', rotulo: 'Bienvenida', texto: 'Desde ese momento eres parte de SIGTRASALUD Lima Norte: con voz, voto y todos los beneficios. Revisa tus aportes y tu Presente Navideño cuando quieras en «Mi consulta».', etiquetas: ['Voz y voto', 'Defensa legal', 'Presente Navideño'], imagen: '' },
     ],
-    // Enlace al formulario de afiliación en línea. Mientras esté vacío, el botón dice «Ficha en línea: muy pronto».
+    // Fila final de los pasos: enlace a la hoja de afiliación (usa «formulario»).
+    hoja: {
+      titulo: 'Abrir la hoja de afiliación',
+      texto: 'Llénala en línea, revísala e imprímela (o guárdala en PDF). Después fírmala, pon tu huella y entrégala junto con la autorización de descuento.',
+      etiquetas: ['Llenar en línea', 'Imprimir', 'Gratis'],
+    },
+    // Enlace a la hoja de afiliación en línea. Mientras esté vacío, la fila final dice «Hoja de afiliación: muy pronto».
     formulario: '',
   },
 

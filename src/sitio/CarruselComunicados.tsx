@@ -42,7 +42,7 @@ function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLE
           <span>{mes}</span>
         </div>
         <div className="flex-none text-center">
-          <div className="ml-auto size-[72px] overflow-hidden rounded-full border-[3px] border-oro-500 bg-marca-100">
+          <div className="tc-foto ml-auto size-[72px] overflow-hidden rounded-full border-[3px] border-oro-500 bg-marca-100">
             {foto ? <img src={foto} alt={c.emisor ? `Foto de ${c.emisor}` : ''} className="size-full object-cover" loading="lazy" /> : <Silueta />}
           </div>
           <small className="mt-1.5 block max-w-28 text-[11px] leading-tight opacity-80">{c.emisor ?? 'Junta Directiva'}</small>

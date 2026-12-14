@@ -1,0 +1,40 @@
+# Servidor de la web en Railway.
+# - Sirve la web compilada (/srv) y, para rutas como /consulta o /panel, devuelve index.html (la app decide qué mostrar).
+# - Reenvía /api/* al backend por la red privada de Railway (API_URL, p. ej. http://sgs-api.railway.internal:8080):
+#   el navegador ve un solo dominio, así no hace falta CORS y la cookie del portal del afiliado funciona.
+# - La IP real del visitante llega de Railway en X-Real-IP (el borde de Railway la sobrescribe, no se puede falsificar);
+#   se pasa al backend como X-Forwarded-For para la auditoría y los límites de intentos.
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:8080} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy {$API_URL} {
+			header_up X-Forwarded-For {http.request.header.X-Real-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+		# Los archivos con huella (assets/*) no cambian nunca: caché de 1 año. index.html siempre fresco.
+		@huella path /assets/*
+		header @huella Cache-Control "public, max-age=31536000, immutable"
+		@pagina not path /assets/*
+		header @pagina Cache-Control "no-cache"
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

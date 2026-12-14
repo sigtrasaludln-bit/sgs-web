@@ -56,7 +56,11 @@ function Confeti() {
   )
 }
 
-function Resultado({ r, salir }: { r: ConsultaResponse; salir: () => void }) {
+/**
+ * Situación del Presente Navideño (también la usa el portal del afiliado).
+ * Sin `salir` no muestra el botón de salida; con `enPortal` el saludo pasa a ser el título «Presente Navideño».
+ */
+export function Resultado({ r, salir, enPortal = false }: { r: ConsultaResponse; salir?: () => void; enPortal?: boolean }) {
   const debidos = r.meses.filter((m) => m.situacion === 'PENDIENTE' || m.situacion === 'SIN_REGISTRO')
   const alDia = r.meses.length - debidos.length
   const nombresDebidos = debidos.map((m) => MESES_LARGOS[m.mes - 1].toLowerCase())
@@ -116,7 +120,7 @@ function Resultado({ r, salir }: { r: ConsultaResponse; salir: () => void }) {
     <div className="relative space-y-6">
       {celebrar && <Confeti />}
       <div>
-        <p className="text-2xl font-bold text-marca-900 noche:text-[#E6EEF8]">{recibido ? `¡Felices fiestas, ${r.nombre}! 🎄` : `Hola, ${r.nombre}`}</p>
+        <p className="text-2xl font-bold text-marca-900 noche:text-[#E6EEF8]">{enPortal ? `Presente Navideño ${r.anio}` : recibido ? `¡Felices fiestas, ${r.nombre}! 🎄` : `Hola, ${r.nombre}`}</p>
         <p className="text-sm text-slate-500 noche:text-[#A9BCD6]">{r.establecimiento}</p>
       </div>
 
@@ -240,7 +244,7 @@ function Resultado({ r, salir }: { r: ConsultaResponse; salir: () => void }) {
       <p className="text-xs text-slate-500 noche:text-[#A9BCD6]">
         Solo te mostramos tu nombre y tu situación de aportes. Tus datos están protegidos conforme a la Ley N.° 29733.
       </p>
-      <BotonBrillo tono="claro" chico onClick={salir}>Salir de la consulta</BotonBrillo>
+      {salir && <BotonBrillo tono="claro" chico onClick={salir}>Salir de la consulta</BotonBrillo>}
     </div>
   )
 }
@@ -305,6 +309,9 @@ export default function ConsultaAfiliado() {
             <li>• Si tu celular cambió, pide a tu delegado que lo actualice.</li>
             <li>• Por seguridad, tras varios intentos fallidos la consulta se bloquea unos minutos.</li>
           </ul>
+          <p className="mt-5 text-sm text-slate-600 noche:text-[#A9BCD6]">
+            ¿Tienes un correo registrado en el sindicato? <Link to="/mi-cuenta/ingresar" className="font-semibold text-marca-700 noche:text-[#7DB8F2] hover:underline">Ingresa a tu cuenta</Link> con un código.
+          </p>
           <Link to="/" className="mt-6 inline-block text-sm font-semibold text-marca-700 noche:text-[#7DB8F2] hover:underline"><span className="flecha-mov atras" aria-hidden>←</span> Volver al inicio</Link>
         </div>
 
