@@ -1,6 +1,6 @@
 /*
- * «Cómo afiliarte · Únete en 4 pasos»: lista grande de pasos. Al pasar el mouse por un paso aparece una tarjeta
- * que sigue al cursor (efecto «hover reveal»): su imagen entra con acercamiento y se inclina según la mitad de la
+ * «Cómo afiliarte · Únete en 4 pasos»: lista grande de pasos. Cuando el mouse está en la franja del borde de un paso
+ * (cualquiera de sus 4 bordes; en el centro de la fila no) aparece una tarjeta que sigue al cursor (efecto «hover reveal»): su imagen entra con acercamiento y se inclina según la mitad de la
  * página en que está el cursor (izquierda o derecha). En celular, sin mouse, o con movimiento reducido, cada paso
  * muestra su tarjeta abierta debajo. La última fila lleva a la hoja de afiliación.
  */
@@ -10,6 +10,20 @@ import { ILUSTRACION_HOJA, ILUSTRACIONES_AFILIACION } from './ilustracionesAfili
 
 const A = SITIO.afiliacion
 const INCLINACION_MAX = 9 // grados en los bordes de la página
+const FRANJA = 48 // px desde el borde izquierdo o derecho de la fila que activan la tarjeta
+const FRANJA_VERTICAL = 0.22 // arriba y abajo: como máximo este tanto del alto de la fila, para dejar libre el centro
+
+/** Índice de la fila en cuya franja de borde está el punto (x, y), o -1. */
+function filaEnBorde(filas: NodeListOf<HTMLElement>, x: number, y: number) {
+  for (const f of filas) {
+    const r = f.getBoundingClientRect()
+    const iz = x - r.left, de = r.right - x, ar = y - r.top, ab = r.bottom - y
+    if (iz < 0 || de < 0 || ar < 0 || ab < 0) continue
+    const v = Math.min(FRANJA, r.height * FRANJA_VERTICAL)
+    if (iz <= FRANJA || de <= FRANJA || ar <= v || ab <= v) return Number(f.dataset.i)
+  }
+  return -1
+}
 
 type Item = { num: string; titulo: string; rotulo: string; texto: string; etiquetas: string[]; foto: string; svg: string }
 
@@ -38,6 +52,8 @@ export default function PasosAfiliacion({ quieto }: { quieto: boolean }) {
   ]
 
   const tarjeta = useRef<HTMLDivElement>(null)
+  const lista = useRef<HTMLUListElement>(null)
+  const actual = useRef(-1)
   const [activo, setActivo] = useState<number | null>(null)
   const [visible, setVisible] = useState(false)
   const estado = useRef({ mx: 0, my: 0, x: 0, y: 0, rot: 0, esc: 0.85, escObj: 0.85, corriendo: false, hasta: 0 })
@@ -46,9 +62,20 @@ export default function PasosAfiliacion({ quieto }: { quieto: boolean }) {
   useEffect(() => {
     if (quieto) return
     const s = estado.current
-    const mover = (e: MouseEvent) => { s.mx = e.clientX; s.my = e.clientY }
+    // Decide qué fila (si alguna) tiene el mouse en su borde; al hacer scroll se revisa con la última posición.
+    const revisar = () => {
+      const filas = lista.current?.querySelectorAll<HTMLElement>('.pa-fila')
+      if (!filas) return
+      const i = filaEnBorde(filas, s.mx, s.my)
+      if (i === actual.current) return
+      actual.current = i
+      if (i >= 0) entrar(i)
+      else salir()
+    }
+    const mover = (e: MouseEvent) => { s.mx = e.clientX; s.my = e.clientY; revisar() }
     addEventListener('mousemove', mover, { passive: true })
-    return () => { removeEventListener('mousemove', mover); s.corriendo = false }
+    addEventListener('scroll', revisar, { passive: true })
+    return () => { removeEventListener('mousemove', mover); removeEventListener('scroll', revisar); s.corriendo = false }
   }, [quieto])
 
   function animar() {
@@ -71,12 +98,11 @@ export default function PasosAfiliacion({ quieto }: { quieto: boolean }) {
     requestAnimationFrame(animar)
   }
 
-  function entrar(i: number, e: React.MouseEvent) {
+  function entrar(i: number) {
     const s = estado.current
     if (!s.corriendo) {
       // Arranca junto al cursor, sin «viajar» desde el último lugar
-      s.mx = e.clientX; s.my = e.clientY
-      if (!visible) { s.x = e.clientX; s.y = e.clientY - 120 }
+      if (s.escObj < 1) { s.x = s.mx; s.y = s.my - 120 }
       s.corriendo = true
       requestAnimationFrame(animar)
     }
@@ -97,10 +123,10 @@ export default function PasosAfiliacion({ quieto }: { quieto: boolean }) {
       <p className="text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Cómo afiliarte</p>
       <h2 className="titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8]">Únete en {A.pasos.length} pasos</h2>
       <p className="mt-4 max-w-2xl text-slate-600 noche:text-[#A9BCD6]">
-        Afiliarte es sencillo y toma pocos minutos.<span className="pa-solo-mouse"> Pasa el mouse sobre cada paso para ver el detalle.</span>
+        Afiliarte es sencillo y toma pocos minutos.<span className="pa-solo-mouse"> Pasa el mouse por el borde de cada paso para ver el detalle.</span>
       </p>
 
-      <ul className={`pa-lista mt-8 ${quieto ? 'pa-quieto' : ''}`}>
+      <ul ref={lista} className={`pa-lista mt-8 ${quieto ? 'pa-quieto' : ''}`}>
         {items.map((x, i) => {
           const final = i === items.length - 1
           const fila = (
@@ -113,9 +139,9 @@ export default function PasosAfiliacion({ quieto }: { quieto: boolean }) {
           return (
             <li key={x.titulo} className={`pa-paso ${final ? 'pa-final' : ''}`}>
               {final && A.formulario
-                ? <a href={A.formulario} target="_blank" rel="noopener noreferrer" className="pa-fila"
-                    onMouseEnter={(e) => entrar(i, e)} onMouseLeave={salir}>{fila}</a>
-                : <div className="pa-fila" onMouseEnter={(e) => entrar(i, e)} onMouseLeave={salir}>{fila}</div>}
+                ? <a href={A.formulario} target="_blank" rel="noopener noreferrer" data-i={i}
+                    className={`pa-fila ${activo === i && visible ? 'pa-activa' : ''}`}>{fila}</a>
+                : <div data-i={i} className={`pa-fila ${activo === i && visible ? 'pa-activa' : ''}`}>{fila}</div>}
               {/* Celular / sin mouse: detalle abierto. Lectores de pantalla: siempre lo leen aquí */}
               <div className="pa-detalle">
                 <div className="pa-detalle-img" aria-hidden><Ilustracion it={x} /></div>

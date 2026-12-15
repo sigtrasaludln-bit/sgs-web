@@ -879,19 +879,19 @@ a.pa-fila { cursor: pointer; }
 .pa-num { font-size: clamp(22px, 3vw, 34px); font-weight: 800; color: var(--color-oro-500); font-variant-numeric: tabular-nums; }
 .pa-tit { font-size: clamp(24px, 4.6vw, 54px); font-weight: 800; text-transform: uppercase; line-height: 1.02; letter-spacing: -0.01em; }
 .pa-flecha { font-size: 26px; color: var(--color-marca-600); opacity: 0; transform: translateX(-10px); transition: 0.3s; }
-.pa-fila:hover { background: var(--color-marca-900); color: var(--color-oro-300); padding-left: 22px; }
-.pa-fila:hover .pa-num { color: #fff; }
-.pa-fila:hover .pa-flecha { opacity: 1; transform: none; color: var(--color-oro-300); }
+.pa-fila.pa-activa { background: var(--color-marca-900); color: var(--color-oro-300); padding-left: 22px; }
+.pa-fila.pa-activa .pa-num { color: #fff; }
+.pa-fila.pa-activa .pa-flecha { opacity: 1; transform: none; color: var(--color-oro-300); }
 .pa-final .pa-fila { background: linear-gradient(90deg, rgba(230, 168, 23, 0.14), transparent 70%); }
 .pa-final .pa-tit { color: var(--color-marca-700); }
-.pa-final .pa-fila:hover .pa-tit { color: var(--color-oro-300); }
+.pa-final .pa-fila.pa-activa .pa-tit { color: var(--color-oro-300); }
 .pa-final .pa-flecha { opacity: 1; transform: none; }
 [data-modo="noche"] .pa-lista, [data-modo="noche"] .pa-fila { border-color: rgba(215, 231, 247, 0.15); }
 [data-modo="noche"] .pa-fila { color: #e6eef8; }
-[data-modo="noche"] .pa-fila:hover { background: var(--color-oro-300); color: var(--color-marca-900); }
-[data-modo="noche"] .pa-fila:hover .pa-num, [data-modo="noche"] .pa-fila:hover .pa-flecha { color: var(--color-marca-900); }
+[data-modo="noche"] .pa-fila.pa-activa { background: var(--color-oro-300); color: var(--color-marca-900); }
+[data-modo="noche"] .pa-fila.pa-activa .pa-num, [data-modo="noche"] .pa-fila.pa-activa .pa-flecha { color: var(--color-marca-900); }
 [data-modo="noche"] .pa-final .pa-tit { color: var(--color-oro-300); }
-[data-modo="noche"] .pa-final .pa-fila:hover .pa-tit { color: var(--color-marca-900); }
+[data-modo="noche"] .pa-final .pa-fila.pa-activa .pa-tit { color: var(--color-marca-900); }
 
 .pa-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .pa-chips span { font-size: 11px; font-weight: 700; color: var(--color-marca-800); background: var(--color-marca-50); border: 1px solid var(--color-marca-100); border-radius: 999px; padding: 3px 9px; }
@@ -930,8 +930,8 @@ a.pa-fila { cursor: pointer; }
 }
 @media (hover: none), (max-width: 767px) {
   .pa-fila { grid-template-columns: 52px minmax(0, 1fr); border-bottom: 0; }
-  .pa-fila:hover { background: none; color: inherit; padding-left: 6px; }
-  .pa-fila:hover .pa-num { color: var(--color-oro-500); }
+  .pa-fila.pa-activa { background: none; color: inherit; padding-left: 6px; }
+  .pa-fila.pa-activa .pa-num { color: var(--color-oro-500); }
 }
 @media (hover: none), (max-width: 767px) {
   .pa-detalle { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
