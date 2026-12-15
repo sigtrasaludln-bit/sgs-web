@@ -448,8 +448,26 @@ html[data-intro] .portada-texto [data-h] { opacity: 0; transform: translateY(18p
   animation: punto-presente 3.2s ease-in-out infinite; pointer-events: none;
 }
 @keyframes punto-presente { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .9; transform: scale(1); } }
-.regalo-flota { animation: regalo-flota 5s ease-in-out infinite; }
-@keyframes regalo-flota { 50% { transform: translateY(-6px) rotate(-2deg); } }
+/* Caja del Presente: tiembla como si algo se moviera adentro; la nieve se junta en la tapa y cae detrás del texto. */
+.regalo-tiembla { transform-box: fill-box; transform-origin: 50% 100%; animation: regalo-tiembla 4s ease-in-out infinite; }
+@keyframes regalo-tiembla {
+  0%, 60%, 100% { transform: rotate(0); }
+  63% { transform: rotate(-7deg); } 66% { transform: rotate(6deg); } 69% { transform: rotate(-5deg); }
+  72% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } 78% { transform: rotate(0); }
+  84% { transform: rotate(-5deg) translateY(-3px); } 88% { transform: rotate(4deg); } 92% { transform: rotate(0); }
+}
+.monton-nieve { transform-box: fill-box; transform-origin: 50% 100%; animation: monton-nieve 8s ease-in-out both; }
+@keyframes monton-nieve { 0% { transform: scaleY(.2); opacity: .4; } 100% { transform: scaleY(1); opacity: 1; } }
+.copo-nieve {
+  position: absolute; top: -12px; left: var(--x); width: var(--t); height: var(--t); border-radius: 50%;
+  background: #fff; opacity: var(--o); animation: copo-cae var(--d) linear var(--r) infinite;
+}
+.copo-estrella { width: auto; height: auto; background: none; color: #fff; font-size: var(--t); font-style: normal; line-height: 1; }
+@keyframes copo-cae {
+  0% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(var(--v), 240px) rotate(180deg); }
+  100% { transform: translate(0, 560px) rotate(360deg); }
+}
 @media (min-width: 640px) {
   .linea-presente::before {
     content: ""; position: absolute; top: 27px; left: 16%; right: 16%; height: 3px;
@@ -461,7 +479,8 @@ html[data-intro] .portada-texto [data-h] { opacity: 0; transform: translateY(18p
 .mes-consulta { opacity: 0; transform: translateY(6px); animation: mes-entra .4s ease forwards; }
 @keyframes mes-entra { to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .punto-presente, .regalo-flota { animation: none; }
+  .punto-presente, .regalo-tiembla, .monton-nieve, .copo-nieve { animation: none; }
+  .copo-nieve { display: none; }
   .mes-consulta { animation: none; opacity: 1; transform: none; }
 }
 
