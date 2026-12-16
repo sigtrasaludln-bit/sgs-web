@@ -17,6 +17,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   { a: '/panel/comunicados', texto: 'Comunicados', desc: 'Noticias de la portada', grupo: GRUPOS[2], icono: 'comunicados', color: '#C2410C', fondo: '#FDEBDF', palabras: 'noticias anuncios avisos portada web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-beneficios', texto: 'Beneficios', desc: 'Tarjetas de convenios', grupo: GRUPOS[2], icono: 'beneficios', color: '#B7791F', fondo: '#FCF1DC', palabras: 'convenios descuentos beneficios web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-transmisiones', texto: 'En vivo', desc: 'Transmisiones en YouTube', grupo: GRUPOS[2], icono: 'envivo', color: '#C62828', fondo: '#FDE7E7', palabras: 'live transmision youtube video vivo web', permiso: 'COMUNICADOS:VER' },
+  { a: '/panel/web-junta', texto: 'Junta Directiva', desc: 'Constancia ROSSP y cargos', grupo: GRUPOS[2], icono: 'junta', color: '#0B2A6B', fondo: '#E3E8F3', palabras: 'junta directiva rossp constancia cargos secretarias personal web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/catalogos', texto: 'Catálogos', desc: 'Establecimientos y cargos', grupo: GRUPOS[3], icono: 'catalogos', color: '#3D5A80', fondo: '#E6EDF5', palabras: 'establecimientos eess cargos ocupaciones ris', permiso: 'CATALOGOS:EDITAR' },
   { a: '/panel/usuarios', texto: 'Usuarios', desc: 'Cuentas y permisos', grupo: GRUPOS[3], icono: 'usuarios', color: '#0B2A6B', fondo: '#E3E8F3', palabras: 'cuentas permisos roles directiva claves contrasenas', permiso: 'USUARIOS:VER' },
 ]
@@ -30,6 +31,7 @@ export const ICONOS = {
   comunicados: <><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z" /><path d="M16 8a5 5 0 0 1 0 8" /><path d="M19 5a9 9 0 0 1 0 14" /></>,
   beneficios: <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" />,
   envivo: <><circle cx="12" cy="12" r="2" /><path d="M16.2 7.8a6 6 0 0 1 0 8.4" /><path d="M7.8 16.2a6 6 0 0 1 0-8.4" /><path d="M19.1 4.9a10 10 0 0 1 0 14.2" /><path d="M4.9 19.1a10 10 0 0 1 0-14.2" /></>,
+  junta: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></>,
   catalogos: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /><path d="M9 7h7" /><path d="M9 11h5" /></>,
   usuarios: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><circle cx="12" cy="10" r="2.5" /><path d="M8.5 16a3.5 3.5 0 0 1 7 0" /></>,
 }

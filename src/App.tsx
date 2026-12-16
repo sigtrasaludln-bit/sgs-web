@@ -10,6 +10,7 @@ import Afiliados from './pages/Afiliados'
 import Aportes from './pages/Aportes'
 import BeneficiosWeb from './pages/BeneficiosWeb'
 import TransmisionesWeb from './pages/TransmisionesWeb'
+import JuntaWeb from './pages/JuntaWeb'
 import CambiarClave from './pages/CambiarClave'
 import Catalogos from './pages/Catalogos'
 import Comunicados from './pages/Comunicados'
@@ -80,6 +81,7 @@ const router = createBrowserRouter([
       { path: 'comunicados', element: <Protegida permiso="COMUNICADOS:VER"><Comunicados /></Protegida> },
       { path: 'web-beneficios', element: <Protegida permiso="COMUNICADOS:VER"><BeneficiosWeb /></Protegida> },
       { path: 'web-transmisiones', element: <Protegida permiso="COMUNICADOS:VER"><TransmisionesWeb /></Protegida> },
+      { path: 'web-junta', element: <Protegida permiso="COMUNICADOS:VER"><JuntaWeb /></Protegida> },
       { path: 'catalogos', element: <Protegida permiso="CATALOGOS:VER"><Catalogos /></Protegida> },
       { path: 'usuarios', element: <Protegida permiso="USUARIOS:VER"><Usuarios /></Protegida> },
       { path: '*', element: <Navigate to="/panel" replace /> },

@@ -1,6 +1,8 @@
-import { useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { ARTES_DOCUMENTOS } from './artesDocumentos'
 import { SITIO } from './contenido'
+import ConstanciaJunta from './junta/ConstanciaJunta'
+import { ANCLA_CONSTANCIA, useJunta } from './junta/datos'
 import { fechaLarga, TIPOS_DOC, type DocumentoPublico } from './publico'
 
 /** Compara números de documento sin importar mayúsculas, espacios, «N.°» ni guiones. */
@@ -50,6 +52,20 @@ export default function SeccionDocumentos({ documentos, d }: { documentos: Docum
   const filas = Array.from({ length: Math.ceil(tarjetas.length / 2) }, (_, i) => tarjetas.slice(i * 2, i * 2 + 2))
   const otros = (documentos ?? []).filter((x) => !usados.has(x.id))
 
+  // Popup de la constancia ROSSP con la Junta Directiva: botón en la tarjeta del ROSSP o enlace …/#constancia-rossp
+  const junta = useJunta()
+  const [verJunta, setVerJunta] = useState(() => location.hash === `#${ANCLA_CONSTANCIA}`)
+  useEffect(() => {
+    const alCambiar = () => { if (location.hash === `#${ANCLA_CONSTANCIA}`) setVerJunta(true) }
+    addEventListener('hashchange', alCambiar)
+    return () => removeEventListener('hashchange', alCambiar)
+  }, [])
+  const cerrarJunta = useCallback(() => {
+    setVerJunta(false)
+    if (location.hash === `#${ANCLA_CONSTANCIA}`) history.replaceState(history.state, '', location.pathname + location.search)
+  }, [])
+  const esRossp = (numero: string | null | undefined) => !!junta.data && !!numero && clave(numero) === clave(junta.data.rossp)
+
   return (
     <section id="documentos" className="scroll-mt-20 bg-[#04123A] text-[#C9D7EA]">
       <div className="mx-auto max-w-6xl px-4 py-20">
@@ -72,6 +88,11 @@ export default function SeccionDocumentos({ documentos, d }: { documentos: Docum
                     <p className="doc-texto">{t.texto}</p>
                     <div className="doc-acciones">
                       {t.copiar && <Copiar valor={t.copiar} />}
+                      {esRossp(t.numero) && (
+                        <button type="button" className="doc-btn" onClick={() => setVerJunta(true)}>
+                          Junta Directiva <span className="doc-flecha" aria-hidden>➜</span>
+                        </button>
+                      )}
                       {t.doc ? (
                         <a className="doc-btn" href={`/api/publico/documentos/${t.doc.id}/archivo`} target="_blank" rel="noopener noreferrer">
                           {t.boton} <span className="doc-flecha" aria-hidden>➜</span>
@@ -107,6 +128,7 @@ export default function SeccionDocumentos({ documentos, d }: { documentos: Docum
           </div>
         )}
       </div>
+      {junta.data && <ConstanciaJunta junta={junta.data} abierto={verJunta} alCerrar={cerrarJunta} />}
     </section>
   )
 }
