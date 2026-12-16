@@ -224,6 +224,7 @@ function FormularioUsuario({ existente, cargos, tieneFoto, alCerrar, alCrear, al
             setCargo(c.codigo)
             qc.invalidateQueries({ queryKey: ['cargos'] })
             qc.invalidateQueries({ queryKey: ['matriz-permisos'] })
+            qc.invalidateQueries({ queryKey: ['cargos-nombres'] })
             setMensaje({ tipo: 'exito', texto: `Cargo «${c.nombre}» creado. Ya está elegido en esta cuenta.` })
           }} />
       </Dialogo>

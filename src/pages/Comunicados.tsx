@@ -9,7 +9,8 @@ import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector,
 import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { CARGOS, fechaHora } from '../lib/formato'
+import { fechaHora } from '../lib/formato'
+import { nombreDeCargo, useCargos } from '../lib/cargos'
 
 type Comunicado = {
   id: number
@@ -29,6 +30,7 @@ type Comunicado = {
 /** Redacción y publicación de comunicados para la web pública (Actas y Archivo, SG y SSG). */
 export default function Comunicados() {
   const { tiene, sesion } = useAuth()
+  const cargos = useCargos()
   const qc = useQueryClient()
   const puedeEditar = tiene('COMUNICADOS:EDITAR')
   const [editando, setEditando] = useState<Comunicado | 'nuevo' | null>(null)
@@ -71,7 +73,7 @@ export default function Comunicados() {
                   </div>
                   {c.resumen && <p className="mt-1 text-sm text-slate-600">{c.resumen}</p>}
                   <p className="mt-1 text-xs text-slate-400">
-                    {c.emisorCargo ? `${CARGOS[c.emisorCargo] ?? c.emisorCargo} · ` : <span className="text-amber-700">Sin «Emitido por» (no muestra foto) · </span>}
+                    {c.emisorCargo ? `${nombreDeCargo(cargos, c.emisorCargo)} · ` : <span className="text-amber-700">Sin «Emitido por» (no muestra foto) · </span>}
                     {c.publicadoEn ? `Publicado ${fechaHora(c.publicadoEn)}` : `Creado ${fechaHora(c.creadoEn)}`} · Última edición {fechaHora(c.actualizadoEn)}
                   </p>
                 </div>
@@ -99,7 +101,7 @@ export default function Comunicados() {
         <FormularioComunicado
           key={editando && editando !== 'nuevo' ? editando.id : 'nuevo'}
           existente={editando && editando !== 'nuevo' ? editando : null}
-          cargoPorDefecto={sesion && CARGOS[sesion.cargo] ? sesion.cargo : ''}
+          cargoPorDefecto={sesion && cargos.some((x) => x.codigo === sesion.cargo) ? sesion.cargo : ''}
           alCerrar={() => setEditando(null)}
           alGuardar={(texto) => { setMensaje({ tipo: 'exito', texto }); refrescar() }}
         />
@@ -123,6 +125,8 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
   alCerrar: () => void
   alGuardar: (texto: string) => void
 }) {
+  const cargos = useCargos()
+
   const [titulo, setTitulo] = useState(existente?.titulo ?? '')
   const [resumen, setResumen] = useState(existente?.resumen ?? '')
   const [contenido, setContenido] = useState(existente?.contenido ?? '')
@@ -185,7 +189,7 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
         <Selector etiqueta="Emitido por" name="emisor" value={emisor} onChange={(e) => setEmisor(e.target.value)}
           ayuda="Su foto aparecerá junto al comunicado en la página pública.">
           <option value="">Junta Directiva (sin foto)</option>
-          {Object.entries(CARGOS).map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}
+          {cargos.map((c) => <option key={c.codigo} value={c.codigo}>{c.nombre}</option>)}
         </Selector>
       </div>
       <SubidorImagen etiqueta="Imagen de portada (opcional)" formato={FORMATO_PORTADA_COMUNICADO}

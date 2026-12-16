@@ -4,13 +4,15 @@ import { Aviso, Boton, Cargando, Dialogo, Encabezado, Tarjeta } from '../compone
 import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { CARGOS, fechaHora } from '../lib/formato'
+import { useCargos } from '../lib/cargos'
+import { fechaHora } from '../lib/formato'
 import { ContenidoConstancia } from '../sitio/junta/ConstanciaJunta'
 import { ANCLA_CONSTANCIA, type JuntaPublica } from '../sitio/junta/datos'
 
 type Cambio = { id: number; fecha: string; usuario: string | null; descripcion: string }
 type JuntaPanel = { junta: JuntaPublica | null; historial: Cambio[] }
-type Fila = { clave: number; cargo: string; nombre: string }
+/** libre: el cargo se escribe a mano («Otro cargo…») en vez de elegirlo de la lista. */
+type Fila = { clave: number; cargo: string; nombre: string; libre?: boolean }
 type Borrador = {
   rossp: string; expediente: string; resolucion: string; periodo: string
   vigenciaDesde: string; vigenciaHasta: string; filas: Fila[]
@@ -18,6 +20,8 @@ type Borrador = {
 
 let siguiente = 1
 const fila = (cargo = '', nombre = ''): Fila => ({ clave: siguiente++, cargo, nombre })
+const OTRO = '__otro__'
+const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 function desde(j: JuntaPublica | null): Borrador {
   return {
@@ -62,7 +66,8 @@ function Editor({ datosPanel }: { datosPanel: JuntaPanel }) {
   const original = JSON.stringify(datos(desde(datosPanel.junta)))
   const actual = datos(b)
   const hayCambios = JSON.stringify(actual) !== original
-  const sugerencias = [...new Set([...Object.values(CARGOS), ...b.filas.map((f) => f.cargo.trim()).filter(Boolean)])]
+  // Cargos de la base de datos (solo nombres); los cargos escritos a mano también se aceptan
+  const nombresBD = useCargos().map((c) => c.nombre)
 
   // Errores que impiden publicar
   const repetidos = actual.cargos.map((c) => c.cargo.toLowerCase()).filter((c, i, t) => c && t.indexOf(c) !== i)
@@ -93,9 +98,11 @@ function Editor({ datosPanel }: { datosPanel: JuntaPanel }) {
   })
   const quitar = (clave: number) => setB((x) => ({ ...x, filas: x.filas.filter((f) => f.clave !== clave) }))
   const agregar = () => {
-    const libre = Object.values(CARGOS).find((c) => !b.filas.some((f) => f.cargo.trim().toLowerCase() === c.toLowerCase())) ?? ''
+    const libre = nombresBD.find((c) => !b.filas.some((f) => igual(f.cargo, c))) ?? ''
     setB((x) => ({ ...x, filas: [...x.filas, fila(libre)] }))
   }
+  const modoLibre = (clave: number, libre: boolean) =>
+    setB((x) => ({ ...x, filas: x.filas.map((f) => (f.clave === clave ? { ...f, libre, cargo: '' } : f)) }))
   const empezarPeriodo = () => {
     setB((x) => ({ ...x, resolucion: '', periodo: '', vigenciaDesde: '', vigenciaHasta: '', filas: x.filas.map((f) => ({ ...f, nombre: '' })) }))
     setNuevoPeriodo(false)
@@ -129,7 +136,6 @@ function Editor({ datosPanel }: { datosPanel: JuntaPanel }) {
         </Tarjeta>
 
         <Tarjeta titulo="Cargos directivos" accion={<span className="text-xs text-slate-500">El primero se muestra destacado</span>}>
-          <datalist id="junta-cargos">{sugerencias.map((c) => <option key={c} value={c} />)}</datalist>
           <ol className="space-y-2">
             {b.filas.map((f, i) => {
               const antes = datosPanel.junta?.cargos.find((c) => c.cargo.toLowerCase() === f.cargo.trim().toLowerCase())
@@ -137,8 +143,30 @@ function Editor({ datosPanel }: { datosPanel: JuntaPanel }) {
               return (
                 <li key={f.clave} className={`grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-2 rounded-xl p-2 ring-1 sm:grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)_auto] ${cambiada ? 'bg-amber-50 ring-amber-300' : 'bg-slate-50/60 ring-slate-200'}`}>
                   <span className="grid size-7 place-items-center rounded-lg bg-marca-50 text-xs font-bold text-marca-700">{i + 1}</span>
-                  <input className={campo} list="junta-cargos" value={f.cargo} maxLength={80} placeholder="Cargo (elige o escribe uno nuevo)" aria-label={`Cargo ${i + 1}`}
-                    disabled={!puedeEditar} onChange={(e) => cambiarFila(f.clave, 'cargo', e.target.value)} />
+                  {(() => {
+                    const enLista = nombresBD.find((n) => igual(n, f.cargo))
+                    if (f.libre || (f.cargo.trim() && !enLista)) {
+                      return (
+                        <span className="flex min-w-0 gap-1">
+                          <input className={campo} value={f.cargo} maxLength={80} placeholder="Escribe el nombre del cargo" aria-label={`Cargo ${i + 1}`}
+                            autoFocus={f.libre && !f.cargo} disabled={!puedeEditar} onChange={(e) => cambiarFila(f.clave, 'cargo', e.target.value)} />
+                          {puedeEditar && (
+                            <button type="button" onClick={() => modoLibre(f.clave, false)} title="Elegir de la lista" aria-label="Elegir el cargo de la lista"
+                              className="flex-none rounded-lg px-2 text-slate-500 ring-1 ring-inset ring-slate-300 hover:bg-white">☰</button>
+                          )}
+                        </span>
+                      )
+                    }
+                    const usados = b.filas.filter((o) => o.clave !== f.clave).map((o) => o.cargo)
+                    return (
+                      <select className={campo} value={enLista ?? ''} aria-label={`Cargo ${i + 1}`} disabled={!puedeEditar}
+                        onChange={(e) => (e.target.value === OTRO ? modoLibre(f.clave, true) : cambiarFila(f.clave, 'cargo', e.target.value))}>
+                        <option value="" disabled>Elige un cargo…</option>
+                        {nombresBD.filter((n) => n === enLista || !usados.some((u) => igual(u, n))).map((n) => <option key={n} value={n}>{n}</option>)}
+                        <option value={OTRO}>Otro cargo (escribirlo)…</option>
+                      </select>
+                    )
+                  })()}
                   <input className={`${campo} col-span-2 col-start-2 row-start-2 sm:col-span-1 sm:col-start-auto sm:row-start-auto`} value={f.nombre} maxLength={150} placeholder="Nombres y apellidos (vacío: por designar)"
                     aria-label={`Nombres y apellidos de ${f.cargo || `cargo ${i + 1}`}`} disabled={!puedeEditar} onChange={(e) => cambiarFila(f.clave, 'nombre', e.target.value)} />
                   {puedeEditar && (
@@ -159,7 +187,7 @@ function Editor({ datosPanel }: { datosPanel: JuntaPanel }) {
                 className="mt-3 w-full rounded-xl border-2 border-dashed border-slate-300 py-2.5 text-sm font-semibold text-marca-700 hover:bg-marca-50 disabled:opacity-50">
                 + Agregar cargo
               </button>
-              <p className="mt-2 text-xs text-slate-500">Para un cargo nuevo, escribe su nombre en la columna «Cargo». Los nombres se guardan en mayúsculas y se muestran como nombre propio.</p>
+              <p className="mt-2 text-xs text-slate-500">Los cargos salen de la lista de cargos del sistema; si falta uno, elige «Otro cargo (escribirlo)…». Los nombres se guardan en mayúsculas y se muestran como nombre propio.</p>
               {error && hayCambios && <div className="mt-4"><Aviso>{error}</Aviso></div>}
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
                 <Boton onClick={() => guardar.mutate()} cargando={guardar.isPending} disabled={!hayCambios || !!error}>Guardar y publicar</Boton>
