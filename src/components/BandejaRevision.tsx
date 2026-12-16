@@ -2,32 +2,11 @@
  * Bandeja de la Secretaría General: los movimientos por revisar uno por uno, con el comprobante a la vista.
  * Al aprobar pasa solo al siguiente. Atajos (con la bandeja enfocada): A aprobar · O observar · ↓ ↑ moverse.
  */
-import { useEffect, useState, type KeyboardEvent } from 'react'
-import { urlDeImagen } from '../lib/api'
+import { useState, type KeyboardEvent } from 'react'
+import { useComprobante } from '../lib/comprobante'
 import { enSoles, fecha, fechaHora, MESES_LARGOS } from '../lib/formato'
 import type { Movimiento } from '../lib/tipos'
 import { Boton, Insignia } from './ui'
-
-/** Trae el comprobante con la sesión y dice si es PDF o imagen. */
-function useComprobante(m: Movimiento | undefined) {
-  const ruta = m?.tieneComprobante ? `/api/tesoreria/movimientos/${m.id}/comprobante` : null
-  const [archivo, setArchivo] = useState<{ ruta: string; url: string; pdf: boolean } | { ruta: string; error: true } | null>(null)
-  useEffect(() => {
-    if (!ruta) return
-    let vivo = true
-    let creada: string | null = null
-    urlDeImagen(ruta)
-      .then(async (url) => {
-        creada = url
-        const tipo = (await (await fetch(url)).blob()).type
-        if (vivo) setArchivo({ ruta, url, pdf: tipo === 'application/pdf' })
-        else URL.revokeObjectURL(url)
-      })
-      .catch(() => { if (vivo) setArchivo({ ruta, error: true }) })
-    return () => { vivo = false; if (creada) URL.revokeObjectURL(creada) }
-  }, [ruta])
-  return ruta && archivo?.ruta === ruta ? archivo : null
-}
 
 export default function BandejaRevision({ pendientes, cerrado, aprobandoId, alAprobar, alObservar, alAnular }: {
   pendientes: Movimiento[]

@@ -5,6 +5,7 @@ import AvisosTesoreria from '../components/AvisosTesoreria'
 import BandejaRevision from '../components/BandejaRevision'
 import CategoriasTesoreria from '../components/CategoriasTesoreria'
 import TableroTesoreria from '../components/TableroTesoreria'
+import VistaComprobante from '../components/VistaComprobante'
 import { Aviso, Boton, Campo, Cargando, Cifra, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { useMensaje } from '../components/Toasts'
 import { api, descargar, mensajeDeError } from '../lib/api'
@@ -34,6 +35,7 @@ export default function Tesoreria() {
   const [paraComprobante, setParaComprobante] = useState<Movimiento | null>(null)
   const [editandoSaldo, setEditandoSaldo] = useState(false)
   const [verCategorias, setVerCategorias] = useState(false)
+  const [viendo, setViendo] = useState<Movimiento | null>(null)
 
   const filtro = new URLSearchParams({ desde, hasta, ...(estado && { estado }), ...(tipo && { tipo }), ...(categoriaId && { categoriaId: String(categoriaId) }) }).toString()
   const movimientos = useQuery({ queryKey: ['movimientos', filtro], queryFn: () => api<Movimiento[]>(`/api/tesoreria/movimientos?${filtro}`) })
@@ -74,14 +76,6 @@ export default function Tesoreria() {
   function elegirArchivo(m: Movimiento) {
     setParaComprobante(m)
     archivoRef.current?.click()
-  }
-
-  async function verComprobante(m: Movimiento) {
-    try {
-      await descargar(`/api/tesoreria/movimientos/${m.id}/comprobante`, `comprobante_${m.id}`)
-    } catch (e) {
-      setMensaje({ tipo: 'error', texto: mensajeDeError(e) })
-    }
   }
 
   // Meses cerrados de los años del filtro: sus movimientos ya no se tocan.
@@ -297,7 +291,7 @@ export default function Tesoreria() {
                       </td>
                       <td className="whitespace-nowrap px-2 py-3 align-top">
                         {m.tieneComprobante
-                          ? <button onClick={() => verComprobante(m)} className="text-sm font-medium text-marca-700 hover:underline">Ver</button>
+                          ? <button onClick={() => setViendo(m)} className="text-sm font-medium text-marca-700 hover:underline" title="Ver la boleta o el recibo adjunto">👁 Ver</button>
                           : <span className={`text-xs ${m.tipo === 'EGRESO' ? 'text-red-600' : 'text-slate-400'}`}>{m.tipo === 'EGRESO' ? 'Falta' : 'Opcional'}</span>}
                         {puedeEditar && enRevision && (
                           <button
@@ -363,6 +357,7 @@ export default function Tesoreria() {
           refrescar()
         }}
       />
+      <VistaComprobante movimiento={viendo} alCerrar={() => setViendo(null)} />
       <CategoriasTesoreria abierto={verCategorias} alCerrar={() => setVerCategorias(false)} />
       <DialogoSaldoInicial
         abierto={editandoSaldo}
