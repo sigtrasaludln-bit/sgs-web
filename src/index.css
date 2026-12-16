@@ -1116,7 +1116,7 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 /* --- Carnet de afiliado (sitio/requisitos/CarnetAfiliado.tsx): medidas en cqw = % del ancho del carnet --- */
 .cr-caja { perspective: 1100px; container-type: inline-size; }
 .cr {
-  --rx: 7deg; --ry: -10deg; --gx: 30%; --gy: 20%;
+  --rx: 0deg; --ry: 0deg; --gx: 30%; --gy: 20%;
   position: relative; aspect-ratio: 1.586; overflow: hidden; display: flex; flex-direction: column;
   padding: 4.6cqw 5cqw 3.6cqw; border-radius: 5cqw; color: #fff; isolation: isolate;
   background:

@@ -1,7 +1,7 @@
 /*
  * Carnet de afiliado (vista previa) de «¿Puedo afiliarme?».
  * Fondo de seguridad (guilloche), chip, holograma, foto, campos con ícono, microtexto y código de barras.
- * Se inclina en 3D siguiendo el puntero, con un reflejo que se mueve; con «reducir movimiento» queda quieto.
+ * Se muestra de frente; al pasar el puntero se inclina un poco en 3D, con un reflejo que se mueve («reducir movimiento»: quieto).
  * Todo se mide en unidades del ancho del carnet (cqw), así se ve igual en celular y en computadora.
  */
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
@@ -142,8 +142,8 @@ export default function CarnetAfiliado({ condicion, eess, documento }: { condici
     const r = el.getBoundingClientRect()
     const x = (e.clientX - r.left) / r.width
     const y = (e.clientY - r.top) / r.height
-    el.style.setProperty('--rx', `${(0.5 - y) * 14}deg`)
-    el.style.setProperty('--ry', `${(x - 0.5) * 18}deg`)
+    el.style.setProperty('--rx', `${(0.5 - y) * 6}deg`)
+    el.style.setProperty('--ry', `${(x - 0.5) * 8}deg`)
     el.style.setProperty('--gx', `${x * 100}%`)
     el.style.setProperty('--gy', `${y * 100}%`)
     el.classList.add('activo')
