@@ -27,6 +27,7 @@ import IngresoAfiliado from './sitio/portal/IngresoAfiliado'
 import PortalAfiliado from './sitio/portal/PortalAfiliado'
 import Portada from './sitio/Portada'
 import SitioLayout from './sitio/SitioLayout'
+import FichaAfiliacion from './sitio/ficha/FichaAfiliacion'
 
 const cliente = new QueryClient({
   defaultOptions: {
@@ -65,6 +66,8 @@ const router = createBrowserRouter([
       { path: 'mi-cuenta/ingresar', element: <IngresoAfiliado /> },
     ],
   },
+  // Ficha de afiliación para llenar en línea e imprimir (página aparte, sin menú, para que imprima solo la hoja)
+  { path: '/afiliacion/ficha', element: <FichaAfiliacion /> },
   { path: '/ingresar', element: <SoloSinSesion><Login /></SoloSinSesion> },
   { path: '/cambiar-clave', element: <CambiarClave /> },
   { path: '/panel/presente/firmas', element: <Protegida permiso="APORTES:VER"><ListaFirmas /></Protegida> },

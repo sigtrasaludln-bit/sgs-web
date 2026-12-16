@@ -80,7 +80,7 @@ export const SITIO = {
       etiquetas: ['Llenar en línea', 'Imprimir', 'Gratis'],
     },
     // Enlace a la hoja de afiliación en línea. Mientras esté vacío, la fila final dice «Hoja de afiliación: muy pronto».
-    formulario: '',
+    formulario: '/afiliacion/ficha',
   },
 
   presente: {
