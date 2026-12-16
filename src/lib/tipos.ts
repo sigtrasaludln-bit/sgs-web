@@ -146,7 +146,13 @@ export type ImportacionAportes = {
 export type TipoMovimiento = 'INGRESO' | 'EGRESO'
 export type EstadoMovimiento = 'REGISTRADO' | 'APROBADO' | 'OBSERVADO' | 'ANULADO'
 
-export type Categoria = { id: number; tipo: TipoMovimiento; nombre: string; esCuotaPlanilla: boolean; activo: boolean }
+export type Categoria = {
+  id: number; tipo: TipoMovimiento; nombre: string; esCuotaPlanilla: boolean; activo: boolean
+  /** «¿Para qué sirve?» */
+  descripcion: string | null
+  /** Cuántos movimientos la usan (con alguno, su nombre ya no se cambia) */
+  movimientos: number
+}
 
 export type Movimiento = {
   id: number

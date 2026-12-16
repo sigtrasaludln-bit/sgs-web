@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import AvisosTesoreria from '../components/AvisosTesoreria'
 import BandejaRevision from '../components/BandejaRevision'
+import CategoriasTesoreria from '../components/CategoriasTesoreria'
 import TableroTesoreria from '../components/TableroTesoreria'
 import { Aviso, Boton, Campo, Cargando, Cifra, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { useMensaje } from '../components/Toasts'
@@ -32,6 +33,7 @@ export default function Tesoreria() {
   const archivoRef = useRef<HTMLInputElement>(null)
   const [paraComprobante, setParaComprobante] = useState<Movimiento | null>(null)
   const [editandoSaldo, setEditandoSaldo] = useState(false)
+  const [verCategorias, setVerCategorias] = useState(false)
 
   const filtro = new URLSearchParams({ desde, hasta, ...(estado && { estado }), ...(tipo && { tipo }), ...(categoriaId && { categoriaId: String(categoriaId) }) }).toString()
   const movimientos = useQuery({ queryKey: ['movimientos', filtro], queryFn: () => api<Movimiento[]>(`/api/tesoreria/movimientos?${filtro}`) })
@@ -145,6 +147,7 @@ export default function Tesoreria() {
         descripcion="Economía registra; la Secretaría General aprueba, observa o anula. El saldo solo cuenta lo aprobado."
         acciones={
           <>
+            {puedeAprobar && <Boton variante="secundario" onClick={() => setVerCategorias(true)}>🏷️ Categorías</Boton>}
             {tiene('EXPORTAR_REPORTES:VER') && <Boton variante="secundario" cargando={bajandoReporte} onClick={bajarReporte}>Reporte {desde.slice(0, 4)} (Excel)</Boton>}
             {puedeEditar && <Boton onClick={() => setFormulario('nuevo')}>+ Nuevo movimiento</Boton>}
           </>
@@ -360,6 +363,7 @@ export default function Tesoreria() {
           refrescar()
         }}
       />
+      <CategoriasTesoreria abierto={verCategorias} alCerrar={() => setVerCategorias(false)} />
       <DialogoSaldoInicial
         abierto={editandoSaldo}
         alCerrar={() => setEditandoSaldo(false)}
@@ -531,6 +535,7 @@ function ContenidoFormulario({ existente, alCerrar, alGuardar }: {
           {visibles.filter((c) => c.tipo === 'EGRESO').map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </optgroup>
       </Selector>
+      {categoria?.descripcion && <p className="-mt-2 text-xs text-slate-500">{categoria.descripcion}</p>}
       {categoria?.esCuotaPlanilla && (
         <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
           <Selector etiqueta="Mes de planilla" name="periodoMes" value={periodoMes} onChange={(e) => setPeriodoMes(Number(e.target.value))}>
