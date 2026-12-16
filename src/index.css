@@ -1509,3 +1509,8 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
   .cj-cuerpo { overflow: visible; }
   .cj-cerrar, .cj-pie .cj-btn { display: none; }
 }
+
+/* Tablero de Tesorería: el gráfico aparece suave al cambiar de tipo */
+.graf-aparece { animation: graf-aparece .35s ease; }
+@keyframes graf-aparece { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .graf-aparece { animation: none; } }

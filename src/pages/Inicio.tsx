@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
+import ResumenEntrega from '../components/ResumenEntrega'
 import { Aviso, Cargando, Cifra, Encabezado, Tarjeta } from '../components/ui'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -34,6 +35,8 @@ export default function Inicio() {
       {!verAportes && !verTesoreria && (
         <Aviso tipo="info">Tu cargo todavía no tiene pantallas disponibles en esta versión.</Aviso>
       )}
+
+      {verAportes && <ResumenEntrega anio={anio} />}
 
       <div className="space-y-8">
         {verAportes && (

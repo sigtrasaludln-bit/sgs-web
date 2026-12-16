@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import AvanceEntrega from '../components/AvanceEntrega'
 import { FiltroLista } from '../components/FiltroLista'
 import { useToast } from '../components/Toasts'
 import { Aviso, Boton, Cargando, Cifra, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
@@ -42,8 +43,11 @@ function textoCelda(m: MesPresente): string {
 export default function Presente() {
   const { tiene } = useAuth()
   const [anio, setAnio] = useState(anioActual())
-  const [filtro, setFiltro] = useState<Filtro>('TODOS')
-  const [eessSel, setEessSel] = useState<string[]>([])
+  // Desde Inicio se puede llegar con ?eess=… : se abre «Por entregar» de ese establecimiento
+  const [params] = useSearchParams()
+  const eessInicial = params.get('eess')
+  const [filtro, setFiltro] = useState<Filtro>(eessInicial ? 'POR_ENTREGAR' : 'TODOS')
+  const [eessSel, setEessSel] = useState<string[]>(eessInicial ? [eessInicial] : [])
   const [entregar, setEntregar] = useState<FilaPresente | null>(null)
   const [anular, setAnular] = useState<FilaPresente | null>(null)
   const puedeEntregar = tiene('PRESENTE_ENTREGA:EDITAR')
@@ -127,6 +131,15 @@ export default function Presente() {
         </div>
       )}
 
+      {!modoEntrega && lista.data && (
+        <AvanceEntrega filas={lista.data} alElegirEess={(nombre) => {
+          setEessSel([nombre])
+          setFiltro('POR_ENTREGAR')
+          document.getElementById('lista-presente')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }} />
+      )}
+
+      <span id="lista-presente" className="block scroll-mt-4" />
       {modoEntrega ? (
         <ModoEntrega
           filas={(lista.data ?? []).filter((p) => eessSel.length === 0 || eessSel.includes(p.establecimiento))}

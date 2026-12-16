@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
+import AvisosTesoreria from '../components/AvisosTesoreria'
+import BandejaRevision from '../components/BandejaRevision'
+import TableroTesoreria from '../components/TableroTesoreria'
 import { Aviso, Boton, Campo, Cargando, Cifra, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { useMensaje } from '../components/Toasts'
 import { api, descargar, mensajeDeError } from '../lib/api'
@@ -18,6 +21,9 @@ export default function Tesoreria() {
   const [params, setParams] = useSearchParams()
   const estado = params.get('estado') ?? ''
   const tipo = params.get('tipo') ?? ''
+  const categoriaId = params.get('categoria') ? Number(params.get('categoria')) : null
+  // Lista normal o bandeja de revisión (solo para quien aprueba)
+  const [vista, setVista] = useState<'lista' | 'bandeja'>('lista')
   const [desde, setDesde] = useState(`${anioActual()}-01-01`)
   const [hasta, setHasta] = useState(hoyLima())
   const [formulario, setFormulario] = useState<Movimiento | 'nuevo' | null>(null)
@@ -27,8 +33,13 @@ export default function Tesoreria() {
   const [paraComprobante, setParaComprobante] = useState<Movimiento | null>(null)
   const [editandoSaldo, setEditandoSaldo] = useState(false)
 
-  const filtro = new URLSearchParams({ desde, hasta, ...(estado && { estado }), ...(tipo && { tipo }) }).toString()
+  const filtro = new URLSearchParams({ desde, hasta, ...(estado && { estado }), ...(tipo && { tipo }), ...(categoriaId && { categoriaId: String(categoriaId) }) }).toString()
   const movimientos = useQuery({ queryKey: ['movimientos', filtro], queryFn: () => api<Movimiento[]>(`/api/tesoreria/movimientos?${filtro}`) })
+  // Todo lo que espera revisión (de este año y el anterior), para los avisos y la bandeja
+  const pendientes = useQuery({
+    queryKey: ['movimientos', 'por-revisar'],
+    queryFn: () => api<Movimiento[]>(`/api/tesoreria/movimientos?desde=${anioActual() - 1}-01-01&hasta=${anioActual()}-12-31&estado=REGISTRADO`),
+  })
   const resumen = useQuery({
     queryKey: ['tesoreria-resumen', desde, hasta],
     queryFn: () => api<ResumenTesoreria>(`/api/tesoreria/resumen?desde=${desde}&hasta=${hasta}`),
@@ -107,6 +118,26 @@ export default function Tesoreria() {
 
   const r = resumen.data
 
+  // Tablero: el año del filtro; un mes queda «elegido» si el rango es exactamente ese mes
+  const anioTablero = Number(desde.slice(0, 4))
+  const finDeMes = (a: number, m: number) => `${a}-${String(m).padStart(2, '0')}-${String(new Date(a, m, 0).getDate()).padStart(2, '0')}`
+  const mesElegido = desde.slice(0, 4) === hasta.slice(0, 4) && desde.slice(5, 7) === hasta.slice(5, 7) && desde.endsWith('-01')
+    && hasta === finDeMes(anioTablero, Number(desde.slice(5, 7))) ? Number(desde.slice(5, 7)) : null
+  function elegirMes(m: number | null) {
+    if (m) {
+      setDesde(`${anioTablero}-${String(m).padStart(2, '0')}-01`)
+      setHasta(finDeMes(anioTablero, m))
+    } else {
+      setDesde(`${anioTablero}-01-01`)
+      setHasta(anioTablero === anioActual() ? hoyLima() : `${anioTablero}-12-31`)
+    }
+    setVista('lista')
+  }
+  function irABandeja() {
+    setVista('bandeja')
+    document.getElementById('movimientos')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
     <>
       <Encabezado
@@ -118,6 +149,17 @@ export default function Tesoreria() {
             {puedeEditar && <Boton onClick={() => setFormulario('nuevo')}>+ Nuevo movimiento</Boton>}
           </>
         }
+      />
+
+      <AvisosTesoreria
+        pendientes={pendientes.data ?? []}
+        revisa={puedeAprobar}
+        faltaSaldoInicial={!!r && r.saldoInicial === null}
+        verConciliacion={tiene('APORTES:VER')}
+        puedeRegistrar={puedeEditar}
+        alRevisar={irABandeja}
+        alDefinirSaldo={puedeAprobar ? () => setEditandoSaldo(true) : null}
+        alRegistrar={() => setFormulario('nuevo')}
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -153,9 +195,26 @@ export default function Tesoreria() {
         />
       </div>
 
+      <TableroTesoreria anio={anioTablero} mes={mesElegido} categoriaId={categoriaId} alElegirMes={elegirMes}
+        alElegirCategoria={(id) => { cambiarFiltro('categoria', id ? String(id) : ''); setVista('lista') }} />
+
+      <span id="movimientos" className="block scroll-mt-4" />
       <Tarjeta
-        titulo="Movimientos"
-        accion={
+        titulo={puedeAprobar ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span>Movimientos</span>
+            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-sm font-medium" role="group" aria-label="Vista">
+              <button type="button" aria-pressed={vista === 'bandeja'} onClick={() => setVista('bandeja')}
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1 ${vista === 'bandeja' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
+                Por revisar
+                {!!pendientes.data?.length && <span className="tabular grid h-[18px] min-w-[18px] place-items-center rounded-full bg-amber-500 px-1 text-[11px] text-white">{pendientes.data.length}</span>}
+              </button>
+              <button type="button" aria-pressed={vista === 'lista'} onClick={() => setVista('lista')}
+                className={`rounded-md px-3 py-1 ${vista === 'lista' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>Todos</button>
+            </div>
+          </div>
+        ) : 'Movimientos'}
+        accion={vista === 'bandeja' ? undefined : (
           <div className="flex flex-wrap items-end gap-2">
             <Campo etiqueta="Desde" type="date" name="desde" value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} />
             <Campo etiqueta="Hasta" type="date" name="hasta" value={hasta} min={desde} onChange={(e) => setHasta(e.target.value)} />
@@ -172,8 +231,26 @@ export default function Tesoreria() {
               <option value="ANULADO">Anulados</option>
             </Selector>
           </div>
-        }
+        )}
       >
+        {vista === 'bandeja' ? (
+          pendientes.isLoading ? <Cargando /> : (
+            <BandejaRevision
+              pendientes={pendientes.data ?? []}
+              cerrado={enMesCerrado}
+              aprobandoId={aprobar.isPending ? aprobar.variables?.id ?? null : null}
+              alAprobar={(m) => aprobar.mutate(m)}
+              alObservar={(m) => setAccion({ tipo: 'observar', movimiento: m })}
+              alAnular={(m) => setAccion({ tipo: 'anular', movimiento: m })}
+            />
+          )
+        ) : <>
+        {categoriaId && (
+          <p className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-marca-50 px-3 py-2 text-xs text-marca-900">
+            Solo la categoría <b>{movimientos.data?.[0]?.categoria ?? 'elegida'}</b>.
+            <button type="button" className="font-semibold underline" onClick={() => cambiarFiltro('categoria', '')}>Quitar filtro</button>
+          </p>
+        )}
         {movimientos.isLoading && <Cargando />}
         {movimientos.error && <Aviso>{mensajeDeError(movimientos.error)}</Aviso>}
         {movimientos.data?.length === 0 && <Vacio>No hay movimientos con estos filtros.</Vacio>}
@@ -257,6 +334,7 @@ export default function Tesoreria() {
             </table>
           </div>
         )}
+        </>}
       </Tarjeta>
 
       {tiene('APORTES:VER') && <div className="mt-8"><ConciliacionDiris /></div>}
