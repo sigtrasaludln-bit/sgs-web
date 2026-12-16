@@ -10,6 +10,9 @@ import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { fechaHora } from '../lib/formato'
 import type { Cargo, ClaveTemporal, Usuario } from '../lib/tipos'
+import NuevoCargo from './NuevoCargo'
+
+const NUEVO_CARGO = '__nuevo__'
 
 /** Cuentas de acceso de la directiva. Solo la SG (y la SSG) las crea; cada cargo tiene sus permisos según la matriz aprobada. */
 export default function Usuarios() {
@@ -160,6 +163,12 @@ function FormularioUsuario({ existente, cargos, tieneFoto, alCerrar, alCrear, al
   const [nombre, setNombre] = useState(existente?.nombreCompleto ?? '')
   const [email, setEmail] = useState(existente?.email ?? '')
   const [cargo, setCargo] = useState(existente?.cargo ?? '')
+  const [creandoCargo, setCreandoCargo] = useState(false)
+  const { sesion } = useAuth()
+  const qc = useQueryClient()
+  const setMensaje = useMensaje()
+  // Solo la Secretaría General crea cargos (el servidor también lo comprueba)
+  const puedeCrearCargo = sesion?.cargo === 'SG'
   const [foto, setFoto] = useState<ValorImagen>({ archivo: null, quitar: false })
   const [error, setError] = useState<string | null>(null)
 
@@ -202,10 +211,22 @@ function FormularioUsuario({ existente, cargos, tieneFoto, alCerrar, alCrear, al
         ayuda={existente ? 'El DNI no se cambia. Si se registró mal, desactiva la cuenta y crea otra.' : undefined} />
       <Campo etiqueta="Apellidos y nombres" name="nombre" maxLength={150} value={nombre} onChange={(e) => setNombre(e.target.value)} />
       <Campo etiqueta="Correo (opcional)" name="email" type="email" maxLength={150} value={email} onChange={(e) => setEmail(e.target.value)} />
-      <Selector etiqueta="Cargo" name="cargo" value={cargo} onChange={(e) => setCargo(e.target.value)}>
+      <Selector etiqueta="Cargo" name="cargo" value={cargo}
+        onChange={(e) => (e.target.value === NUEVO_CARGO ? setCreandoCargo(true) : setCargo(e.target.value))}>
         <option value="">Elige…</option>
         {cargos.map((c) => <option key={c.codigo} value={c.codigo}>{c.nombre}</option>)}
+        {puedeCrearCargo && <option value={NUEVO_CARGO}>+ Nuevo cargo…</option>}
       </Selector>
+      <Dialogo abierto={creandoCargo} titulo="Nuevo cargo" ancho="amplio" alCerrar={() => setCreandoCargo(false)}>
+        <NuevoCargo cargos={cargos} alCancelar={() => setCreandoCargo(false)}
+          alCrear={(c) => {
+            setCreandoCargo(false)
+            setCargo(c.codigo)
+            qc.invalidateQueries({ queryKey: ['cargos'] })
+            qc.invalidateQueries({ queryKey: ['matriz-permisos'] })
+            setMensaje({ tipo: 'exito', texto: `Cargo «${c.nombre}» creado. Ya está elegido en esta cuenta.` })
+          }} />
+      </Dialogo>
       <SubidorImagen etiqueta="Foto de perfil (opcional)" formato={FORMATO_FOTO_USUARIO}
         nombreArchivo={`usuario_${existente?.id ?? 'nuevo'}`} valor={foto} alCambiar={setFoto}
         rutaActual={existente && tieneFoto ? `/api/usuarios/${existente.id}/foto` : null}

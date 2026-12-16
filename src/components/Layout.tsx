@@ -68,7 +68,7 @@ export default function Layout() {
             {sesion && <FotoSesion cargo={sesion.cargo} nombre={sesion.nombre} />}
             <div className="hidden text-right leading-tight sm:block">
               <p className="text-sm font-medium">{sesion?.nombre}</p>
-              <p className="text-xs text-marca-100">{CARGOS[sesion?.cargo ?? ''] ?? sesion?.cargo}</p>
+              <p className="text-xs text-marca-100">{sesion?.cargoNombre ?? CARGOS[sesion?.cargo ?? ''] ?? sesion?.cargo}</p>
             </div>
             <button
               onClick={() => salir()}

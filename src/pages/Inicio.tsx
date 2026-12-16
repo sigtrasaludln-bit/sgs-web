@@ -28,7 +28,7 @@ export default function Inicio() {
     <>
       <Encabezado
         titulo={`Hola, ${sesion?.nombre ?? ''}`}
-        descripcion={`${CARGOS[sesion?.cargo ?? ''] ?? sesion?.cargo} · Resumen del ${anio}`}
+        descripcion={`${sesion?.cargoNombre ?? CARGOS[sesion?.cargo ?? ''] ?? sesion?.cargo} · Resumen del ${anio}`}
       />
 
       {!verAportes && !verTesoreria && (

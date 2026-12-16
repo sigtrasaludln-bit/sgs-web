@@ -5,6 +5,8 @@ export type Sesion = {
   expiraEn: string
   nombre: string
   cargo: string
+  /** Nombre del cargo («Secretaría General»); falta en sesiones iniciadas antes de este cambio. */
+  cargoNombre?: string
   debeCambiarClave: boolean
   permisos: string[]
 }
