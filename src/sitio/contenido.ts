@@ -78,6 +78,7 @@ export const SITIO = {
       titulo: 'Abrir la hoja de afiliación',
       texto: 'Llénala en línea, revísala e imprímela (o guárdala en PDF). Después fírmala, pon tu huella y entrégala junto con la autorización de descuento.',
       etiquetas: ['Llenar en línea', 'Imprimir', 'Gratis'],
+      imagen: '/afiliacion/hoja.webp', // vacía = ilustración
     },
     // Enlace a la hoja de afiliación en línea. Mientras esté vacío, la fila final dice «Hoja de afiliación: muy pronto».
     formulario: '/afiliacion/ficha',

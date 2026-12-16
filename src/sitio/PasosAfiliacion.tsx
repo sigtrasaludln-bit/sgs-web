@@ -47,7 +47,7 @@ export default function PasosAfiliacion({ quieto }: { quieto: boolean }) {
     {
       num: '✍', titulo: A.formulario ? A.hoja.titulo : 'Hoja de afiliación: muy pronto', rotulo: 'Empieza aquí',
       texto: A.formulario ? A.hoja.texto : 'Muy pronto podrás llenarla en línea. Mientras tanto, pídela al delegado de tu establecimiento o a la Junta Directiva.',
-      etiquetas: A.formulario ? A.hoja.etiquetas : ['Con tu delegado'], foto: '', svg: ILUSTRACION_HOJA,
+      etiquetas: A.formulario ? A.hoja.etiquetas : ['Con tu delegado'], foto: A.formulario ? A.hoja.imagen : '', svg: ILUSTRACION_HOJA,
     },
   ]
 
