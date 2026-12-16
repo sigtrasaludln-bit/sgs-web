@@ -5,7 +5,7 @@ import type { ArteDocumento } from './artesDocumentos'
  */
 export const SITIO = {
   nombre: 'SIGTRASALUD Lima Norte',
-  lema: 'Sindicato de trabajadores de los establecimientos de salud de la DIRIS Lima Norte',
+  lema: 'Defensa laboral, beneficios y representación para quienes cuidan la salud de Lima Norte',
   // Si tienen logo, ponlo en public/logo.png y escribe aquí '/logo.png'.
   logo: '',
 
