@@ -10,6 +10,7 @@ import SeccionDocumentos from './SeccionDocumentos'
 import SeccionConvenios from './SeccionConvenios'
 import SeccionNosotros from './SeccionNosotros'
 import SeccionEnVivo from './envivo/SeccionEnVivo'
+import HistoriaZoom from './historia/HistoriaZoom'
 import { SITIO } from './contenido'
 import { comunicadosPublicos, documentosPublicos, type ComunicadoPublico } from './publico'
 import { prefiereQuieto } from './sello/datos'
@@ -244,6 +245,9 @@ export default function Portada() {
 
       {/* Documentos institucionales */}
       <SeccionDocumentos documentos={documentos.data} d={d} />
+
+      {/* Nuestra historia: relato en 5 escenas con Zoom Scroll */}
+      <HistoriaZoom quieto={quieto} />
 
       {/* Contacto */}
       {hayContacto && (

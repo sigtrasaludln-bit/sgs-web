@@ -107,6 +107,16 @@ export const SITIO = {
     direccion: '',
     horario: '',
   },
+  // Redes sociales del sindicato (enlace completo). Se muestran al final de «Nuestra historia».
+  // PROVISIONAL: por ahora llevan a la página principal de cada red; reemplázalos por las páginas del sindicato.
+  // WhatsApp: si pones el número en «contacto.whatsapp», el ícono abre el chat con ese número.
+  redes: {
+    facebook: 'https://www.facebook.com/',
+    instagram: 'https://www.instagram.com/',
+    tiktok: 'https://www.tiktok.com/',
+    youtube: 'https://www.youtube.com/',
+    whatsapp: 'https://www.whatsapp.com/',
+  },
   // Documentos institucionales (sección «Documentos» de la portada). En el título, lo que va entre *asteriscos*
   // se pinta en dorado. «numero» enlaza la tarjeta con el documento publicado en el panel (módulo Documentos):
   // cuando publiques uno con ese mismo número, el botón «Ver documento» se activa solo.

@@ -1,0 +1,667 @@
+/*
+  «Nuestra historia» · relato en 5 escenas con Zoom Scroll
+  Técnica adaptada de «CSS scroll-driven scroll-snapping animations» de Giana
+  (https://codepen.io/giana/pen/BabdgjB · licencia MIT · Copyright (c) 2026 Giana).
+
+  Cómo funciona
+    · .hz-marcas: 5 bloques de 100dvh que hacen scroll-snap y crean view-timeline --e1…--e5
+    · .hz-escenario: pantalla sticky donde se apilan las 5 escenas
+    · cada .hz-escena se anima con @keyframes hz-zoom-scroll sobre el timeline de su marca
+      (entra pequeña y desenfocada, queda nítida al estar encajada y sale ampliándose)
+    · .hz-respaldo: navegadores sin Scroll-Driven Animations → clases + transiciones
+    · .hz-quieto / prefers-reduced-motion: solo fundidos
+*/
+
+.hz {
+  --hz-noche: #04123a;            /* igual que el fondo de «Documentos institucionales» */
+  --hz-marino: #061e54;
+  --hz-azul: #0b4da2;
+  --hz-celeste: #1d7ad6;
+  --hz-oro: #e6a817;
+  --hz-oro-claro: #f7d154;
+  --hz-suave: #c9d7ea;
+  --hz-cabecera: 4.5rem;          /* alto aproximado de la cabecera fija de la web */
+
+  /* Zoom Scroll (el original usaba escala 0, blur 5rem y 3rem) */
+  --hz-zoom-entrada: 0.25;
+  --hz-zoom-salida: 1.5;
+  --hz-blur-entrada: 2.5rem;
+  --hz-blur-salida: 1.5rem;
+
+  position: relative;
+  background: var(--hz-noche);
+  color: #fff;
+  timeline-scope: --e1, --e2, --e3, --e4, --e5, --hz;
+  view-timeline: --hz;
+}
+
+.hz em { font-style: normal; color: var(--hz-oro-claro); }
+
+/* ---------- Escenario y marcas ---------- */
+.hz-escenario {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--hz-noche);
+}
+
+.hz-marcas { margin-top: -100dvh; }   /* las marcas corren por detrás del escenario */
+.hz-marca { height: 100dvh; scroll-snap-align: start; }
+.hz-marca:nth-child(1) { view-timeline: --e1; }
+.hz-marca:nth-child(2) { view-timeline: --e2; }
+.hz-marca:nth-child(3) { view-timeline: --e3; }
+.hz-marca:nth-child(4) { view-timeline: --e4; }
+.hz-marca:nth-child(5) { view-timeline: --e5; }
+
+/* Snap suave: solo atrae hacia las escenas, el resto de la página se desplaza libre */
+html:has(.hz) { scroll-snap-type: y proximity; }
+
+/* ---------- Escena (capas) ---------- */
+.hz-escena {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--hz-noche);
+  will-change: transform, opacity, filter;
+}
+
+.hz-fondo { position: absolute; inset: -10%; }
+.hz-e1 .hz-fondo { background: radial-gradient(ellipse at 50% 60%, rgba(29, 122, 214, 0.35), transparent 60%), radial-gradient(circle at 85% 15%, rgba(230, 168, 23, 0.12), transparent 35%), var(--hz-noche); }
+.hz-e2 .hz-fondo { background: radial-gradient(circle at 72% 50%, rgba(29, 122, 214, 0.45), transparent 45%), radial-gradient(circle at 10% 90%, rgba(230, 168, 23, 0.14), transparent 40%), var(--hz-noche); }
+.hz-e3 .hz-fondo { background: radial-gradient(ellipse at 50% 45%, rgba(11, 77, 162, 0.7), transparent 65%), var(--hz-noche); }
+.hz-e4 .hz-fondo { background: linear-gradient(to bottom, #020a24 0%, #061e54 45%, #0b2f73 58%, #04123a 100%); }
+.hz-e5 .hz-fondo { background: radial-gradient(circle at 50% 30%, rgba(230, 168, 23, 0.2), transparent 40%), radial-gradient(ellipse at 50% 100%, rgba(29, 122, 214, 0.35), transparent 55%), var(--hz-noche); }
+
+.hz-cuerpo {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: calc(var(--hz-cabecera) + 1rem) clamp(3rem, 6vw, 5rem) 2rem clamp(1.25rem, 5vw, 4rem);
+  display: grid;
+  align-content: center;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.hz-cuerpo::-webkit-scrollbar { display: none; }
+.hz-centro { justify-items: center; text-align: center; }
+
+/* ---------- Tipografía ---------- */
+.hz-capitulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hz-oro-claro);
+}
+
+.hz-capitulo span {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1px solid rgba(247, 209, 84, 0.5);
+  letter-spacing: 0;
+  font-size: 0.75rem;
+}
+
+.hz-titulo {
+  margin-top: 1rem;
+  max-width: 52rem;
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.hz-titulo-xl { font-size: clamp(2.6rem, 7.5vw, 7rem); line-height: 0.98; max-width: 64rem; }
+
+.hz-texto {
+  margin-top: 1.4rem;
+  max-width: 46rem;
+  font-size: clamp(1rem, 1.45vw, 1.3rem);
+  line-height: 1.65;
+  color: #e3ecf9;
+}
+
+.hz-nota {
+  margin-top: 1.4rem;
+  max-width: 38rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--hz-oro);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--hz-suave);
+}
+
+/* ---------- 1 · El origen: latido que se dibuja con el scroll ---------- */
+.hz-pulso {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  width: 100%;
+  height: 22vh;
+  fill: none;
+  stroke: var(--hz-oro-claro);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  opacity: 0.35;
+  filter: drop-shadow(0 0 8px rgba(247, 209, 84, 0.8));
+  vector-effect: non-scaling-stroke;
+}
+
+.hz-pista {
+  margin-top: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hz-suave);
+}
+
+.hz-pista span { position: relative; width: 1.4rem; height: 2.2rem; border: 2px solid currentColor; border-radius: 999px; }
+
+.hz-pista span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.4rem;
+  width: 4px;
+  height: 0.5rem;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--hz-oro-claro);
+  animation: hz-rueda 1.6s ease-in-out infinite;
+}
+
+@keyframes hz-rueda {
+  0% { transform: translateY(0); opacity: 1; }
+  80%, 100% { transform: translateY(0.8rem); opacity: 0; }
+}
+
+/* ---------- 2 · Una sola voz: el sello de la web llega con zoom ---------- */
+.hz-dos {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+/* El sello animado de la web (componente Sello), grande y con halo */
+.hz-sello-escena {
+  justify-self: center;
+  width: min(100%, 30rem, 62vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(29, 122, 214, 0.45), rgba(29, 122, 214, 0) 68%);
+}
+
+/* ---------- 3 · Lo que nos guía ---------- */
+.hz-gigante {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-size: clamp(8rem, 30vw, 30rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(247, 209, 84, 0.15);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hz-valores {
+  margin: clamp(2rem, 4vh, 3rem) 0 0;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.hz-valores li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 1.4rem 0.75rem 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hz-valores li:first-child { border-left: 0; }
+.hz-valores svg { width: 2.25rem; height: 2.25rem; fill: none; stroke: var(--hz-oro-claro); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hz-valores strong { font-size: clamp(1rem, 1.35vw, 1.25rem); font-weight: 800; }
+.hz-valores span { font-size: 0.85rem; line-height: 1.4; color: var(--hz-suave); }
+
+/* ---------- 4 · Hacia el futuro: horizonte en perspectiva ---------- */
+.hz-horizonte {
+  position: absolute;
+  inset: 52% 0 0;
+  perspective: 22rem;
+  perspective-origin: 50% 0;
+  overflow: hidden;
+}
+
+.hz-horizonte::before {   /* resplandor del horizonte */
+  content: "";
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: -7rem;
+  height: 12rem;
+  background: radial-gradient(ellipse at 50% 60%, rgba(247, 209, 84, 0.55), rgba(230, 168, 23, 0.12) 45%, transparent 70%);
+  filter: blur(10px);
+}
+
+.hz-suelo {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  top: 0;
+  height: 220%;
+  transform-origin: 50% 0;
+  transform: rotateX(72deg);
+  background-image:
+    linear-gradient(rgba(247, 209, 84, 0.55) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(29, 122, 214, 0.55) 2px, transparent 2px);
+  background-size: 5rem 5rem;
+  background-position: 50% 0;
+  mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 70%, transparent);
+}
+
+.hz-futuro {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  padding-top: calc(var(--hz-cabecera) + 8vh);
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.hz-rumbo { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.7rem; justify-items: start; align-self: center; }
+
+.hz-rumbo li {
+  font-size: clamp(1rem, 1.6vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  padding: 0.45rem 1.15rem;
+  border-radius: 999px;
+  background: rgba(6, 30, 84, 0.55);
+  border: 1px solid rgba(247, 209, 84, 0.4);
+  backdrop-filter: blur(4px);
+}
+
+
+/* ---------- 5 · Gracias ---------- */
+.hz-cierre { gap: 0; }
+
+.hz-sello-cierre {
+  width: clamp(8rem, 22vh, 13rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 209, 84, 0.22), rgba(247, 209, 84, 0) 68%);
+}
+
+.hz-frases { margin: 1.4rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+.hz-frases li { font-size: clamp(1.25rem, 2.6vw, 2.3rem); font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+.hz-frase { margin-top: 1.25rem; max-width: 44rem; font-size: clamp(1rem, 1.5vw, 1.25rem); font-style: italic; line-height: 1.55; color: var(--hz-oro-claro); }
+
+.hz-gracias {
+  margin-top: 1.75rem;
+  font-size: clamp(1.5rem, 3.4vw, 2.8rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  background: linear-gradient(90deg, #fff, #b9d3f5);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hz-redes-texto { margin-top: 0.5rem; font-size: 0.95rem; color: var(--hz-suave); }
+.hz-redes { margin: 1.1rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+
+/* Ícono de red: flota suavemente, un brillo lo recorre y un aro late con el color de la red.
+   Al pasar el cursor toma el color de la red, sube, se sacude y muestra su nombre. */
+.hz-red {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  color: #fff;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  isolation: isolate;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  animation: hz-red-flota 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.6s);
+}
+
+.hz-red svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+
+.hz-red::before {   /* brillo que cruza el ícono */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat;
+  animation: hz-red-brillo 4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.35s);
+}
+
+.hz-red::after {    /* aro que late */
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 2px solid var(--hz-red-color, var(--hz-oro-claro));
+  opacity: 0;
+  animation: hz-red-aro 3.2s ease-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.64s);
+  pointer-events: none;
+}
+
+.hz-red-nombre {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  translate: -50% 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s, translate 0.25s;
+  pointer-events: none;
+}
+
+.hz-red-facebook { --hz-red-color: #1877f2; --hz-red-fondo: #1877f2; }
+.hz-red-instagram { --hz-red-color: #e1306c; --hz-red-fondo: radial-gradient(circle at 30% 110%, #fdc468, #df4996 55%, #6559ca); }
+.hz-red-tiktok { --hz-red-color: #25f4ee; --hz-red-fondo: #000; }
+.hz-red-youtube { --hz-red-color: #ff0000; --hz-red-fondo: #ff0000; }
+.hz-red-whatsapp { --hz-red-color: #25d366; --hz-red-fondo: #25d366; }
+
+.hz-red:hover,
+.hz-red:focus-visible {
+  animation-play-state: paused;
+  transform: translateY(-6px) scale(1.12);
+  background: var(--hz-red-fondo);
+  border-color: transparent;
+  box-shadow: 0 14px 28px -10px var(--hz-red-color);
+}
+
+.hz-red:hover svg, .hz-red:focus-visible svg { animation: hz-red-sacude 0.6s ease; }
+.hz-red:hover .hz-red-nombre, .hz-red:focus-visible .hz-red-nombre { opacity: 1; translate: -50% 0; }
+.hz-red-tiktok:hover { box-shadow: -3px -3px 0 #25f4ee, 3px 3px 0 #fe2c55; }
+
+@keyframes hz-red-flota { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes hz-red-brillo { 0%, 60% { background-position: -150% 0; } 100% { background-position: 150% 0; } }
+@keyframes hz-red-aro { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes hz-red-sacude { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) scale(1.1); } 60% { transform: rotate(10deg); } }
+
+.hz-arriba {
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--hz-suave);
+  text-decoration: none;
+}
+
+.hz-arriba:hover { color: var(--hz-oro-claro); }
+
+/* ---------- Progreso e indicador ---------- */
+.hz-progreso {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: 3px;
+  background: linear-gradient(90deg, var(--hz-oro), var(--hz-oro-claro));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.hz-indicador { position: absolute; z-index: 6; right: clamp(0.75rem, 2vw, 1.75rem); top: 50%; transform: translateY(-50%); }
+.hz-indicador ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+
+.hz-indicador a {
+  --activo: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  min-height: 1.5rem;
+  text-decoration: none;
+  color: #fff;
+}
+
+.hz-indicador a::after {
+  content: "";
+  flex: none;
+  width: 0.65rem;
+  height: calc(0.65rem + var(--activo) * 1.25rem);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hz-oro-claro) calc(var(--activo) * 100%), rgba(255, 255, 255, 0.4));
+  box-shadow: 0 0 calc(var(--activo) * 14px) rgba(247, 209, 84, 0.7);
+}
+
+.hz-indicador span {   /* nombre del capítulo: al pasar el cursor */
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(4, 18, 58, 0.85);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.hz-indicador a:hover span, .hz-indicador a:focus-visible span { opacity: 1; }
+.hz-indicador a[aria-current="step"] { --activo: 1; }
+.hz-indicador a::after { transition: height 0.35s, background-color 0.35s, box-shadow 0.35s; }
+
+@property --activo { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* ======================= ANIMACIONES LIGADAS AL SCROLL ======================= */
+@supports (animation-timeline: view()) {
+  /* PROTAGONISTA: Zoom Scroll, cada escena sobre el timeline de su marca */
+  .hz-escena { animation: hz-zoom-scroll ease-in-out both; }
+  .hz-e1 { animation-timeline: --e1; }
+  .hz-e2 { animation-timeline: --e2; }
+  .hz-e3 { animation-timeline: --e3; }
+  .hz-e4 { animation-timeline: --e4; }
+  /* La última escena entra con zoom y se queda (es el final de la página) */
+  .hz-e5 { animation: hz-zoom-entra ease-out both; animation-timeline: --e5; animation-range: cover 0% cover 50%; }
+
+  /* Textos en cascada (--i = orden) mientras la escena se acerca */
+  .hz-revela { animation: hz-revela ease-out both; animation-range: cover calc(14% + var(--i, 0) * 3.5%) cover calc(40% + var(--i, 0) * 1%); }
+  .hz-e1 .hz-revela { animation-timeline: --e1; }
+  .hz-e2 .hz-revela { animation-timeline: --e2; }
+  .hz-e3 .hz-revela { animation-timeline: --e3; }
+  .hz-e4 .hz-revela { animation-timeline: --e4; }
+  .hz-e5 .hz-revela { animation-timeline: --e5; }
+
+  /* Profundidad: el fondo se acerca en sentido contrario */
+  .hz-fondo { animation: hz-profundidad linear both; }
+  .hz-e1 .hz-fondo { animation-timeline: --e1; }
+  .hz-e2 .hz-fondo { animation-timeline: --e2; }
+  .hz-e3 .hz-fondo { animation-timeline: --e3; }
+  .hz-e4 .hz-fondo { animation-timeline: --e4; }
+  .hz-e5 .hz-fondo { animation-timeline: --e5; }
+
+  /* 1 · el latido se dibuja */
+  .hz-pulso { animation: hz-dibuja linear both; animation-timeline: --e1; animation-range: cover 20% cover 50%; }
+
+  /* 2 · el sello llega desde lejos con zoom */
+  .hz-sello-escena { animation: hz-sello ease-out both; animation-timeline: --e2; animation-range: cover 10% cover 46%; }
+
+  /* 3 · la palabra gigante se acerca y se aleja */
+  .hz-gigante { animation: hz-gigante linear both; animation-timeline: --e3; }
+
+  /* 4 · el suelo avanza y cada rumbo sale del horizonte */
+  .hz-suelo { animation: hz-avanza linear both; animation-timeline: --e4; }
+  .hz-rumbo li { animation: hz-desde-horizonte ease-out both; animation-timeline: --e4; animation-range: cover calc(18% + var(--i) * 5%) cover calc(38% + var(--i) * 3%); }
+
+  /* 5 · cada red social entra girando, una tras otra */
+  .hz-redes li { animation: hz-red-entra ease-out both; animation-timeline: --e5; animation-range: cover calc(30% + var(--i) * 3%) cover calc(42% + var(--i) * 1.5%); }
+
+  /* 5 · el sello llega girando */
+  .hz-sello-cierre { animation: hz-sello ease-out both; animation-timeline: --e5; animation-range: cover 0% cover 45%; }
+
+  /* Progreso del relato e indicador */
+  .hz-progreso { animation: hz-progreso linear both; animation-timeline: --hz; animation-range: contain; }
+  .hz-indicador a { animation: hz-punto linear both; }
+  .hz-indicador li:nth-child(1) a { animation-timeline: --e1; }
+  .hz-indicador li:nth-child(2) a { animation-timeline: --e2; }
+  .hz-indicador li:nth-child(3) a { animation-timeline: --e3; }
+  .hz-indicador li:nth-child(4) a { animation-timeline: --e4; }
+  .hz-indicador li:nth-child(5) a { animation-timeline: --e5; }
+}
+
+/* Misma lógica del original: entra reducida y desenfocada, nítida al 50 %, sale ampliándose */
+@keyframes hz-zoom-scroll {
+  0% { filter: blur(var(--hz-blur-entrada)); transform: scale(var(--hz-zoom-entrada)); opacity: 0; visibility: hidden; }
+  46%, 54% { filter: blur(0); transform: none; opacity: 1; visibility: visible; }
+  100% { filter: blur(var(--hz-blur-salida)); transform: scale(var(--hz-zoom-salida)); opacity: 0; visibility: hidden; }
+}
+
+@keyframes hz-zoom-entra {
+  0% { filter: blur(var(--hz-blur-entrada)); transform: scale(var(--hz-zoom-entrada)); opacity: 0; visibility: hidden; }
+  92%, 100% { filter: blur(0); transform: none; opacity: 1; visibility: visible; }
+}
+
+@keyframes hz-revela {
+  from { opacity: 0; transform: translateY(2.5rem) scale(0.94); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes hz-profundidad {
+  0% { transform: scale(2.4); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(0.9); }
+}
+
+@keyframes hz-dibuja {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 0.35; }
+}
+
+@keyframes hz-red-entra {
+  from { opacity: 0; transform: scale(0) rotate(-200deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hz-sello {
+  from { transform: scale(2.6) rotate(-30deg); opacity: 0; filter: blur(12px); }
+  to { transform: none; opacity: 1; filter: none; }
+}
+
+@keyframes hz-gigante {
+  0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0; }
+  50% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; }
+}
+
+@keyframes hz-avanza {
+  from { background-position: 50% 0; }
+  to { background-position: 50% 40rem; }
+}
+
+@keyframes hz-desde-horizonte {
+  from { opacity: 0; transform: translate(-30%, 40vh) scale(0.15); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes hz-progreso { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@keyframes hz-punto {
+  0%, 34%, 66%, 100% { --activo: 0; }
+  40%, 60% { --activo: 1; }
+}
+
+/* ======================= RESPALDO (sin Scroll-Driven Animations) ======================= */
+.hz-respaldo .hz-escena {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(var(--hz-zoom-entrada));
+  filter: blur(var(--hz-blur-entrada));
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.7s, filter 0.9s, visibility 0s linear 0.9s;
+}
+
+.hz-respaldo .hz-escena.es-pasada { transform: scale(var(--hz-zoom-salida)); filter: blur(var(--hz-blur-salida)); }
+
+.hz-respaldo .hz-escena.es-activa {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  filter: none;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.7s, filter 0.9s, visibility 0s;
+}
+
+.hz-respaldo .hz-revela,
+.hz-respaldo .hz-rumbo li { opacity: 0; transform: translateY(2rem); transition: opacity 0.7s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.hz-respaldo .es-activa .hz-revela,
+.hz-respaldo .es-activa .hz-rumbo li { opacity: 1; transform: none; transition-delay: calc(0.25s + var(--i, 0) * 0.09s); }
+.hz-respaldo .hz-redes li { opacity: 0; transform: scale(0) rotate(-200deg); transition: opacity 0.5s, transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.hz-respaldo .es-activa .hz-redes li { opacity: 1; transform: none; transition-delay: calc(0.9s + var(--i) * 0.1s); }
+.hz-respaldo .hz-pulso { stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease 0.3s; }
+.hz-respaldo .es-activa .hz-pulso { stroke-dashoffset: 0; }
+
+/* ======================= PANTALLAS PEQUEÑAS ======================= */
+@media (max-width: 64rem) {
+  .hz-dos, .hz-futuro { grid-template-columns: 1fr; }
+  .hz-sello-escena { order: -1; width: min(70vw, 34vh); }
+  .hz-valores { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1.25rem; }
+  .hz-valores li:nth-child(4) { border-left: 0; }
+  .hz-rumbo { grid-auto-flow: row; }
+  .hz-indicador span { display: none; }
+}
+
+@media (max-width: 40rem) {
+  .hz { --hz-cabecera: 4rem; --hz-blur-entrada: 1rem; --hz-blur-salida: 0.75rem; }
+  .hz-cuerpo { align-content: start; padding-right: 2.9rem; padding-left: 1.1rem; }
+  .hz-texto { font-size: 0.98rem; line-height: 1.55; }
+  .hz-valores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hz-valores li { border-left: 0; padding-top: 0.9rem; }
+  .hz-valores span { display: none; }
+  .hz-rumbo li { font-size: 0.98rem; white-space: normal; }
+  .hz-futuro { padding-top: calc(var(--hz-cabecera) + 1rem); }
+  .hz-horizonte { inset: 70% 0 0; }
+  .hz-red { width: 3rem; height: 3rem; }
+  .hz-redes { gap: 0.8rem; }
+}
+
+/* Pantallas bajas (celular horizontal): cada escena se puede desplazar por dentro */
+@media (max-height: 34rem) {
+  .hz-cuerpo { align-content: start; }
+  .hz-sello-escena, .hz-pista { display: none; }
+}
+
+/* ======================= MOVIMIENTO REDUCIDO ======================= */
+@media (prefers-reduced-motion: reduce) {
+  .hz { --hz-zoom-entrada: 1; --hz-zoom-salida: 1; --hz-blur-entrada: 0px; --hz-blur-salida: 0px; }
+  .hz-revela, .hz-fondo, .hz-pulso, .hz-sello-escena, .hz-gigante, .hz-suelo, .hz-rumbo li, .hz-redes li, .hz-red, .hz-red::before, .hz-red::after { animation: none !important; }
+  .hz-respaldo .hz-revela, .hz-respaldo .hz-rumbo li, .hz-respaldo .hz-redes li { transition: opacity 0.4s; transform: none; }
+  .hz-pista span::after { animation: none; }
+}
