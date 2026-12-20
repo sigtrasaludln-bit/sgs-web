@@ -1417,6 +1417,47 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 .lz-chip:hover { border-color: var(--c); }
 .lz-ico { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 15px; }
 .lz-ico-mini { width: 26px; height: 26px; border-radius: 8px; }
+/* Íconos de color sólido: degradado del color de la herramienta (--c), brillo arriba e ícono blanco */
+.lz-ico {
+  color: #fff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 80%, #000));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 14px -6px var(--c);
+  transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), box-shadow .3s;
+}
+.lz-ico-mini { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.lz-losa:hover .lz-ico, .lz-losa.foco .lz-ico { transform: translateY(-3px) scale(1.06); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 12px 22px -8px var(--c); }
+.lz-ico .ico-d { fill-opacity: .28; }
+.lz-ico .ico-vivo { fill: #fff; animation: ico-vivo 1.4s ease-in-out infinite; }
+/* Relleno suave de los íconos (también en la barra de accesos fijados) */
+.ico-d { fill: currentColor; fill-opacity: .2; }
+.ico-vivo { fill: #ef4444; }
+/* Microanimación de cada ícono al pasar el cursor o al llegar con el teclado */
+.ico-anim, .ico-anim * { transform-box: fill-box; transform-origin: center; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-lado { animation: ico-lado .6s ease; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-flecha { animation: ico-baja .7s ease; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-lazo { animation: ico-lazo .6s ease; transform-origin: 50% 100%; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-moneda { animation: ico-moneda .6s ease; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-hoja { animation: ico-hoja .6s ease; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-onda { animation: ico-onda .9s ease; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-onda2 { animation-delay: .12s; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-etiqueta { animation: ico-columpio .8s ease; transform-origin: 20% 20%; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-rama { animation: ico-rama .7s ease; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-cruz { animation: ico-late .8s ease; }
+:is(.lz-losa:hover, .lz-losa.foco, .lz-chip:hover) .ico-llave { animation: ico-llave .7s ease; transform-origin: 30% 30%; }
+@keyframes ico-lado { 40% { transform: translateY(-2px) scale(1.12); } }
+@keyframes ico-baja { 30% { transform: translateY(-2px); } 65% { transform: translateY(2.5px); } }
+@keyframes ico-lazo { 30% { transform: translateY(-3px) rotate(-8deg); } 60% { transform: translateY(-1px) rotate(6deg); } }
+@keyframes ico-moneda { 40% { transform: translateX(-3px); } }
+@keyframes ico-hoja { 40% { transform: translateY(-3px); } }
+@keyframes ico-onda { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; } }
+@keyframes ico-columpio { 25% { transform: rotate(-12deg); } 55% { transform: rotate(8deg); } 80% { transform: rotate(-3deg); } }
+@keyframes ico-rama { from { stroke-dasharray: 30; stroke-dashoffset: 30; } to { stroke-dasharray: 30; stroke-dashoffset: 0; } }
+@keyframes ico-late { 20% { transform: scale(1.3); } 40% { transform: scale(1); } 60% { transform: scale(1.2); } }
+@keyframes ico-llave { 40% { transform: rotate(-35deg); } }
+@keyframes ico-vivo { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) {
+  .lz-ico, .ico-anim, .ico-anim *, .ico-vivo { animation: none !important; transition: none !important; }
+}
 .lz-losa { position: relative; border-radius: 14px; border: 2px solid transparent; }
 .lz-losa.foco { background: #f2f6fc; border-color: var(--color-marca-700); }
 .lz-losa.actual .lz-ico { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--c); }

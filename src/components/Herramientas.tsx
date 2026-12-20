@@ -80,7 +80,7 @@ export function Lanzador({ cerrar, lista, actual, fijadas, usos, alternarFijada,
               <div className="flex flex-wrap gap-2">
                 {masUsadas.map((h) => (
                   <button key={h.a} type="button" onClick={() => ir(h)} className="lz-chip" style={{ '--c': h.color } as CSSProperties}>
-                    <span className="lz-ico lz-ico-mini" style={{ color: h.color, background: h.fondo }}><Icono h={h} className="size-4" /></span>
+                    <span className="lz-ico lz-ico-mini"><Icono h={h} className="size-4" /></span>
                     {h.texto}
                   </button>
                 ))}
@@ -104,7 +104,7 @@ export function Lanzador({ cerrar, lista, actual, fijadas, usos, alternarFijada,
                             style={{ '--c': h.color } as CSSProperties} onMouseEnter={() => setFoco(i)}>
                             <button type="button" className="lz-abrir" onClick={() => ir(h)}>
                               {h.icono === 'envivo' && enVivo && <span className="lz-insignia">EN VIVO</span>}
-                              <span className="lz-ico" style={{ color: h.color, background: h.fondo }}><Icono h={h} className="size-7" /></span>
+                              <span className="lz-ico"><Icono h={h} className="size-7" /></span>
                               <b>{h.texto}</b>
                               <span className="lz-desc">{h.desc}</span>
                             </button>
