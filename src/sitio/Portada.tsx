@@ -233,7 +233,7 @@ export default function Portada() {
       <section id="nosotros" ref={nosotros} className="relative scroll-mt-20 overflow-hidden bg-marca-50 noche:bg-marca-900">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {FLOTANTES.map(([src, lado, y, v, w]) => (
-            <img key={src} src={src} alt="" data-v={v} className="nos-flotante absolute hidden will-change-transform min-[1400px]:block"
+            <img key={src} src={src} alt="" loading="lazy" decoding="async" data-v={v} className="nos-flotante absolute hidden will-change-transform min-[1400px]:block"
               style={{ [lado === 'izq' ? 'left' : 'right']: 'calc((100% - 72rem) / 4 - var(--w) / 2)', top: `${y}%`, '--w': `min(${w}px, calc((100% - 72rem) / 2 - 2.5rem))` } as CSSProperties} />
           ))}
         </div>

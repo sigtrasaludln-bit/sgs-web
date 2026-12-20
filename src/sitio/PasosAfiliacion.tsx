@@ -29,7 +29,7 @@ type Item = { num: string; titulo: string; rotulo: string; texto: string; etique
 
 function Ilustracion({ it }: { it: Item }) {
   return it.foto
-    ? <img src={it.foto} alt="" className="size-full object-cover" />
+    ? <img src={it.foto} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
     : <div className="size-full [&>svg]:block [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: it.svg }} />
 }
 

@@ -1,7 +1,9 @@
-import TextType from './TextType'
-import { useEffect, useRef, type CSSProperties, type Ref } from 'react'
+import { lazy, Suspense, useEffect, useRef, type CSSProperties, type Ref } from 'react'
 import { CENTRO, FIGURAS, PERSONA, PERSONAS, prefiereQuieto, RADIO_ORIGINAL } from './datos'
 import './sello.css'
+
+// La máquina de escribir usa GSAP: se descarga solo cuando se usa marca="escribir" (hoy nadie la usa).
+const TextType = lazy(() => import('./TextType'))
 
 /**
  * Sello institucional: anillos de texto, abrazo de 6 personas y SIGTRASALUD · LIMA NORTE.
@@ -183,6 +185,7 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
             </span>
           ) : (
             /* SIGTRASALUD se escribe y se borra como en una máquina de escribir (TextType de React Bits) */
+            <Suspense fallback={<span className="sello-marca">SIGTRASALUD</span>}>
             <TextType
               as="span"
               className="sello-marca"
@@ -197,6 +200,7 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
               cursorGlide
               showCursor
             />
+            </Suspense>
           )}
           <span className="sello-sub">
             {[...'LIMA NORTE'].map((l, i) => (

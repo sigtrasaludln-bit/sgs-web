@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { ARTES_DOCUMENTOS } from './artesDocumentos'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import type { ArteDocumento } from './artesDocumentos'
 import { SITIO } from './contenido'
 import ConstanciaJunta from './junta/ConstanciaJunta'
 import { ANCLA_CONSTANCIA, useJunta } from './junta/datos'
@@ -64,10 +64,22 @@ export default function SeccionDocumentos({ documentos, d }: { documentos: Docum
     setVerJunta(false)
     if (location.hash === `#${ANCLA_CONSTANCIA}`) history.replaceState(history.state, '', location.pathname + location.search)
   }, [])
+  // Las ilustraciones (unos 180 KB de SVG) se descargan aparte, cuando la sección se acerca a la pantalla.
+  const seccion = useRef<HTMLElement>(null)
+  const [artes, setArtes] = useState<Record<ArteDocumento, string> | null>(null)
+  useEffect(() => {
+    const el = seccion.current
+    if (!el) return
+    const cargar = () => { import('./artesDocumentos').then((m) => setArtes(m.ARTES_DOCUMENTOS)).catch(() => {}) }
+    if (!('IntersectionObserver' in window)) { cargar(); return }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); cargar() } }, { rootMargin: '800px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const esRossp = (numero: string | null | undefined) => !!junta.data && !!numero && clave(numero) === clave(junta.data.rossp)
 
   return (
-    <section id="documentos" className="scroll-mt-20 bg-[#04123A] text-[#C9D7EA]">
+    <section ref={seccion} id="documentos" className="scroll-mt-20 bg-[#04123A] text-[#C9D7EA]">
       <div className="mx-auto max-w-6xl px-4 py-20">
         <p className="revela text-sm font-semibold uppercase tracking-wider text-oro-300">Transparencia</p>
         <h2 className="revela titulo-seccion mt-1 text-3xl font-bold tracking-tight text-white" style={d(1)}>Documentos institucionales</h2>
@@ -82,7 +94,7 @@ export default function SeccionDocumentos({ documentos, d }: { documentos: Docum
                 const der = j === 1
                 return (
                   <article key={t.titulo} className={`doc-tarjeta ${der ? 'doc-der' : ''}`}>
-                    <div className="doc-arte" dangerouslySetInnerHTML={{ __html: ARTES_DOCUMENTOS[t.arte] }} />
+                    <div className="doc-arte" dangerouslySetInnerHTML={{ __html: artes?.[t.arte] ?? '' }} />
                     <p className="mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-[#7DB8F2]">{t.etiqueta}</p>
                     <h3 className="doc-titulo"><Titulo texto={t.titulo} /></h3>
                     <p className="doc-texto">{t.texto}</p>

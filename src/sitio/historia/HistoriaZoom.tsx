@@ -180,7 +180,7 @@ export default function HistoriaZoom({ quieto }: { quieto: boolean }) {
           <ol>
             {ESCENAS.map((e, j) => (
               <li key={e.id}>
-                <a href={`#${e.id}`} aria-current={activa === j ? 'step' : undefined}><span>{e.nombre}</span></a>
+                <a href={`#${e.id}`} aria-label={e.nombre} aria-current={activa === j ? 'step' : undefined}><span>{e.nombre}</span></a>
               </li>
             ))}
           </ol>

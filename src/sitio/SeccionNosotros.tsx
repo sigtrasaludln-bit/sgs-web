@@ -190,7 +190,8 @@ export default function SeccionNosotros({ quieto }: { quieto: boolean }) {
           </p>
           {resumen.length > 1 && <p className="revela mt-1 text-sm text-slate-500 noche:text-[#A9BCD6]" style={d(1)}>{resumen.join(' · ')}</p>}
         </div>
-        <div className={`nos-marquesina revela mt-6 ${quieto ? 'quieta' : ''}`} style={d(2)} aria-label={`Establecimientos: ${nombres.join(', ')}`}>
+        <div className={`nos-marquesina revela mt-6 ${quieto ? 'quieta' : ''}`} style={d(2)}>
+          <p className="sr-only">Establecimientos: {nombres.join(', ')}</p>
           {filas.map((fila, i) => (
             <div key={i} className={`nos-marquesina-fila ${i ? 'inversa' : ''}`} aria-hidden>
               {/* Dos copias seguidas para que el movimiento no tenga corte */}

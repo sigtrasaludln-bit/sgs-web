@@ -47,8 +47,8 @@ const ICONOS: Record<string, ReactNode> = {
 function Siluetas() {
   return (
     <>
-      <img className="cr-persona" src={fotoHombre} alt="" draggable={false} />
-      <img className="cr-persona mujer" src={fotoMujer} alt="" draggable={false} />
+      <img className="cr-persona" src={fotoHombre} alt="" loading="lazy" decoding="async" draggable={false} />
+      <img className="cr-persona mujer" src={fotoMujer} alt="" loading="lazy" decoding="async" draggable={false} />
     </>
   )
 }
@@ -166,12 +166,12 @@ export default function CarnetAfiliado({ condicion, eess, documento }: { condici
             {ROSETA.map((a) => <ellipse key={a} rx="58" ry="17" transform={`rotate(${a})`} />)}
           </g>
         </svg>
-        <img className="cr-marca-agua" src={logo} alt="" aria-hidden />
+        <img className="cr-marca-agua" src={logo} alt="" loading="lazy" aria-hidden />
         <span className="cr-reflejo" aria-hidden />
 
         {/* Cabecera */}
         <div className="cr-cab">
-          <img className="cr-logo" src={logo} alt="" />
+          <img className="cr-logo" src={logo} alt="" loading="lazy" />
           <div className="cr-nombre">
             <b>SIGTRASALUD</b>
             <small>Sindicato General de Trabajadores de Salud · DIRIS Lima Norte</small>
@@ -202,7 +202,7 @@ export default function CarnetAfiliado({ condicion, eess, documento }: { condici
         <div className="cr-pie">
           <div><small>N.° de afiliado</small><b>{apto ? 'Por asignar' : '•••• ••••'}</b></div>
           <div><small>Vigencia</small><b>{ANIO}</b></div>
-          <span className="cr-holo" aria-hidden><img src={logo} alt="" /></span>
+          <span className="cr-holo" aria-hidden><img src={logo} alt="" loading="lazy" /></span>
           <svg className="cr-barras" viewBox="0 0 96 14" preserveAspectRatio="none" aria-hidden>
             {BARRAS.map((b, i) => <rect key={i} x={b.x} y="0" width={b.w} height="14" />)}
           </svg>

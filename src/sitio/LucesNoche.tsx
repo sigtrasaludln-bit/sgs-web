@@ -5,7 +5,11 @@
  * quedan las estrellas de siempre.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { hayWebGL2, iniciarLuces } from './luces/iniciar'
+
+// El motor WebGL (wtc-gl) va en un archivo aparte y se descarga solo cuando hace falta.
+function hayWebGL2() {
+  try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false }
+}
 
 export default function LucesNoche({ respaldo }: { respaldo: ReactNode }) {
   const caja = useRef<HTMLDivElement>(null)
@@ -14,11 +18,25 @@ export default function LucesNoche({ respaldo }: { respaldo: ReactNode }) {
   useEffect(() => {
     const el = caja.current
     if (!el || !puede) return
-    const luces = iniciarLuces(el)
+    let cancelado = false
+    let luces: { activar: (si: boolean) => void; destruir: () => void } | null = null
     const raiz = el.closest<HTMLElement>('[data-modo]')
     let deNoche = raiz?.dataset.modo === 'noche'
     let visible = true
-    const actualizar = () => luces.activar(deNoche && visible && !document.hidden)
+    let pedido = false
+    const actualizar = () => {
+      const encender = deNoche && visible && !document.hidden
+      // De día no se descarga nada: el motor se pide la primera vez que hay que encender las luces.
+      if (encender && !luces && !pedido) {
+        pedido = true
+        import('./luces/iniciar').then(({ iniciarLuces }) => {
+          if (cancelado) return
+          luces = iniciarLuces(el)
+          actualizar()
+        }).catch(() => { /* sin luces: quedan las estrellas del fondo */ })
+      }
+      luces?.activar(encender)
+    }
 
     const mo = new MutationObserver(() => { deNoche = raiz?.dataset.modo === 'noche'; actualizar() })
     if (raiz) mo.observe(raiz, { attributes: true, attributeFilter: ['data-modo'] })
@@ -30,7 +48,8 @@ export default function LucesNoche({ respaldo }: { respaldo: ReactNode }) {
       mo.disconnect()
       io.disconnect()
       document.removeEventListener('visibilitychange', actualizar)
-      luces.destruir()
+      cancelado = true
+      luces?.destruir()
     }
   }, [puede])
 

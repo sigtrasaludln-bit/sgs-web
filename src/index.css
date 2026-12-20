@@ -876,7 +876,8 @@ a:hover .flecha-mov.atras, a:focus-visible .flecha-mov.atras { animation-name: f
   transition: background-color 0.25s, color 0.25s, padding-left 0.3s; cursor: default;
 }
 a.pa-fila { cursor: pointer; }
-.pa-num { font-size: clamp(22px, 3vw, 34px); font-weight: 800; color: var(--color-oro-500); font-variant-numeric: tabular-nums; }
+.pa-num { font-size: clamp(22px, 3vw, 34px); font-weight: 800; color: #B97F08; /* oro más oscuro sobre blanco: contraste 3,4 */ font-variant-numeric: tabular-nums; }
+[data-modo="noche"] .pa-num { color: var(--color-oro-500); }
 .pa-tit { font-size: clamp(24px, 4.6vw, 54px); font-weight: 800; text-transform: uppercase; line-height: 1.02; letter-spacing: -0.01em; }
 .pa-flecha { font-size: 26px; color: var(--color-marca-600); opacity: 0; transform: translateX(-10px); transition: 0.3s; }
 .pa-fila.pa-activa { background: var(--color-marca-900); color: var(--color-oro-300); padding-left: 22px; }
@@ -1108,7 +1109,7 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 [data-modo=noche] .va-fichas span { color: #7DB8F2; }
 .va-fichas svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .va-fichas b { display: block; margin-top: 8px; font-size: 13px; color: #061E54; }
-.va-fichas small { font-size: 12px; color: #64748B; }
+.va-fichas small { font-size: 12px; color: #55657A; }
 [data-modo=noche] .va-fichas b { color: #E6EEF8; }
 [data-modo=noche] .va-fichas small { color: #A9BCD6; }
 /* Carnet que se va llenando */
@@ -1260,7 +1261,7 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 [data-modo=noche] .va-datos > div { background: #0A2560; border-color: rgba(255, 255, 255, .12); }
 .va-datos b { display: block; font-size: 28px; font-weight: 800; color: #0B4DA2; font-variant-numeric: tabular-nums; }
 [data-modo=noche] .va-datos b { color: #F7D154; }
-.va-datos span { font-size: 12px; color: #64748B; }
+.va-datos span { font-size: 12px; color: #55657A; }
 [data-modo=noche] .va-datos span { color: #A9BCD6; }
 @media (prefers-reduced-motion: reduce) {
   .cr, .cr *, .va-req, .va-num { transition: none !important; animation: none !important; }

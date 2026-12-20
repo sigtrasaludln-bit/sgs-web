@@ -83,11 +83,11 @@ function Reproductor({ t, abierta, quieto }: { t: TarjetaBeneficio; abierta: boo
         <iframe title={`Video: ${t.titulo}`} loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"
           src={`https://www.youtube-nocookie.com/embed/${t.video.id}?${quieto ? '' : 'autoplay=1&'}mute=1&loop=1&playlist=${t.video.id}&controls=1&rel=0&playsinline=1&modestbranding=1`} />
       ) : (
-        <img src={fondo} alt="" className={t.imagen ? 'tb-foto' : 'tb-foto tb-ilustracion'} />
+        <img src={fondo} alt="" loading="lazy" decoding="async" className={t.imagen ? 'tb-foto' : 'tb-foto tb-ilustracion'} />
       )}
       {t.video?.tipo !== 'youtube' && (
         <div className="tb-barra">
-          <img src={logo} alt="" />
+          <img src={logo} alt="" loading="lazy" />
           <span><b>{t.titulo}</b><small>SIGTRASALUD Lima Norte{t.subtitulo ? ` · ${t.subtitulo}` : ''}</small></span>
         </div>
       )}

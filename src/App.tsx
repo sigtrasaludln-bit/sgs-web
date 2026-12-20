@@ -1,35 +1,58 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
-import Layout from './components/Layout'
 import { ToastProvider } from './components/Toasts'
 import { Aviso } from './components/ui'
 import { ApiError } from './lib/api'
 import { AuthProvider, useAuth } from './lib/auth'
-import Afiliados from './pages/Afiliados'
-import Aportes from './pages/Aportes'
-import BeneficiosWeb from './pages/BeneficiosWeb'
-import TransmisionesWeb from './pages/TransmisionesWeb'
-import JuntaWeb from './pages/JuntaWeb'
-import CambiarClave from './pages/CambiarClave'
-import Catalogos from './pages/Catalogos'
-import Comunicados from './pages/Comunicados'
-import Documentos from './pages/Documentos'
-import Inicio from './pages/Inicio'
-import ListaFirmas from './pages/ListaFirmas'
-import Login from './pages/Login'
-import Presente from './pages/Presente'
-import Tesoreria from './pages/Tesoreria'
-import Usuarios from './pages/Usuarios'
-import { DetalleComunicado, ListaComunicados } from './sitio/ComunicadosPublicos'
 import NoEncontrada from './sitio/NoEncontrada'
 import PaginaError from './sitio/PaginaError'
-import ConsultaAfiliado from './sitio/ConsultaAfiliado'
-import IngresoAfiliado from './sitio/portal/IngresoAfiliado'
-import PortalAfiliado from './sitio/portal/PortalAfiliado'
 import Portada from './sitio/Portada'
 import SitioLayout from './sitio/SitioLayout'
-import FichaAfiliacion from './sitio/ficha/FichaAfiliacion'
+
+// Carga por partes: el panel, el portal, la ficha y las páginas internas se descargan
+// solo cuando alguien entra en ellas. La portada queda liviana.
+function perezoso(cargar: () => Promise<{ default: ComponentType }>) {
+  const Componente = lazy(cargar)
+  return function Perezoso() {
+    return (
+      <Suspense fallback={<Cargando />}>
+        <Componente />
+      </Suspense>
+    )
+  }
+}
+
+function Cargando() {
+  return (
+    <div role="status" className="flex min-h-[40vh] items-center justify-center text-sm text-slate-500 noche:text-slate-400">
+      Cargando…
+    </div>
+  )
+}
+
+const Layout = perezoso(() => import('./components/Layout'))
+const Inicio = perezoso(() => import('./pages/Inicio'))
+const Afiliados = perezoso(() => import('./pages/Afiliados'))
+const Aportes = perezoso(() => import('./pages/Aportes'))
+const Presente = perezoso(() => import('./pages/Presente'))
+const ListaFirmas = perezoso(() => import('./pages/ListaFirmas'))
+const Tesoreria = perezoso(() => import('./pages/Tesoreria'))
+const Documentos = perezoso(() => import('./pages/Documentos'))
+const Comunicados = perezoso(() => import('./pages/Comunicados'))
+const BeneficiosWeb = perezoso(() => import('./pages/BeneficiosWeb'))
+const TransmisionesWeb = perezoso(() => import('./pages/TransmisionesWeb'))
+const JuntaWeb = perezoso(() => import('./pages/JuntaWeb'))
+const Catalogos = perezoso(() => import('./pages/Catalogos'))
+const Usuarios = perezoso(() => import('./pages/Usuarios'))
+const Login = perezoso(() => import('./pages/Login'))
+const CambiarClave = perezoso(() => import('./pages/CambiarClave'))
+const ConsultaAfiliado = perezoso(() => import('./sitio/ConsultaAfiliado'))
+const IngresoAfiliado = perezoso(() => import('./sitio/portal/IngresoAfiliado'))
+const PortalAfiliado = perezoso(() => import('./sitio/portal/PortalAfiliado'))
+const FichaAfiliacion = perezoso(() => import('./sitio/ficha/FichaAfiliacion'))
+const ListaComunicados = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.ListaComunicados })))
+const DetalleComunicado = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.DetalleComunicado })))
 
 const cliente = new QueryClient({
   defaultOptions: {
