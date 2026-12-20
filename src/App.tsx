@@ -22,6 +22,7 @@ import Presente from './pages/Presente'
 import Tesoreria from './pages/Tesoreria'
 import Usuarios from './pages/Usuarios'
 import { DetalleComunicado, ListaComunicados } from './sitio/ComunicadosPublicos'
+import NoEncontrada from './sitio/NoEncontrada'
 import ConsultaAfiliado from './sitio/ConsultaAfiliado'
 import IngresoAfiliado from './sitio/portal/IngresoAfiliado'
 import PortalAfiliado from './sitio/portal/PortalAfiliado'
@@ -64,6 +65,8 @@ const router = createBrowserRouter([
       // Portal del afiliado (sesión propia por cookie, distinta de la del panel)
       { path: 'mi-cuenta', element: <PortalAfiliado /> },
       { path: 'mi-cuenta/ingresar', element: <IngresoAfiliado /> },
+      // Direcciones que no existen: aviso «No encontrada» (antes iba a la portada sin decir nada)
+      { path: '*', element: <NoEncontrada /> },
     ],
   },
   // Ficha de afiliación para llenar en línea e imprimir (página aparte, sin menú, para que imprima solo la hoja)
@@ -90,7 +93,6 @@ const router = createBrowserRouter([
       { path: '*', element: <Navigate to="/panel" replace /> },
     ],
   },
-  { path: '*', element: <Navigate to="/" replace /> },
 ])
 
 export default function App() {
