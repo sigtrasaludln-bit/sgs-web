@@ -4,6 +4,7 @@ import { claseBrillo } from './brilloClases'
 import { SITIO } from './contenido'
 import Sello from './sello/Sello'
 import InterruptorModo from './InterruptorModo'
+import MenuMovil from './MenuMovil'
 import CintaEnVivo from './envivo/CintaEnVivo'
 import { useModo } from './modo'
 
@@ -58,12 +59,11 @@ export default function SitioLayout() {
           </nav>
           <div className="flex items-center gap-2">
             <InterruptorModo modo={modo} alCambiar={cambiarModo} />
-            <Link to="/consulta" className={claseBrillo('claro', true, 'whitespace-nowrap brl-solo-movil')}>
-              Mi consulta
+            {/* En celular, «Mi consulta» y «Acceso directiva» van dentro del menú ☰ */}
+            <Link to="/ingresar" className={claseBrillo('solido', true, 'whitespace-nowrap mm-solo-escritorio')}>
+              Acceso directiva
             </Link>
-            <Link to="/ingresar" className={claseBrillo('solido', true, 'whitespace-nowrap')}>
-              <span className="sm:hidden">Directiva</span><span className="hidden sm:inline">Acceso directiva</span>
-            </Link>
+            <MenuMovil />
           </div>
         </div>
       </header>
