@@ -23,6 +23,7 @@ import Tesoreria from './pages/Tesoreria'
 import Usuarios from './pages/Usuarios'
 import { DetalleComunicado, ListaComunicados } from './sitio/ComunicadosPublicos'
 import NoEncontrada from './sitio/NoEncontrada'
+import PaginaError from './sitio/PaginaError'
 import ConsultaAfiliado from './sitio/ConsultaAfiliado'
 import IngresoAfiliado from './sitio/portal/IngresoAfiliado'
 import PortalAfiliado from './sitio/portal/PortalAfiliado'
@@ -57,6 +58,7 @@ const router = createBrowserRouter([
   // Página pública: sin sesión.
   {
     element: <SitioLayout />,
+    errorElement: <PaginaError />,
     children: [
       { index: true, element: <Portada /> },
       { path: 'comunicados', element: <ListaComunicados /> },
@@ -70,13 +72,14 @@ const router = createBrowserRouter([
     ],
   },
   // Ficha de afiliación para llenar en línea e imprimir (página aparte, sin menú, para que imprima solo la hoja)
-  { path: '/afiliacion/ficha', element: <FichaAfiliacion /> },
-  { path: '/ingresar', element: <SoloSinSesion><Login /></SoloSinSesion> },
-  { path: '/cambiar-clave', element: <CambiarClave /> },
-  { path: '/panel/presente/firmas', element: <Protegida permiso="APORTES:VER"><ListaFirmas /></Protegida> },
+  { path: '/afiliacion/ficha', element: <FichaAfiliacion />, errorElement: <PaginaError /> },
+  { path: '/ingresar', element: <SoloSinSesion><Login /></SoloSinSesion>, errorElement: <PaginaError /> },
+  { path: '/cambiar-clave', element: <CambiarClave />, errorElement: <PaginaError /> },
+  { path: '/panel/presente/firmas', element: <Protegida permiso="APORTES:VER"><ListaFirmas /></Protegida>, errorElement: <PaginaError /> },
   {
     path: '/panel',
     element: <Protegida><Layout /></Protegida>,
+    errorElement: <PaginaError />,
     children: [
       { index: true, element: <Inicio /> },
       { path: 'afiliados', element: <Protegida permiso="AFILIADOS_FICHA:VER"><Afiliados /></Protegida> },

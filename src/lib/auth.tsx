@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, configurarApi } from './api'
 import type { Sesion } from './tipos'
 
@@ -45,7 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // El cliente de la API lee el token actual y cierra la sesión si el backend responde 401.
-  useEffect(() => {
+  // useLayoutEffect (no useEffect): React lo corre antes que los useEffect de las páginas hijas, que son los que
+  // piden datos. Con useEffect, al recargar (F5) en el panel la primera petición salía sin token.
+  useLayoutEffect(() => {
     configurarApi(
       () => sesion?.token ?? null,
       () => salir('Tu sesión terminó. Vuelve a iniciar sesión.'),

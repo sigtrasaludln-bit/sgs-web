@@ -91,6 +91,7 @@ export default function SitioLayout() {
             <Marca claro />
             <p className="max-w-sm text-sm">{SITIO.lema}.</p>
             {SITIO.registro && <p className="max-w-sm text-xs text-marca-100/80">{SITIO.registro}</p>}
+            {SITIO.contacto.horario && <p className="max-w-sm text-xs text-marca-100/80"><span className="font-semibold text-oro-300">Atención:</span> {SITIO.contacto.horario}</p>}
           </div>
           <div className="text-sm">
             <p className="mb-2 font-semibold text-oro-300">Secciones</p>

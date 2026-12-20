@@ -105,7 +105,7 @@ export const SITIO = {
     whatsapp: '',       // solo números, con código de país: 51987654321
     facebook: '',       // enlace completo
     direccion: '',
-    horario: '',
+    horario: 'Lunes a viernes de 9:00 a. m. a 4:00 p. m.',
   },
   // Redes sociales del sindicato (enlace completo). Se muestran al final de «Nuestra historia».
   // PROVISIONAL: por ahora llevan a la página principal de cada red; reemplázalos por las páginas del sindicato.
