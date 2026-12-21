@@ -1,0 +1,51 @@
+/* Menú desplegable «Nosotros» (escritorio). El panel se centra respecto de la cabecera. */
+.mn { display: contents; }
+.mn-boton { display: inline-flex; align-items: center; gap: 6px; }
+.mn-boton svg { width: 14px; height: 14px; transition: transform 0.25s; }
+.mn.abierto .mn-boton svg { transform: rotate(180deg); }
+
+.mn-panel {
+  position: absolute; top: calc(100% + 3px); left: 50%; z-index: 30; width: min(800px, calc(100vw - 32px));
+  padding-top: 10px; opacity: 0; visibility: hidden; transform: translate(-50%, -6px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+.mn.abierto .mn-panel { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+.mn-caja {
+  display: grid; grid-template-columns: 1fr 1fr 250px; gap: 6px; padding: 12px; border-radius: 20px;
+  background: #fff; border: 1px solid #dbe6f3; box-shadow: 0 24px 60px -20px rgb(6 30 84 / 0.35);
+}
+[data-modo=noche] .mn-caja { background: #061a4a; border-color: rgb(255 255 255 / 0.1); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7); }
+
+.mn-grupo { margin: 6px 12px 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #b97f08; }
+[data-modo=noche] .mn-grupo { color: var(--color-oro-300); }
+
+.mn-op { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; text-decoration: none; color: inherit; transition: background 0.15s; }
+.mn-op:hover, .mn-op:focus-visible { background: var(--color-marca-50); outline: none; }
+.mn-op:focus-visible { box-shadow: inset 0 0 0 2px var(--color-oro-500); }
+[data-modo=noche] .mn-op:hover, [data-modo=noche] .mn-op:focus-visible { background: rgb(255 255 255 / 0.06); }
+.mn-op b { display: block; font-size: 15px; font-weight: 600; color: var(--color-marca-900); }
+.mn-op span span { display: block; font-size: 13px; line-height: 1.4; color: #55657a; }
+[data-modo=noche] .mn-op b { color: #fff; }
+[data-modo=noche] .mn-op span span { color: #a9bcd6; }
+.mn-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgb(29 122 214 / 0.1); color: var(--color-marca-700); transition: background 0.15s, color 0.15s; }
+.mn-ico svg { width: 20px; height: 20px; }
+[data-modo=noche] .mn-ico { color: #7db8f2; background: rgb(125 184 242 / 0.12); }
+.mn-op:hover .mn-ico, .mn-op:focus-visible .mn-ico { background: var(--color-oro-500); color: #0b0b0c; }
+
+.mn-destacada {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 18px; border-radius: 16px; color: #fff;
+  background: linear-gradient(160deg, rgb(11 77 162 / 0.92), rgb(6 30 84 / 0.96)), url('/afiliacion/paso1.webp') center / cover;
+}
+.mn-logo { width: 46px; height: 46px; object-fit: contain; }
+.mn-destacada p { margin: 10px 0 16px; font-size: 14px; line-height: 1.5; color: #d6e3f5; }
+.mn-destacada strong { display: block; font-size: 17px; color: #fff; }
+.mn-destacada a {
+  margin-top: auto; display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 42px; border-radius: 999px;
+  background: var(--color-oro-500); color: #0b0b0c; font-size: 14px; font-weight: 700; text-decoration: none;
+}
+.mn-destacada a:hover { background: var(--color-oro-300); }
+.mn-destacada a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+@media (max-width: 1023px) { .mn-caja { grid-template-columns: 1fr 1fr; } .mn-destacada { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mn-panel, .mn-boton svg { transition: none; } }

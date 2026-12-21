@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
+import { GRUPOS_NOSOTROS, esAnclaPortada } from './menu/opciones'
 
 /**
  * Menú para celular (pantallas menores a md): botón ☰ que abre un panel bajo la cabecera.
@@ -8,7 +9,7 @@ import { Link, NavLink, useLocation } from 'react-router'
  */
 const ENLACES: { a: string; texto: string; detalle: string; ancla?: boolean; fin?: boolean }[] = [
   { a: '/', texto: 'Inicio', detalle: 'Portada del sindicato', fin: true },
-  { a: '/#nosotros', texto: 'Nosotros', detalle: 'Quiénes somos y qué nos mueve', ancla: true },
+  { a: '/nosotros', texto: 'Nosotros', detalle: 'Historia, Junta Directiva y convenios' },
   { a: '/#afiliate', texto: 'Afíliate', detalle: 'Requisitos y pasos para unirte', ancla: true },
   { a: '/comunicados', texto: 'Comunicados', detalle: 'Noticias y avisos de la directiva' },
   { a: '/#documentos', texto: 'Documentos', detalle: 'Resoluciones y registros', ancla: true },
@@ -34,6 +35,8 @@ export default function MenuMovil() {
   }, [abierto])
 
   const cerrar = () => setAbierto(false)
+  // «Nosotros» se abre como acordeón con sus opciones
+  const [nosAbierto, setNosAbierto] = useState(false)
 
   return (
     <div className="md:hidden">
@@ -54,7 +57,22 @@ export default function MenuMovil() {
         <ul>
           {ENLACES.map((e, i) => (
             <li key={e.a} style={{ '--i': i } as CSSProperties}>
-              {e.ancla
+              {e.a === '/nosotros' ? (
+                <>
+                  <button type="button" className={`mm-enlace mm-acordeon${nosAbierto ? ' abierto' : ''}${pathname === '/nosotros' ? ' active' : ''}`}
+                    aria-expanded={nosAbierto} aria-controls="mm-nosotros" onClick={() => setNosAbierto((v) => !v)}>
+                    <strong>{e.texto}</strong><span>{e.detalle}</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+                  </button>
+                  <div id="mm-nosotros" className={`mm-sub${nosAbierto ? ' abierto' : ''}`} inert={!nosAbierto}>
+                    <div>
+                      {GRUPOS_NOSOTROS.flatMap((g) => g.opciones).map((o) => esAnclaPortada(o.a)
+                        ? <a key={o.a} href={o.a} onClick={cerrar}>{o.texto}</a>
+                        : <Link key={o.a} to={o.a} onClick={cerrar}>{o.texto}</Link>)}
+                    </div>
+                  </div>
+                </>
+              ) : e.ancla
                 ? <a href={e.a} onClick={cerrar} className="mm-enlace"><strong>{e.texto}</strong><span>{e.detalle}</span></a>
                 : <NavLink to={e.a} end={e.fin} onClick={cerrar} className="mm-enlace"><strong>{e.texto}</strong><span>{e.detalle}</span></NavLink>}
             </li>

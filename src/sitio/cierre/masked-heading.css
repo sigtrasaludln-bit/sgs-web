@@ -1,0 +1,53 @@
+/* Título con imagen dentro de las letras (MaskedHeading) */
+.mh { container-type: inline-size; width: 100%; }
+.mh-titulo { position: relative; margin: 0; font-family: inherit; text-transform: none; --mh-par: 0px; --mh-luz: 0; --mh-z: 1; }
+.mh:hover .mh-titulo { --mh-z: calc(1 + var(--mh-zoom)); }
+.mh-palabra { display: inline-block; white-space: nowrap; padding-bottom: 0.08em; overflow: hidden; vertical-align: top; }
+
+.mh-l {
+  position: relative; display: inline-block; color: transparent;
+  /* Una sola imagen para todas las letras: cada letra la desplaza según su posición (--x, --y). */
+  --bw: calc(var(--mh-w, 100cqw) * var(--mh-fill) * var(--mh-z));
+  --bh: calc(var(--mh-h, 1em) * var(--mh-fill) * var(--mh-z) * 2.2);
+  --bx: calc((var(--mh-w, 100cqw) - var(--bw)) / 2 - var(--x, 0px));
+  --by: calc((var(--mh-h, 1em) - var(--bh)) / 2 - var(--y, 0px) + var(--mh-par));
+  background-image: linear-gradient(var(--mh-tinte), var(--mh-tinte)), var(--mh-img);
+  background-blend-mode: color, normal;
+  background-size: var(--bw) var(--bh);
+  background-position: var(--bx) var(--by);
+  background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: var(--mh-borde);
+  filter: var(--mh-filtro);
+  transition: background-size 0.6s cubic-bezier(.2,.7,.2,1);
+  animation: mh-deriva 9s ease-in-out infinite alternate;
+}
+/* Spotlight: la misma letra encima, sin tinte, visible solo cerca del mouse */
+.mh[data-luz] .mh-l::after {
+  content: attr(data-l); position: absolute; inset: 0; color: transparent;
+  background-image: var(--mh-img); background-size: inherit; background-position: inherit; background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-mask-image: radial-gradient(circle var(--mh-r) at calc(var(--mx, -999px) - var(--x, 0px)) calc(var(--my, -999px) - var(--y, 0px)), #000 0%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(circle var(--mh-r) at calc(var(--mx, -999px) - var(--x, 0px)) calc(var(--my, -999px) - var(--y, 0px)), #000 0%, #000 35%, transparent 100%);
+  opacity: var(--mh-luz); transition: opacity 0.35s;
+  animation: inherit;
+}
+@keyframes mh-deriva { from { background-position: calc(var(--bx) - var(--mh-drift)) var(--by); } to { background-position: calc(var(--bx) + var(--mh-drift)) var(--by); } }
+
+/* Revelado: las letras suben una tras otra */
+.mh[data-reveal=rise] .mh-l { transform: translateY(110%); opacity: 0; }
+.mh[data-reveal=fade] .mh-l { opacity: 0; }
+.mh[data-visto] .mh-l {
+  transform: none; opacity: 1;
+  transition: transform var(--mh-dur) cubic-bezier(.16,1,.3,1) calc(var(--i) * var(--mh-stg)),
+              opacity calc(var(--mh-dur) * 0.6) ease calc(var(--i) * var(--mh-stg)),
+              background-size 0.6s cubic-bezier(.2,.7,.2,1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-l, .mh[data-luz] .mh-l::after { animation: none; transition: none !important; }
+  .mh[data-reveal] .mh-l { transform: none; opacity: 1; }
+}
+
+/* En celular, letras un poco más grandes para que llenen el ancho */
+@container (max-width: 520px) { .mh-titulo { font-size: 14cqw !important; } }

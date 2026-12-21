@@ -1612,6 +1612,19 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 [data-modo="noche"] .mm-enlace span { color: #a9bcd6; }
 [data-modo="noche"] .mm-enlace:hover, [data-modo="noche"] .mm-enlace.active { background: rgba(255, 255, 255, 0.06); }
 [data-modo="noche"] .mm-boton:not(.abierto) { background: #1d4f9a; }
+/* «Nosotros» como acordeón en el menú del celular */
+.mm-acordeon { position: relative; width: 100%; text-align: left; background: none; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; font: inherit; }
+.mm-acordeon svg { position: absolute; right: 16px; top: 50%; width: 18px; height: 18px; margin-top: -9px; transition: transform 0.25s; color: var(--color-marca-700); }
+.mm-acordeon.abierto svg { transform: rotate(180deg); }
+.mm-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s; }
+.mm-sub.abierto { grid-template-rows: 1fr; }
+.mm-sub > div { overflow: hidden; display: grid; padding-left: 14px; }
+.mm-sub a { display: block; padding: 10px 14px; margin: 2px 0; border-radius: 10px; font-weight: 600; color: var(--color-marca-700); box-shadow: inset 3px 0 0 var(--color-oro-500); }
+.mm-sub a:hover, .mm-sub a:active { background: var(--color-marca-100); }
+.mm-sub.abierto > div { padding-bottom: 8px; }
+[data-modo="noche"] .mm-acordeon svg, [data-modo="noche"] .mm-sub a { color: #7db8f2; }
+[data-modo="noche"] .mm-sub a:hover { background: rgba(255, 255, 255, 0.06); }
+@media (prefers-reduced-motion: reduce) { .mm-sub, .mm-acordeon svg { transition: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .mm-panel, .mm-panel li, .mm-acciones, .mm-boton span, .mm-fondo { transition: none !important; }

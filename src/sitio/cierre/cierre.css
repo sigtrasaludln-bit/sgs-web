@@ -1,0 +1,16 @@
+/* Sección de cierre de la portada: sin fondo propio (toma el de la página, día o noche) */
+.cierre { --cierre-fondo: #fff; padding: 72px 0 0; }
+[data-modo=noche] .cierre { --cierre-fondo: #030f2e; }
+.cierre-velo { background: var(--cierre-fondo); }
+.cierre-ceja {
+  margin: 0 0 12px; padding: 0 16px; text-align: center; font-size: clamp(11px, 1.4vw, 14px); font-weight: 600; letter-spacing: 0.28em;
+  text-transform: uppercase; color: #b97f08;
+}
+[data-modo=noche] .cierre-ceja { color: var(--color-oro-300); }
+.cierre-titulo {
+  position: relative; z-index: 1; margin: 0; text-align: center; font-size: clamp(2.5rem, 10vw, 6rem); font-weight: 800; line-height: 1;
+  letter-spacing: -0.02em; color: var(--color-marca-900);
+}
+[data-modo=noche] .cierre-titulo { color: #fff; }
+.cierre-sub { margin: 10px 0 0; padding-bottom: 6px; text-align: center; font-size: clamp(16px, 2vw, 22px); font-weight: 600; color: var(--color-marca-700); }
+[data-modo=noche] .cierre-sub { color: #a9c8ee; }

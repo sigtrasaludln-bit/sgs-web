@@ -50,6 +50,7 @@ const CambiarClave = perezoso(() => import('./pages/CambiarClave'))
 const ConsultaAfiliado = perezoso(() => import('./sitio/ConsultaAfiliado'))
 const IngresoAfiliado = perezoso(() => import('./sitio/portal/IngresoAfiliado'))
 const PortalAfiliado = perezoso(() => import('./sitio/portal/PortalAfiliado'))
+const PaginaNosotros = perezoso(() => import('./sitio/conocenos/PaginaNosotros'))
 const FichaAfiliacion = perezoso(() => import('./sitio/ficha/FichaAfiliacion'))
 const ListaComunicados = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.ListaComunicados })))
 const DetalleComunicado = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.DetalleComunicado })))
@@ -84,6 +85,7 @@ const router = createBrowserRouter([
     errorElement: <PaginaError />,
     children: [
       { index: true, element: <Portada /> },
+      { path: 'nosotros', element: <PaginaNosotros /> },
       { path: 'comunicados', element: <ListaComunicados /> },
       { path: 'comunicados/:id', element: <DetalleComunicado /> },
       { path: 'consulta', element: <ConsultaAfiliado /> },

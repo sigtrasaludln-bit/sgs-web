@@ -1,10 +1,11 @@
 import type { CSSProperties } from 'react'
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { claseBrillo } from './brilloClases'
 import { SITIO } from './contenido'
 import Sello from './sello/Sello'
 import InterruptorModo from './InterruptorModo'
 import MenuMovil from './MenuMovil'
+import MenuNosotros from './menu/MenuNosotros'
 import CintaEnVivo from './envivo/CintaEnVivo'
 import { useModo } from './modo'
 
@@ -38,6 +39,7 @@ export function Marca({ claro = false }: { claro?: boolean }) {
 
 export default function SitioLayout() {
   const [modo, cambiarModo] = useModo()
+  const { pathname } = useLocation()
   const enlace = ({ isActive }: { isActive: boolean }) =>
     `brl-boton brl-menu brl-menu-claro ${isActive ? 'activo' : ''}`
   return (
@@ -46,11 +48,11 @@ export default function SitioLayout() {
       {/* Aviso de transmisión en vivo o próxima (solo si hay una) */}
       <CintaEnVivo />
       <header className="cabecera-sitio print:hidden sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 noche:bg-[#030F2E]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
+        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
           <Marca />
           <nav aria-label="Sitio" className="hidden items-center gap-1 md:flex">
             <NavLink to="/" end className={enlace}>Inicio</NavLink>
-            <a href="/#nosotros" className={enlace({ isActive: false })}>Nosotros</a>
+            <MenuNosotros clase="brl-boton brl-menu brl-menu-claro" activo={pathname === '/nosotros'} />
             <a href="/#afiliate" className={enlace({ isActive: false })}>Afíliate</a>
             <NavLink to="/comunicados" className={enlace}>Comunicados</NavLink>
             <a href="/#documentos" className={enlace({ isActive: false })}>Documentos</a>
@@ -96,7 +98,7 @@ export default function SitioLayout() {
           <div className="text-sm">
             <p className="mb-2 font-semibold text-oro-300">Secciones</p>
             <ul className="space-y-1.5">
-              <li><a href="/#nosotros" className="hover:text-white">Nosotros</a></li>
+              <li><Link to="/nosotros" className="hover:text-white">Nosotros</Link></li>
               <li><a href="/#afiliate" className="hover:text-white">Cómo afiliarse</a></li>
               <li><Link to="/comunicados" className="hover:text-white">Comunicados</Link></li>
               <li><a href="/#documentos" className="hover:text-white">Documentos</a></li>

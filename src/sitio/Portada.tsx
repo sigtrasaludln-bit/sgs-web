@@ -9,9 +9,10 @@ import SeccionAfiliacion from './SeccionAfiliacion'
 import SeccionDocumentos from './SeccionDocumentos'
 import SeccionConvenios from './SeccionConvenios'
 import SeccionContacto from './contacto/SeccionContacto'
+import SeccionCierre from './cierre/SeccionCierre'
+import './conocenos/conoce-mas.css'
 import SeccionNosotros from './SeccionNosotros'
 import SeccionEnVivo from './envivo/SeccionEnVivo'
-import HistoriaZoom from './historia/HistoriaZoom'
 import { SITIO } from './contenido'
 import { comunicadosPublicos, documentosPublicos, type ComunicadoPublico } from './publico'
 import { prefiereQuieto } from './sello/datos'
@@ -239,6 +240,13 @@ export default function Portada() {
           ))}
         </div>
         <SeccionNosotros quieto={quieto} />
+        {/* La historia completa y el equipo están en la página «Nosotros» */}
+        <div className="relative mx-auto max-w-6xl px-4 pb-16">
+          <Link to="/nosotros" className="conoce-mas revela">
+            <span><strong>Conoce nuestra historia completa</strong>Cómo nacimos, nuestra misión y el equipo de la Junta Directiva</span>
+            <span className="conoce-mas-flecha" aria-hidden>→</span>
+          </Link>
+        </div>
       </section>
 
       {/* Afiliación: beneficios, requisitos y los pasos con la imagen que se revela */}
@@ -247,11 +255,11 @@ export default function Portada() {
       {/* Documentos institucionales */}
       <SeccionDocumentos documentos={documentos.data} d={d} />
 
-      {/* Nuestra historia: relato en 5 escenas con Zoom Scroll */}
-      <HistoriaZoom quieto={quieto} />
-
       {/* Contacto: Visítanos (mapa), Llámanos y Escríbenos */}
       {hayContacto && <SeccionContacto />}
+
+      {/* Cierre: SIGTRASALUD con imagen dentro de las letras */}
+      <SeccionCierre />
     </main>
   )
 }

@@ -59,7 +59,7 @@ export default function SeccionContacto() {
   const msjWa = encodeURIComponent('Hola, tengo una consulta para el sindicato.')
 
   return (
-    <section className="ct mx-auto max-w-6xl px-4 py-20" aria-labelledby="t-contacto">
+    <section id="contacto" className="ct mx-auto max-w-6xl scroll-mt-20 px-4 py-20" aria-labelledby="t-contacto">
       <p className="revela text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Contacto</p>
       <h2 id="t-contacto" className="revela titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8]" style={d(1)}>Escríbenos</h2>
       <p className="revela mt-3 max-w-2xl text-slate-600 noche:text-[#A9BCD6]" style={d(2)}>

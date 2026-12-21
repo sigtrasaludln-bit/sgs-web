@@ -1,0 +1,13 @@
+/* Enlace de la portada (sección Nosotros) a la página completa */
+.conoce-mas {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-radius: 22px; text-decoration: none;
+  color: #fff; background: linear-gradient(135deg, #0b4da2, #061e54); transition: transform 0.25s, box-shadow 0.25s;
+}
+.conoce-mas:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -20px rgb(6 30 84 / 0.6); }
+.conoce-mas:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: 3px; }
+.conoce-mas strong { display: block; font-size: 18px; }
+.conoce-mas span span, .conoce-mas > span:first-child { font-size: 14px; color: #d6e3f5; }
+.conoce-mas strong { color: #fff; }
+.conoce-mas-flecha { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--color-oro-500); color: #0b0b0c; font-size: 20px; font-weight: 700; transition: transform 0.25s; }
+.conoce-mas:hover .conoce-mas-flecha { transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) { .conoce-mas, .conoce-mas-flecha { transition: none; } .conoce-mas:hover { transform: none; } }
