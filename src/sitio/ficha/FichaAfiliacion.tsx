@@ -250,7 +250,7 @@ export default function FichaAfiliacion() {
               <span>Presente Navideño</span><span className="fa-n">S/ 2.00</span>
               <span className="fa-t">Total aporte mensual (descuento por planilla)</span><span className="fa-n fa-t">S/ 12.00</span>
             </div>
-            <p><b>Protección de datos personales (Ley N° 29733):</b> autorizo al sindicato a tratar mis datos personales, incluida mi afiliación sindical, solo para la gestión de mi afiliación, aportes y beneficios. Mis datos no se compartirán con terceros, salvo con mi empleador para el descuento por planilla o cuando la ley lo exija. Puedo ejercer mis derechos de acceso, rectificación, cancelación y oposición escribiendo a sigtrasaludlimanorte@outlook.com.pe.</p>
+            <p><b>Protección de datos personales (Ley N° 29733):</b> autorizo al sindicato a tratar mis datos personales, incluida mi afiliación sindical, solo para la gestión de mi afiliación, aportes y beneficios. Mis datos no se compartirán con terceros, salvo con mi empleador para el descuento por planilla o cuando la ley lo exija. Puedo ejercer mis derechos de acceso, rectificación, cancelación y oposición escribiendo a sigtrasaludln@gmail.com.</p>
             <label className="fa-check">
               <input type="checkbox" checked={d.consiente} onChange={(e) => poner('consiente', e.target.checked)} />
               Doy mi consentimiento para el tratamiento de mis datos personales en los términos indicados.
@@ -288,7 +288,7 @@ export default function FichaAfiliacion() {
           <p className="fa-frase">"Por la defensa de los derechos laborales, la igualdad, la dignidad humana y la transparencia en la gestión pública"</p>
           <div className="fa-contacto">
             <span><b>Dirección:</b> Carlos Moore Mz F Lote 06 – Collique – Comas – Lima</span>
-            <span><b>Correo:</b> sigtrasaludlimanorte@outlook.com.pe</span>
+            <span><b>Correo:</b> sigtrasaludln@gmail.com</span>
             <span><b>Sec. General:</b> 939 282 035</span>
             <span><b>Sec. de Organización:</b> 993 911 915</span>
             <span><b>Sec. de Defensa:</b> 927 996 883</span>

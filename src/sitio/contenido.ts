@@ -101,7 +101,7 @@ export const SITIO = {
 
   // Datos de contacto: deja '' lo que no tengan; no se mostrará.
   contacto: {
-    correo: 'sigtrasaludlimanorte@outlook.com.pe',
+    correo: 'sigtrasaludln@gmail.com',
     whatsapp: '51939282035', // WhatsApp principal (Secretaría General). Solo números, con código de país.
     facebook: '',       // enlace completo
     direccion: 'Carlos Moore Mz F Lote 06 – Collique – Comas – Lima',
