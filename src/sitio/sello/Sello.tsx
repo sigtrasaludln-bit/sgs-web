@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, type CSSProperties, type Ref } from 'react'
-import { CENTRO, FIGURAS, PERSONA, PERSONAS, prefiereQuieto, RADIO_ORIGINAL } from './datos'
+import { FIGURAS, PERSONA, PERSONAS, prefiereQuieto } from './datos'
 import './sello.css'
 
 // La máquina de escribir usa GSAP: se descarga solo cuando se usa marca="escribir" (hoy nadie la usa).
@@ -46,7 +46,8 @@ type Props = {
   style?: CSSProperties
   /** Contenedor del abrazo, para moverlo desde fuera (zoom de la portada). */
   abrazoRef?: Ref<HTMLDivElement>
-  abrazo?: 'figuras' | 'personas'
+  /** Solo «personas»: las 10 figuras antiguas se retiraron (sus imágenes ya no están). */
+  abrazo?: 'personas'
   marca?: 'escribir' | 'crecer'
 }
 
@@ -156,25 +157,7 @@ export default function Sello({ variante = 'animado', tema = 'claro', className 
               {/* copia de la primera persona (mitad izquierda) encima de la última: cierra la cadena */}
               <ImgPersona src={PERSONAS[0]} i={0} radio={radio} animado={animado} cierre />
             </>
-          ) : FIGURAS.map((f) => {
-            const k = (radio / RADIO_ORIGINAL) * 100
-            return (
-              <img
-                key={f.src}
-                src={f.src}
-                alt=""
-                draggable={false}
-                style={{
-                  left: `${50 + (f.x - CENTRO.x) * k}%`,
-                  top: `${50 + (f.y - CENTRO.y) * k}%`,
-                  width: `${f.w * k}%`,
-                  height: `${f.h * k}%`,
-                  transformOrigin: `${((f.cx - f.x) / f.w) * 100}% ${((f.cy - f.y) / f.h) * 100}%`,
-                  opacity: animado ? 0 : 1,
-                }}
-              />
-            )
-          })}
+          ) : null}
         </div>
       </div>
       {animado && (
