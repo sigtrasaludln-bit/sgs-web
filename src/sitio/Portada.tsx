@@ -8,6 +8,7 @@ import CarruselComunicados from './CarruselComunicados'
 import SeccionAfiliacion from './SeccionAfiliacion'
 import SeccionDocumentos from './SeccionDocumentos'
 import SeccionConvenios from './SeccionConvenios'
+import SeccionContacto from './contacto/SeccionContacto'
 import SeccionNosotros from './SeccionNosotros'
 import SeccionEnVivo from './envivo/SeccionEnVivo'
 import HistoriaZoom from './historia/HistoriaZoom'
@@ -156,7 +157,7 @@ export default function Portada() {
   const documentos = useQuery({ queryKey: ['publico-documentos'], queryFn: documentosPublicos })
   const recientes = (comunicados.data ?? []).slice(0, 3)
   const c = SITIO.contacto
-  const hayContacto = Object.values(c).some(Boolean)
+  const hayContacto = Boolean(c.direccion || c.correo || c.whatsapp || c.telefonos.length)
 
   const [quieto] = useState(prefiereQuieto)
   // Entrada: el logo es la pantalla de carga (una vez por visita); luego aparece la portada con los menús
@@ -249,19 +250,8 @@ export default function Portada() {
       {/* Nuestra historia: relato en 5 escenas con Zoom Scroll */}
       <HistoriaZoom quieto={quieto} />
 
-      {/* Contacto */}
-      {hayContacto && (
-        <section className="mx-auto max-w-6xl px-4 py-20">
-          <p className="revela text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Contacto</p>
-          <h2 className="revela titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8]" style={d(1)}>Escríbenos</h2>
-          <div className="mt-6 flex flex-wrap gap-3 text-sm">
-            {c.whatsapp && <a href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener noreferrer" className={claseBrillo('solido', true)}>WhatsApp</a>}
-            {c.correo && <a href={`mailto:${c.correo}`} className={claseBrillo('claro', true, 'brl-normal')}>{c.correo}</a>}
-            {c.facebook && <a href={c.facebook} target="_blank" rel="noopener noreferrer" className={claseBrillo('claro', true)}>Facebook</a>}
-          </div>
-          {(c.direccion || c.horario) && <p className="mt-4 text-sm text-slate-600 noche:text-[#A9BCD6]">{[c.direccion, c.horario].filter(Boolean).join(' · ')}</p>}
-        </section>
-      )}
+      {/* Contacto: Visítanos (mapa), Llámanos y Escríbenos */}
+      {hayContacto && <SeccionContacto />}
     </main>
   )
 }
