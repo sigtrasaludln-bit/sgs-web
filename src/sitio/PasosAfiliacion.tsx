@@ -27,7 +27,21 @@ function filaEnBorde(filas: NodeListOf<HTMLElement>, x: number, y: number) {
 
 type Item = { num: string; titulo: string; rotulo: string; texto: string; etiquetas: string[]; foto: string; svg: string }
 
+/** Video corto en bucle (en vez de GIF): se reproduce solo cuando está a la vista; con «reducir movimiento» queda quieto en el póster. */
+function VideoBucle({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause() }, { threshold: 0.2 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+  return <video ref={ref} src={src} poster={src.replace(/\.mp4$/, '-poster.webp')} muted loop playsInline preload="none" aria-hidden className="size-full object-cover" />
+}
+
 function Ilustracion({ it }: { it: Item }) {
+  if (it.foto.endsWith('.mp4')) return <VideoBucle src={it.foto} />
   return it.foto
     ? <img src={it.foto} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
     : <div className="size-full [&>svg]:block [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: it.svg }} />
