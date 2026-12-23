@@ -17,7 +17,9 @@
   --suave: #c9d7ea;
   --fuente: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
 }
-.hr {font-family: var(--fuente); font-weight: 700; background: var(--noche); color: hsl(0 0% 98%); overflow-x: clip;}
+.hr {font-family: var(--fuente); font-weight: 700; background: var(--noche); color: hsl(0 0% 98%); overflow-x: clip;
+  /* Contexto de apilamiento propio: así el video de fondo (z-index -1) queda encima del fondo azul y debajo del texto */
+  isolation: isolate;}
 .hr h1, .hr h2, .hr h3, .hr p, .hr ul { margin: 0; }
 .hr ul { padding: 0; list-style: none; }
 .hr em { font-style: normal; color: var(--oro-claro); }
