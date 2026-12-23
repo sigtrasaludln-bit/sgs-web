@@ -14,6 +14,8 @@ function hayWebGL2() {
 export default function LucesNoche({ respaldo }: { respaldo: ReactNode }) {
   const caja = useRef<HTMLDivElement>(null)
   const [puede] = useState(hayWebGL2)
+  // Si el motor no carga (p. ej. tras publicar una versión nueva con la página abierta) o WebGL falla, vuelven las estrellas
+  const [fallo, setFallo] = useState(false)
 
   useEffect(() => {
     const el = caja.current
@@ -33,7 +35,7 @@ export default function LucesNoche({ respaldo }: { respaldo: ReactNode }) {
           if (cancelado) return
           luces = iniciarLuces(el)
           actualizar()
-        }).catch(() => { /* sin luces: quedan las estrellas del fondo */ })
+        }).catch(() => { if (!cancelado) setFallo(true) })
       }
       luces?.activar(encender)
     }
@@ -53,6 +55,6 @@ export default function LucesNoche({ respaldo }: { respaldo: ReactNode }) {
     }
   }, [puede])
 
-  if (!puede) return <>{respaldo}</>
+  if (!puede || fallo) return <>{respaldo}</>
   return <div ref={caja} className="luces-noche" aria-hidden />
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router'
-import HistoriaZoom from '../historia/HistoriaZoom'
+import HistoriaRelato from '../relato/HistoriaRelato'
 import SeccionConvenios from '../SeccionConvenios'
 import ConstanciaJunta from '../junta/ConstanciaJunta'
 import { fechaJunta, iniciales, nombrePropio, useJunta } from '../junta/datos'
@@ -79,7 +79,6 @@ function Equipo() {
 }
 
 export default function PaginaNosotros() {
-  const [quieto] = useState(prefiereQuieto)
   const junta = useJunta()
   // Espera a la Junta (cambia la altura de la página) antes de bajar a un #ancla
   useBajarAlAncla(!junta.isLoading)
@@ -105,8 +104,8 @@ export default function PaginaNosotros() {
         </div>
       </section>
 
-      {/* Nuestra historia: relato en 5 escenas con Zoom Scroll (Origen, la decisión, misión, visión, gracias) */}
-      <HistoriaZoom quieto={quieto} />
+      {/* Nuestra historia: relato con animaciones ligadas al scroll (origen, retratos, video, una sola voz, misión, futuro, gracias) */}
+      <HistoriaRelato />
 
       {/* Junta Directiva */}
       <Equipo />
