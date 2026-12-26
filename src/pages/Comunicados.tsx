@@ -27,6 +27,7 @@ type Comunicado = {
   tieneImagen: boolean
   videoUrl: string | null
   pdf: { nombre: string; tamanio: number } | null
+  destacar: 'IMAGEN' | 'VIDEO'
 }
 
 const MAX_PDF = 5 * 1024 * 1024
@@ -75,7 +76,7 @@ export default function Comunicados() {
                     <Insignia valor={c.estado} />
                     {c.fijado && <span className="text-xs font-medium text-marca-700">📌 Fijado</span>}
                     {c.tieneImagen && <span className="text-xs text-slate-500">🖼 Con imagen</span>}
-                    {c.videoUrl && <span className="text-xs text-slate-500">▶ Con video</span>}
+                    {c.videoUrl && <span className="text-xs text-slate-500">▶ Con video{c.destacar === 'VIDEO' ? ' (primero)' : ''}</span>}
                     {c.pdf && <span className="text-xs text-slate-500">📄 Con PDF</span>}
                   </div>
                   {c.resumen && <p className="mt-1 text-sm text-slate-600">{c.resumen}</p>}
@@ -142,6 +143,7 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
   const [emisor, setEmisor] = useState(existente?.emisorCargo ?? cargoPorDefecto)
   const [imagen, setImagen] = useState<ValorImagen>({ archivo: null, quitar: false })
   const [video, setVideo] = useState(existente?.videoUrl ?? '')
+  const [destacar, setDestacar] = useState<'IMAGEN' | 'VIDEO'>(existente?.destacar ?? 'IMAGEN')
   const [pdf, setPdf] = useState<{ archivo: File | null; quitar: boolean }>({ archivo: null, quitar: false })
   const [errorPdf, setErrorPdf] = useState<string | null>(null)
   const problemaVideo = problemaDeVideo(video)
@@ -150,7 +152,7 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
 
   const guardar = useMutation({
     mutationFn: async () => {
-      const datos = { titulo: titulo.trim(), resumen: resumen.trim() || null, contenido, fijado, emisorCargo: emisor || null, videoUrl: video.trim() || null }
+      const datos = { titulo: titulo.trim(), resumen: resumen.trim() || null, contenido, fijado, emisorCargo: emisor || null, videoUrl: video.trim() || null, destacar }
       const guardado = existente
         ? await api<Comunicado>(`/api/comunicados/${existente.id}`, { method: 'PUT', body: datos })
         : await api<Comunicado>('/api/comunicados', { method: 'POST', body: datos })
@@ -226,6 +228,26 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
             {leerVideo(video)!.miniatura && <img src={leerVideo(video)!.miniatura!} alt="" className="h-12 w-20 rounded object-cover ring-1 ring-slate-200" />}
             <span>✔ Video de {leerVideo(video)!.tipo === 'youtube' ? 'YouTube' : 'TikTok'} reconocido. <a href={leerVideo(video)!.ver} target="_blank" rel="noopener noreferrer" className="font-medium text-marca-700 hover:underline">Probar enlace ↗</a></span>
           </p>
+        )}
+        {leerVideo(video) && (
+          <fieldset className="mt-3 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
+            <legend className="sr-only">¿Qué se ve primero?</legend>
+            <p className="mb-2 text-sm font-medium text-slate-700">¿Qué se ve primero?</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {([
+                ['IMAGEN', '🖼 La imagen', 'La imagen arriba y el video debajo. En la portada se ve la imagen.'],
+                ['VIDEO', '▶ El video', 'El video arriba. En la portada se reproduce dentro de la tarjeta, sin entrar al comunicado.'],
+              ] as const).map(([valor, nombre, detalle]) => (
+                <label key={valor} className={`flex cursor-pointer gap-2 rounded-lg bg-white p-3 text-sm ring-1 ${destacar === valor ? 'ring-2 ring-marca-600' : 'ring-slate-300 hover:bg-slate-50'}`}>
+                  <input type="radio" name="destacar" value={valor} checked={destacar === valor} onChange={() => setDestacar(valor)} className="mt-0.5 accent-marca-700" />
+                  <span><b className="block font-semibold text-slate-800">{nombre}</b><span className="text-xs text-slate-500">{detalle}</span></span>
+                </label>
+              ))}
+            </div>
+            {!existente?.tieneImagen && !imagen.archivo && (
+              <p className="mt-2 text-xs text-slate-500">Este comunicado no tiene imagen: el video se verá primero en todo caso.</p>
+            )}
+          </fieldset>
         )}
       </div>
       <SelectorPdf existente={existente} valor={pdf} error={errorPdf}
