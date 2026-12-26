@@ -12,7 +12,7 @@ export type Solicitud = { desafio: string; minutos: number; reenviarEnSegundos: 
 
 export type PresentePortal = {
   anio: number; mesInicio: number; mesFin: number; estado: 'ACREDITA' | 'DEBE' | 'NO_RECIBE'; deuda: number
-  meses: MesConsulta[]; entregado: boolean; entregadoEn: string | null
+  meses: MesConsulta[]; entregado: boolean; entregadoEn: string | null; motivoNoRecibe?: string | null
 }
 
 export type Yo = {

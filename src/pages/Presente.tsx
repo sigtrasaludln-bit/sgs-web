@@ -8,7 +8,17 @@ import { Aviso, Boton, Cargando, Cifra, Dialogo, Encabezado, Insignia, Selector,
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { anioActual, documento, enSoles, fecha, fechaHora, MESES } from '../lib/formato'
-import type { EstadoPresente, MesPresente, Presente as FilaPresente, ResumenPresente } from '../lib/tipos'
+import type { EstadoPresente, MesPresente, MotivoNoRecibe, Presente as FilaPresente, ReglaPresente, ResumenPresente } from '../lib/tipos'
+
+const MOTIVOS: { valor: MotivoNoRecibe; texto: string; clase: string }[] = [
+  { valor: 'DEUDA_VENCIDA', texto: 'No pagó a tiempo', clase: 'bg-amber-50 text-amber-800 ring-amber-600/20' },
+  { valor: 'SIN_APORTES', texto: 'Sin aportes', clase: 'bg-red-50 text-red-700 ring-red-600/20' },
+  { valor: 'AFILIACION_TARDIA', texto: 'Afiliado tarde', clase: 'bg-sky-50 text-sky-800 ring-sky-600/20' },
+  { valor: 'DESAFILIADO', texto: 'Desafiliado', clase: 'bg-slate-100 text-slate-700 ring-slate-500/20' },
+]
+
+/** Se puede exonerar a quien debe, y también a quien no pagó a tiempo (la SG evalúa los casos especiales). */
+const exonerable = (p: FilaPresente) => p.estado === 'DEBE' || p.motivoNoRecibe === 'DEUDA_VENCIDA'
 
 type Filtro = EstadoPresente | 'TODOS' | 'POR_ENTREGAR' | 'ENTREGADOS'
 const FILTROS: { valor: Filtro; texto: string }[] = [
@@ -57,6 +67,9 @@ export default function Presente() {
   const [error, setError] = useState<string | null>(null)
   const [modoEntrega, setModoEntrega] = useState(false)
 
+  const [motivoSel, setMotivoSel] = useState<MotivoNoRecibe | null>(null)
+  const regla = useQuery({ queryKey: ['presente-regla', anio], queryFn: () => api<ReglaPresente>(`/api/presente/${anio}/regla`) })
+  const [editarRegla, setEditarRegla] = useState(false)
   const resumen = useQuery({ queryKey: ['presente-resumen', anio], queryFn: () => api<ResumenPresente>(`/api/presente/${anio}/resumen`) })
   const lista = useQuery({ queryKey: ['presente-lista', anio], queryFn: () => api<FilaPresente[]>(`/api/presente/${anio}`) })
 
@@ -71,9 +84,10 @@ export default function Presente() {
     const eess = new Set(eessSel)
     return (lista.data ?? []).filter(
       (p) => pasaFiltro(p, filtro) && (eess.size === 0 || eess.has(p.establecimiento))
+        && (filtro !== 'NO_RECIBE' || !motivoSel || p.motivoNoRecibe === motivoSel)
         && (!t || p.dni.includes(t) || p.nombreCompleto.includes(t) || p.establecimiento.includes(t)),
     )
-  }, [lista.data, filtro, texto, eessSel])
+  }, [lista.data, filtro, texto, eessSel, motivoSel])
 
   async function bajarExcel() {
     setError(null)
@@ -95,7 +109,7 @@ export default function Presente() {
     <>
       <Encabezado
         titulo="Presente Navideño"
-        descripcion="Para acreditar, todos los meses del período deben estar cumplidos o exonerados. Cada mes pendiente o sin registro suma S/ 2.30."
+        descripcion={`Para acreditar, todos los meses del período deben estar cumplidos o exonerados. Cada mes pendiente o sin registro suma ${enSoles(regla.data?.montoRegularizacion ?? 2.3)}.`}
         acciones={
           <>
             {puedeEntregar && (
@@ -125,10 +139,15 @@ export default function Presente() {
         <div className={`mb-6 grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 ${modoEntrega ? 'hidden md:grid' : 'grid'}`}>
           <Cifra etiqueta="Afiliados" valor={r.afiliados} detalle={`Período ${MESES[r.mesInicio - 1]}–${MESES[r.mesFin - 1]}`} />
           <Cifra etiqueta="Acreditan" valor={r.acreditan} tono="bien" />
-          <Cifra etiqueta="Deben" valor={r.deben} tono={r.deben ? 'alerta' : 'neutro'} detalle={r.noReciben ? `${r.noReciben} no reciben (desafiliados)` : undefined} />
+          <Cifra etiqueta="Deben" valor={r.deben} tono={r.deben ? 'alerta' : 'neutro'}
+            detalle={r.noReciben ? <button type="button" className="font-medium text-marca-700 underline-offset-2 hover:underline" onClick={() => { setModoEntrega(false); setFiltro('NO_RECIBE'); setMotivoSel(null) }}>{r.noReciben} no reciben · ver lista</button> : undefined} />
           <Cifra etiqueta="Entregados" valor={`${r.entregados} / ${r.entregados + r.porEntregar}`} tono={r.porEntregar ? 'neutro' : 'bien'}
             detalle={`Faltan recoger ${r.porEntregar} · Por regularizar ${enSoles(r.deudaTotal)}`} />
         </div>
+      )}
+
+      {!modoEntrega && regla.data && (
+        <TarjetaRegla regla={regla.data} puedeEditar={tiene('EXONERACIONES:EDITAR')} alEditar={() => setEditarRegla(true)} />
       )}
 
       {!modoEntrega && lista.data && (
@@ -181,8 +200,25 @@ export default function Presente() {
       >
         {lista.isLoading && <Cargando />}
         {lista.error && <Aviso>{mensajeDeError(lista.error)}</Aviso>}
+        {filtro === 'NO_RECIBE' && r && (
+          <div role="group" aria-label="Filtrar por motivo" className="mb-4 flex flex-wrap gap-2">
+            <button type="button" aria-pressed={motivoSel === null} onClick={() => setMotivoSel(null)}
+              className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset ${motivoSel === null ? 'bg-marca-700 text-white ring-marca-700' : 'bg-white text-slate-700 ring-slate-300 hover:bg-slate-50'}`}>
+              Todos ({r.noReciben})
+            </button>
+            {MOTIVOS.map((m) => (
+              <button key={m.valor} type="button" aria-pressed={motivoSel === m.valor} onClick={() => setMotivoSel(m.valor)}
+                className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset ${motivoSel === m.valor ? 'bg-marca-700 text-white ring-marca-700' : 'bg-white text-slate-700 ring-slate-300 hover:bg-slate-50'}`}>
+                {m.texto} ({r.noRecibenPor?.[m.valor] ?? 0})
+              </button>
+            ))}
+          </div>
+        )}
         {lista.data && filas.length === 0 && <Vacio>No hay afiliados con ese filtro.</Vacio>}
-        {filas.length > 0 && (
+        {filtro === 'NO_RECIBE' && filas.length > 0 && (
+          <ListaNoReciben filas={filas} puedeExonerar={tiene('EXONERACIONES:EDITAR')} alExonerar={setExonerar} />
+        )}
+        {filtro !== 'NO_RECIBE' && filas.length > 0 && (
           <ul className="space-y-3 md:hidden">
             {filas.map((p) => (
               <TarjetaMovil key={p.afiliadoId} p={p} puedeEntregar={puedeEntregar} puedeExonerar={tiene('EXONERACIONES:EDITAR')}
@@ -190,7 +226,7 @@ export default function Presente() {
             ))}
           </ul>
         )}
-        {filas.length > 0 && (
+        {filtro !== 'NO_RECIBE' && filas.length > 0 && (
           <div className="-mx-5 hidden overflow-x-auto md:block">
             <table className="min-w-full text-sm">
               <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
@@ -223,7 +259,7 @@ export default function Presente() {
                     <td className="whitespace-nowrap px-5 py-2 text-right">
                       {puedeEntregar && p.estado === 'ACREDITA' && !p.entrega && <Boton variante="fantasma" onClick={() => setEntregar(p)}>Entregar</Boton>}
                       {puedeEntregar && p.entrega && <Boton variante="fantasma" className="text-slate-500" onClick={() => setAnular(p)}>Anular entrega</Boton>}
-                      {tiene('EXONERACIONES:EDITAR') && p.estado === 'DEBE' && <Boton variante="fantasma" onClick={() => setExonerar(p)}>Exonerar</Boton>}
+                      {tiene('EXONERACIONES:EDITAR') && exonerable(p) && <Boton variante="fantasma" onClick={() => setExonerar(p)}>Exonerar</Boton>}
                     </td>
                   </tr>
                 ))}
@@ -239,6 +275,7 @@ export default function Presente() {
       )}
 
       <DialogoExonerar fila={exonerar} anio={anio} alCerrar={() => setExonerar(null)} />
+      {regla.data && <DialogoRegla abierto={editarRegla} regla={regla.data} alCerrar={() => setEditarRegla(false)} />}
       <DialogoEntregar fila={entregar} anio={anio} alCerrar={() => setEntregar(null)} />
       <DialogoAnularEntrega fila={anular} anio={anio} alCerrar={() => setAnular(null)} />
     </>
@@ -289,7 +326,7 @@ function AccionPrincipal({ p, puedeEntregar, puedeExonerar, alEntregar, alAnular
 }) {
   if (puedeEntregar && p.estado === 'ACREDITA' && !p.entrega) return <Boton className={className} onClick={() => alEntregar(p)}>Entregar</Boton>
   if (puedeEntregar && p.entrega) return <Boton variante="secundario" className={className} onClick={() => alAnular(p)}>Anular entrega</Boton>
-  if (puedeExonerar && p.estado === 'DEBE') return <Boton variante="secundario" className={className} onClick={() => alExonerar(p)}>Exonerar</Boton>
+  if (puedeExonerar && exonerable(p)) return <Boton variante="secundario" className={className} onClick={() => alExonerar(p)}>Exonerar</Boton>
   return null
 }
 
@@ -306,6 +343,7 @@ function TarjetaMovil({ p, puedeEntregar, puedeExonerar, ...acciones }: Acciones
         <span className="text-slate-600">{resumenMeses(p)}</span>
       </div>
       <p className="mt-1 text-sm"><EstadoEntrega p={p} /></p>
+      {p.detalleNoRecibe && <p className="mt-1 text-sm text-slate-600">{p.detalleNoRecibe}</p>}
       {abierta && <MesesCuadricula p={p} id={idMeses} />}
       <div className="mt-3 flex items-center gap-2">
         <AccionPrincipal p={p} puedeEntregar={puedeEntregar} puedeExonerar={puedeExonerar} {...acciones} className="min-h-11 flex-1 text-base" />
@@ -371,7 +409,7 @@ function ModoEntrega({ filas, cargando, filtroEess, puedeExonerar, ...acciones }
           </div>
           <p className="mt-1 text-sm"><EstadoEntrega p={p} /></p>
           {p.estado === 'DEBE' && <p className="mt-2 text-sm text-amber-800">No acredita: puede regularizar sus meses en Aportes antes de recoger.</p>}
-          {p.estado === 'NO_RECIBE' && <p className="mt-2 text-sm text-slate-600">Desafiliado: no recibe el presente.</p>}
+          {p.estado === 'NO_RECIBE' && <p className="mt-2 text-sm text-slate-600">No recibe el presente: {p.detalleNoRecibe ?? 'desafiliado.'}</p>}
           {halladas.length === 1 && abierta && <MesesCuadricula p={p} />}
           <div className="mt-4 grid gap-2">
             <AccionPrincipal p={p} puedeEntregar puedeExonerar={puedeExonerar} {...acciones} className="min-h-14 w-full text-lg" />
@@ -403,6 +441,131 @@ function ModoEntrega({ filas, cargando, filtroEess, puedeExonerar, ...acciones }
         )}
       </section>
     </div>
+  )
+}
+
+/** «No reciben»: una fila por afiliado con el motivo, sin la cuadrícula de meses. */
+function ListaNoReciben({ filas, puedeExonerar, alExonerar }: { filas: FilaPresente[]; puedeExonerar: boolean; alExonerar: (p: FilaPresente) => void }) {
+  return (
+    <div className="-mx-5 overflow-x-auto">
+      <table className="min-w-full text-sm">
+        <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr>
+            <th className="px-5 py-2">N°</th><th className="px-2 py-2">Afiliado</th><th className="px-2 py-2">Motivo</th>
+            <th className="px-2 py-2">Detalle</th><th className="px-5 py-2"><span className="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {filas.map((p, i) => {
+            const m = MOTIVOS.find((x) => x.valor === p.motivoNoRecibe)
+            return (
+              <tr key={p.afiliadoId} className="align-top hover:bg-slate-50/60">
+                <td className="tabular px-5 py-2.5 text-slate-500">{i + 1}</td>
+                <td className="px-2 py-2.5">
+                  <span className="block font-medium text-slate-800">{p.nombreCompleto}</span>
+                  <span className="block text-xs text-slate-500">{documento(p.dni)} · {p.establecimiento}</span>
+                </td>
+                <td className="whitespace-nowrap px-2 py-2.5">
+                  {m && <span className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${m.clase}`}>{m.texto}</span>}
+                </td>
+                <td className="px-2 py-2.5 text-slate-600">{p.detalleNoRecibe}</td>
+                <td className="whitespace-nowrap px-5 py-2.5 text-right">
+                  {puedeExonerar && exonerable(p) && <Boton variante="fantasma" onClick={() => alExonerar(p)}>Exonerar</Boton>}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Las fechas que deciden quién no recibe, a la vista. La SG las cambia. */
+function TarjetaRegla({ regla, puedeEditar, alEditar }: { regla: ReglaPresente; puedeEditar: boolean; alEditar: () => void }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-sm shadow-sm ring-1 ring-slate-200">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 text-slate-600">
+        <span className="font-semibold text-slate-800">Regla {regla.anio}{!regla.existe && ' (sin configurar)'}</span>
+        <span>Período: <b className="font-medium text-slate-800">{MESES[regla.mesInicio - 1]}–{MESES[regla.mesFin - 1]}</b></span>
+        <span>Pagar hasta: <b className="font-medium text-slate-800">{regla.fechaLimitePago ? fecha(regla.fechaLimitePago) : 'sin límite'}</b></span>
+        <span>Afiliados desde el <b className="font-medium text-slate-800">{regla.corteAfiliacion ? fecha(regla.corteAfiliacion) : '—'}</b> no reciben</span>
+      </div>
+      {puedeEditar && <Boton variante="secundario" onClick={alEditar}>{regla.existe ? 'Cambiar regla' : 'Configurar'}</Boton>}
+    </div>
+  )
+}
+
+function DialogoRegla({ abierto, regla, alCerrar }: { abierto: boolean; regla: ReglaPresente; alCerrar: () => void }) {
+  return (
+    <Dialogo abierto={abierto} titulo={`Regla del Presente Navideño ${regla.anio}`} alCerrar={alCerrar}>
+      {abierto && <FormularioRegla regla={regla} alCerrar={alCerrar} />}
+    </Dialogo>
+  )
+}
+
+function FormularioRegla({ regla, alCerrar }: { regla: ReglaPresente; alCerrar: () => void }) {
+  const qc = useQueryClient()
+  const avisar = useToast()
+  const [mesInicio, setMesInicio] = useState(regla.mesInicio)
+  const [mesFin, setMesFin] = useState(regla.mesFin)
+  const [monto, setMonto] = useState(String(regla.montoRegularizacion))
+  const [limite, setLimite] = useState(regla.fechaLimitePago ?? '')
+  const [corte, setCorte] = useState(regla.corteAfiliacion ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const guardar = useMutation({
+    mutationFn: () => api<ReglaPresente>(`/api/presente/${regla.anio}/regla`, {
+      method: 'PUT',
+      body: { mesInicio, mesFin, montoRegularizacion: Number(monto.replace(',', '.')), fechaLimitePago: limite || null, corteAfiliacion: corte || null },
+    }),
+    onSuccess: () => {
+      for (const k of ['presente-regla', 'presente-lista', 'presente-resumen']) qc.invalidateQueries({ queryKey: [k] })
+      avisar({ tipo: 'exito', titulo: 'Regla guardada', detalle: `Presente ${regla.anio}` })
+      alCerrar()
+    },
+    onError: (e) => setError(mensajeDeError(e)),
+  })
+  const campo = 'block w-full rounded-lg border-0 px-3 py-2 text-sm shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600'
+  function enviar(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    const valor = Number(monto.replace(',', '.'))
+    if (mesInicio > mesFin) return setError('El mes de inicio no puede ser posterior al mes de fin.')
+    if (!(valor >= 0)) return setError('El monto de regularización debe ser 0 o más.')
+    guardar.mutate()
+  }
+  return (
+    <form onSubmit={enviar} className="space-y-4">
+      {error && <Aviso>{error}</Aviso>}
+      <div className="grid grid-cols-3 gap-3">
+        <label className="text-sm font-medium text-slate-700">Desde
+          <select className={`mt-1 ${campo}`} value={mesInicio} onChange={(e) => setMesInicio(Number(e.target.value))}>
+            {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-medium text-slate-700">Hasta
+          <select className={`mt-1 ${campo}`} value={mesFin} onChange={(e) => setMesFin(Number(e.target.value))}>
+            {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-medium text-slate-700">S/ por mes
+          <input className={`mt-1 ${campo}`} inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} />
+        </label>
+      </div>
+      <label className="block text-sm font-medium text-slate-700">Fecha límite de pago
+        <input type="date" className={`mt-1 ${campo}`} min={`${regla.anio}-01-01`} max={`${regla.anio}-12-31`} value={limite} onChange={(e) => setLimite(e.target.value)} />
+        <span className="mt-1 block text-xs font-normal text-slate-500">Desde el día siguiente, quien todavía debe pasa a «No reciben». Vacío: sin límite.</span>
+      </label>
+      <label className="block text-sm font-medium text-slate-700">Corte de afiliación
+        <input type="date" className={`mt-1 ${campo}`} min={`${regla.anio}-01-01`} max={`${regla.anio}-12-31`} value={corte} onChange={(e) => setCorte(e.target.value)} />
+        <span className="mt-1 block text-xs font-normal text-slate-500">Quien se afilió en esta fecha o después no recibe el presente {regla.anio}. Vacío: sin corte.</span>
+      </label>
+      <p className="text-xs text-slate-500">También pasan a «No reciben» los desafiliados y quienes no tienen ningún aporte registrado en el período. El cambio queda en la auditoría.</p>
+      <div className="flex justify-end gap-2">
+        <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
+        <Boton type="submit" cargando={guardar.isPending}>Guardar</Boton>
+      </div>
+    </form>
   )
 }
 

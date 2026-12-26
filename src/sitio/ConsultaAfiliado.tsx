@@ -95,8 +95,8 @@ export function Resultado({ r, salir, enPortal = false }: { r: ConsultaResponse;
     NO_RECIBE: {
       clase: 'bg-slate-50 noche:bg-white/5 ring-slate-300 noche:ring-white/20 text-slate-800 noche:text-[#E6EEF8]',
       icono: 'ℹ️',
-      titulo: 'Figuras como desafiliado',
-      texto: 'Si crees que es un error, comunícate con la Junta Directiva.',
+      titulo: `No te corresponde el Presente Navideño ${r.anio}`,
+      texto: `${r.motivoNoRecibe ?? 'Figuras como desafiliado.'} Si crees que es un error, comunícate con la Junta Directiva.`,
     },
   }[r.estado]
 

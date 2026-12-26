@@ -115,6 +115,23 @@ export type Presente = {
   meses: MesPresente[]
   /** null: todavía no recibió su presente de ese año. */
   entrega: { fecha: string; entregadoPor: string | null; recibidoPor: string | null; observacion: string | null } | null
+  /** Solo con NO_RECIBE */
+  motivoNoRecibe: MotivoNoRecibe | null
+  /** El motivo explicado en una frase (p. ej. «No pagó S/ 4.60 hasta el 10/12/2026.») */
+  detalleNoRecibe: string | null
+}
+
+export type MotivoNoRecibe = 'DESAFILIADO' | 'AFILIACION_TARDIA' | 'SIN_APORTES' | 'DEUDA_VENCIDA'
+
+/** fechaLimitePago y corteAfiliacion: null = esa regla no se aplica. existe: false si el año aún no se configuró. */
+export type ReglaPresente = {
+  anio: number
+  existe: boolean
+  mesInicio: number
+  mesFin: number
+  montoRegularizacion: number
+  fechaLimitePago: string | null
+  corteAfiliacion: string | null
 }
 
 export type ResumenPresente = {
@@ -125,9 +142,13 @@ export type ResumenPresente = {
   acreditan: number
   deben: number
   noReciben: number
+  /** Solo de quienes DEBEN (aún pueden pagar) */
   deudaTotal: number
   entregados: number
   porEntregar: number
+  noRecibenPor: Record<MotivoNoRecibe, number>
+  fechaLimitePago: string | null
+  corteAfiliacion: string | null
 }
 
 export type Incidencia = { fila: number; dni: string; detalle: string }
