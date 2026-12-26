@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { Aviso, Campo, Selector } from '../components/ui'
+import { Aviso, Campo } from '../components/ui'
 import BotonBrillo from './BotonBrillo'
 import { ApiError, mensajeDeError } from '../lib/api'
 import { enSoles, MESES, MESES_LARGOS } from '../lib/formato'
@@ -95,8 +95,8 @@ export function Resultado({ r, salir, enPortal = false }: { r: ConsultaResponse;
     NO_RECIBE: {
       clase: 'bg-slate-50 noche:bg-white/5 ring-slate-300 noche:ring-white/20 text-slate-800 noche:text-[#E6EEF8]',
       icono: 'ℹ️',
-      titulo: 'Figuras como desafiliado',
-      texto: 'Si crees que es un error, comunícate con la Junta Directiva.',
+      titulo: `No te corresponde el Presente Navideño ${r.anio}`,
+      texto: `${r.motivoNoRecibe ?? 'Figuras como desafiliado.'} Si crees que es un error, comunícate con la Junta Directiva.`,
     },
   }[r.estado]
 
@@ -249,12 +249,10 @@ export function Resultado({ r, salir, enPortal = false }: { r: ConsultaResponse;
   )
 }
 
-const ANIO_ACTUAL = new Date().getFullYear()
 
 export default function ConsultaAfiliado() {
   const [documento, setDocumento] = useState('')
-  const [mes, setMes] = useState('')
-  const [anio, setAnio] = useState('')
+  const [regimen, setRegimen] = useState<'' | 'DL 276' | 'DL 1057'>('')
   const [celular4, setCelular4] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [errores, setErrores] = useState<Record<string, string>>({})
@@ -268,7 +266,7 @@ export default function ConsultaAfiliado() {
   }, [resultado, error])
 
   function limpiar() {
-    setDocumento(''); setMes(''); setAnio(''); setCelular4('')
+    setDocumento(''); setRegimen(''); setCelular4('')
   }
 
   async function enviar(e: FormEvent) {
@@ -277,15 +275,14 @@ export default function ConsultaAfiliado() {
     const doc = documento.replace(/\D/g, '')
     const faltan: Record<string, string> = {}
     if (doc.length < 8 || doc.length > 12) faltan.documento = 'Escribe tu DNI (8 dígitos) o Carnet de Extranjería.'
-    if (!mes) faltan.mes = 'Elige el mes.'
-    const a = Number(anio)
-    if (!anio || a < 1980 || a > ANIO_ACTUAL) faltan.anio = 'Escribe el año.'
+    if (!regimen) faltan.regimen = 'Elige si eres nombrado o CAS.'
     if (!/^\d{4}$/.test(celular4)) faltan.celular4 = 'Escribe 4 dígitos.'
     setErrores(faltan)
     if (Object.keys(faltan).length) return
     setEnviando(true)
     try {
-      const r = await consultarAfiliado({ documento: doc, mesAfiliacion: Number(mes), anioAfiliacion: a, celular4 })
+      if (!regimen) return
+      const r = await consultarAfiliado({ documento: doc, regimen, celular4 })
       limpiar()
       setResultado(r)
     } catch (err) {
@@ -324,18 +321,21 @@ export default function ConsultaAfiliado() {
               <Campo etiqueta="DNI o Carnet de Extranjería" name="documento" inputMode="numeric" autoComplete="off"
                 maxLength={12} value={documento} onChange={(e) => setDocumento(e.target.value)} error={errores.documento} />
               <fieldset>
-                <legend className="mb-1 block text-sm font-medium text-slate-700 noche:text-[#E6EEF8]">¿Cuándo te afiliaste?</legend>
-                <div className="grid grid-cols-[1.4fr_1fr] gap-3">
-                  <Selector name="mes" aria-label="Mes de afiliación" value={mes} onChange={(e) => setMes(e.target.value)}>
-                    <option value="">Mes</option>
-                    {MESES_LARGOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-                  </Selector>
-                  <input name="anio" aria-label="Año de afiliación" inputMode="numeric" maxLength={4} placeholder="Año"
-                    value={anio} onChange={(e) => setAnio(e.target.value.replace(/\D/g, ''))}
-                    className="block w-full rounded-lg border-0 bg-white noche:bg-[#0A2560] px-3 py-2 text-sm text-slate-900 noche:text-[#E6EEF8] shadow-sm ring-1 ring-inset ring-slate-300 noche:ring-white/20 placeholder:text-slate-400 noche:placeholder:text-[#7f93b3] focus:ring-2 focus:ring-inset focus:ring-marca-600" />
+                <legend className="mb-1 block text-sm font-medium text-slate-700 noche:text-[#E6EEF8]">¿Eres nombrado o CAS?</legend>
+                <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-describedby={errores.regimen ? 'error-regimen' : 'ayuda-regimen'}>
+                  {([['DL 276', 'Nombrado', 'D. L. 276'], ['DL 1057', 'CAS', 'D. L. 1057']] as const).map(([valor, nombre, ley]) => (
+                    <label key={valor}
+                      className={`flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-xl px-3 py-2 text-center ring-1 transition ${regimen === valor
+                        ? 'bg-marca-50 ring-2 ring-marca-600 noche:bg-white/10 noche:ring-[#7DB8F2]'
+                        : 'bg-white ring-slate-300 hover:bg-slate-50 noche:bg-[#0A2560] noche:ring-white/20 noche:hover:bg-white/5'}`}>
+                      <input type="radio" name="regimen" value={valor} checked={regimen === valor} onChange={() => { setRegimen(valor); setErrores((e) => ({ ...e, regimen: '' })) }} className="sr-only" />
+                      <span className={`text-lg font-bold ${regimen === valor ? 'text-marca-800 noche:text-white' : 'text-slate-800 noche:text-[#E6EEF8]'}`}>{regimen === valor && '✓ '}{nombre}</span>
+                      <span className="text-xs text-slate-500 noche:text-[#A9BCD6]">{ley}</span>
+                    </label>
+                  ))}
                 </div>
-                {(errores.mes || errores.anio) && <p className="mt-1 text-xs text-red-600 noche:text-red-400">{errores.mes ?? errores.anio}</p>}
-                <p className="mt-1 text-xs text-slate-500 noche:text-[#A9BCD6]">Si no lo recuerdas, pregúntale a tu delegado.</p>
+                {errores.regimen && <p id="error-regimen" className="mt-1 text-xs text-red-600 noche:text-red-400">{errores.regimen}</p>}
+                <p id="ayuda-regimen" className="mt-1 text-xs text-slate-500 noche:text-[#A9BCD6]">Si no lo sabes, revisa tu boleta de pago o pregúntale a tu delegado.</p>
               </fieldset>
               <Campo etiqueta="Últimos 4 dígitos de tu celular" name="celular4" inputMode="numeric" autoComplete="off"
                 maxLength={4} value={celular4} onChange={(e) => setCelular4(e.target.value.replace(/\D/g, ''))} error={errores.celular4}
