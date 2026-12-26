@@ -29,6 +29,10 @@ export default function Usuarios() {
   const conFoto = new Set(fotos.data ?? [])
   const cargos = useQuery({ queryKey: ['cargos'], queryFn: () => api<Cargo[]>('/api/usuarios/cargos'), staleTime: Infinity })
   const nombreCargo = (c: string) => cargos.data?.find((x) => x.codigo === c)?.nombre ?? c
+  const { sesion } = useAuth()
+  const esSG = sesion?.cargo === 'SG'
+  const [verCargos, setVerCargos] = useState(false)
+  const cuentasDe = (c: string) => (usuarios.data ?? []).filter((u) => u.activo && u.cargo === c).length
 
   const refrescar = () => { qc.invalidateQueries({ queryKey: ['usuarios'] }); qc.invalidateQueries({ queryKey: ['usuarios-fotos'] }) }
   const fallo = (e: unknown) => setMensaje({ tipo: 'error', texto: mensajeDeError(e) })
@@ -54,7 +58,12 @@ export default function Usuarios() {
       <Encabezado
         titulo="Usuarios"
         descripcion="Cuentas de la directiva. Cada cargo tiene los permisos de la matriz aprobada. Las cuentas no se borran: se desactivan."
-        acciones={puedeEditar && <Boton onClick={() => setFormulario('nuevo')}>+ Nueva cuenta</Boton>}
+        acciones={puedeEditar && (
+          <>
+            {esSG && <Boton variante="secundario" onClick={() => setVerCargos(true)}>Cargos y permisos</Boton>}
+            <Boton onClick={() => setFormulario('nuevo')}>+ Nueva cuenta</Boton>
+          </>
+        )}
       />
 
       <Tarjeta
@@ -137,11 +146,16 @@ export default function Usuarios() {
           key={formulario && formulario !== 'nuevo' ? formulario.id : 'nuevo'}
           existente={formulario && formulario !== 'nuevo' ? formulario : null}
           cargos={cargos.data ?? []}
+          cuentasDe={cuentasDe}
           tieneFoto={formulario && formulario !== 'nuevo' ? conFoto.has(formulario.id) : false}
           alCerrar={() => setFormulario(null)}
           alCrear={(r) => { setClave({ titulo: 'Cuenta creada', datos: r }); refrescar() }}
           alEditar={() => { setMensaje({ tipo: 'exito', texto: 'Cuenta actualizada. Los cambios de cargo valen desde su próximo inicio de sesión.' }); refrescar() }}
         />
+      </Dialogo>
+
+      <Dialogo abierto={verCargos} titulo="Cargos y permisos" ancho="amplio" alCerrar={() => setVerCargos(false)}>
+        {verCargos && <ListaCargos cargos={cargos.data ?? []} cuentasDe={cuentasDe} />}
       </Dialogo>
 
       <Dialogo abierto={clave !== null} titulo={clave?.titulo ?? ''} alCerrar={() => setClave(null)}>
@@ -151,9 +165,52 @@ export default function Usuarios() {
   )
 }
 
-function FormularioUsuario({ existente, cargos, tieneFoto, alCerrar, alCrear, alEditar }: {
+/** Todos los cargos con cuántas cuentas tienen; cada uno se puede editar (solo la SG). */
+function ListaCargos({ cargos, cuentasDe }: { cargos: Cargo[]; cuentasDe: (c: string) => number }) {
+  const [editando, setEditando] = useState<Cargo | null>(null)
+  const [creando, setCreando] = useState(false)
+  const alGuardar = useAlGuardarCargo()
+  if (editando || creando) {
+    return (
+      <NuevoCargo key={editando?.codigo ?? 'nuevo'} cargos={cargos} existente={editando ?? undefined} cuentas={editando ? cuentasDe(editando.codigo) : 0}
+        alCancelar={() => { setEditando(null); setCreando(false) }}
+        alCrear={(c) => { alGuardar(c, !!editando); setEditando(null); setCreando(false) }} />
+    )
+  }
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-600">Cambia el nombre de un cargo o lo que puede hacer en cada módulo. El código no cambia.</p>
+      <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+        {cargos.map((c) => (
+          <li key={c.codigo} className="flex items-center gap-3 px-3 py-2.5">
+            <span className="w-14 shrink-0 font-mono text-xs text-slate-500">{c.codigo}</span>
+            <span className="min-w-0 flex-1 text-sm font-medium text-slate-800">{c.nombre}</span>
+            <span className="text-xs text-slate-500">{cuentasDe(c.codigo)} cuenta{cuentasDe(c.codigo) === 1 ? '' : 's'}</span>
+            <Boton variante="fantasma" onClick={() => setEditando(c)}>Editar</Boton>
+          </li>
+        ))}
+      </ul>
+      <div className="flex justify-end"><Boton variante="secundario" onClick={() => setCreando(true)}>+ Nuevo cargo</Boton></div>
+    </div>
+  )
+}
+
+/** Después de crear o editar un cargo: refresca las listas y avisa. */
+function useAlGuardarCargo() {
+  const qc = useQueryClient()
+  const setMensaje = useMensaje()
+  return (c: Cargo, editado: boolean) => {
+    for (const k of ['cargos', 'matriz-permisos', 'cargos-nombres', 'usuarios']) qc.invalidateQueries({ queryKey: [k] })
+    setMensaje({ tipo: 'exito', texto: editado
+      ? `Cargo «${c.nombre}» actualizado. Los permisos nuevos valen desde el próximo inicio de sesión de sus cuentas.`
+      : `Cargo «${c.nombre}» creado.` })
+  }
+}
+
+function FormularioUsuario({ existente, cargos, cuentasDe, tieneFoto, alCerrar, alCrear, alEditar }: {
   existente: Usuario | null
   cargos: Cargo[]
+  cuentasDe: (c: string) => number
   tieneFoto: boolean
   alCerrar: () => void
   alCrear: (r: ClaveTemporal) => void
@@ -164,6 +221,8 @@ function FormularioUsuario({ existente, cargos, tieneFoto, alCerrar, alCrear, al
   const [email, setEmail] = useState(existente?.email ?? '')
   const [cargo, setCargo] = useState(existente?.cargo ?? '')
   const [creandoCargo, setCreandoCargo] = useState(false)
+  const [editandoCargo, setEditandoCargo] = useState(false)
+  const alGuardarCargo = useAlGuardarCargo()
   const { sesion } = useAuth()
   const qc = useQueryClient()
   const setMensaje = useMensaje()
@@ -217,6 +276,18 @@ function FormularioUsuario({ existente, cargos, tieneFoto, alCerrar, alCrear, al
         {cargos.map((c) => <option key={c.codigo} value={c.codigo}>{c.nombre}</option>)}
         {puedeCrearCargo && <option value={NUEVO_CARGO}>+ Nuevo cargo…</option>}
       </Selector>
+      {puedeCrearCargo && cargo && (
+        <button type="button" onClick={() => setEditandoCargo(true)} className="-mt-2 text-sm font-medium text-marca-700 hover:underline">
+          ✎ Editar el cargo «{cargos.find((c) => c.codigo === cargo)?.nombre ?? cargo}» y sus permisos
+        </button>
+      )}
+      <Dialogo abierto={editandoCargo} titulo="Editar cargo y permisos" ancho="amplio" alCerrar={() => setEditandoCargo(false)}>
+        {editandoCargo && cargos.find((c) => c.codigo === cargo) && (
+          <NuevoCargo cargos={cargos} existente={cargos.find((c) => c.codigo === cargo)} cuentas={cuentasDe(cargo)}
+            alCancelar={() => setEditandoCargo(false)}
+            alCrear={(c) => { setEditandoCargo(false); alGuardarCargo(c, true) }} />
+        )}
+      </Dialogo>
       <Dialogo abierto={creandoCargo} titulo="Nuevo cargo" ancho="amplio" alCerrar={() => setCreandoCargo(false)}>
         <NuevoCargo cargos={cargos} alCancelar={() => setCreandoCargo(false)}
           alCrear={(c) => {
