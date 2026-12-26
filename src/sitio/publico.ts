@@ -19,7 +19,8 @@ export const comunicadosPublicos = () => api<ComunicadoPublico[]>('/api/publico/
 export const comunicadoPublico = (id: string) => api<ComunicadoPublico>(`/api/publico/comunicados/${id}`, { token: '' })
 export const documentosPublicos = () => api<DocumentoPublico[]>('/api/publico/documentos', { token: '' })
 
-export type ConsultaRequest = { documento: string; mesAfiliacion: number; anioAfiliacion: number; celular4: string }
+/** regimen: DL 276 = nombrado, DL 1057 = CAS */
+export type ConsultaRequest = { documento: string; regimen: 'DL 276' | 'DL 1057'; celular4: string }
 export type MesConsulta = { mes: number; situacion: 'CUMPLIDO' | 'EXONERADO' | 'PENDIENTE' | 'SIN_REGISTRO'; monto: number }
 export type ConsultaResponse = {
   nombre: string; establecimiento: string; anio: number; mesInicio: number; mesFin: number
