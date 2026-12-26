@@ -144,6 +144,9 @@ html {
 .tc-resumen p { padding-top: 12px; font-size: 15px; line-height: 1.6; opacity: 0.9; }
 .tc-img { margin-top: 18px; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10; box-shadow: 0 8px 20px rgba(6, 30, 84, 0.18); }
 .tc-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s ease; }
+.tc-adjuntos { margin-top: 12px; display: flex; gap: 6px; }
+.tc-adjuntos span { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--color-marca-50); color: var(--color-marca-700); border: 1px solid rgb(11 77 162 / 0.15); }
+.tarjeta-com.activa .tc-adjuntos span, [data-modo="noche"] .tc-adjuntos span { background: rgb(255 255 255 / 0.1); color: #fff; border-color: rgb(255 255 255 / 0.2); }
 .tc-mas { margin-top: 16px; align-self: flex-end; font-size: 14px; font-weight: 700; display: inline-flex; gap: 6px; color: var(--color-marca-700); }
 .tc-mas i { font-style: normal; transition: transform 0.4s; }
 /* Tarjeta activa: azul marino, título dorado, resumen visible, imagen agrandada */

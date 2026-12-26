@@ -6,7 +6,11 @@ import { TextoEnriquecido } from '../components/TextoEnriquecido'
 import { useToast } from '../components/Toasts'
 import { SITIO } from './contenido'
 import Sello from './sello/Sello'
-import { comunicadoPublico, comunicadosPublicos, fechaLarga, fotoDeEmisor, imagenDeComunicado } from './publico'
+import { comunicadoPublico, comunicadosPublicos, fechaLarga, fotoDeEmisor, imagenDeComunicado, pdfDeComunicado } from './publico'
+import { leerVideo } from '../lib/video'
+import VideoComunicado from './adjuntos/VideoComunicado'
+import PdfComunicado from './adjuntos/PdfComunicado'
+import './adjuntos/adjuntos.css'
 
 export function ListaComunicados() {
   const q = useQuery({ queryKey: ['publico-comunicados'], queryFn: comunicadosPublicos })
@@ -123,9 +127,11 @@ export function DetalleComunicado() {
           {imagenDeComunicado(c) && (
             <img src={imagenDeComunicado(c)!} alt="" className="mt-8 aspect-[16/9] w-full rounded-2xl object-cover shadow-sm ring-1 ring-slate-200 noche:ring-white/10" />
           )}
+          {leerVideo(c.videoUrl) && <VideoComunicado video={leerVideo(c.videoUrl)!} titulo={c.titulo} />}
           <div className="mt-8 [&_li]:text-base [&_p]:text-base">
             <TextoEnriquecido texto={c.contenido} />
           </div>
+          {c.pdf && <PdfComunicado url={pdfDeComunicado(c)!} nombre={c.pdf.nombre} tamanio={c.pdf.tamanio} />}
           <div className="mt-10 flex items-center gap-4 border-t border-slate-200 noche:border-white/10 pt-5">
             {fotoDeEmisor(c) && (
               <img src={fotoDeEmisor(c)!} alt={`Foto de ${c.emisor}`} className="size-14 rounded-full object-cover ring-2 ring-oro-500" />

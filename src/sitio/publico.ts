@@ -6,8 +6,11 @@ export type ComunicadoPublico = {
   /** Secretaría que lo emite (código y nombre) */
   emisorCargo: string | null; emisor: string | null
   tieneImagen: boolean; tieneFotoEmisor: boolean
+  /** Enlace de YouTube o TikTok (opcional) y PDF adjunto (opcional) */
+  videoUrl?: string | null; pdf?: { nombre: string; tamanio: number } | null
 }
 export const imagenDeComunicado = (c: ComunicadoPublico) => (c.tieneImagen ? `/api/publico/comunicados/${c.id}/imagen` : null)
+export const pdfDeComunicado = (c: ComunicadoPublico) => (c.pdf ? `/api/publico/comunicados/${c.id}/pdf` : null)
 export const fotoDeEmisor = (c: ComunicadoPublico) => (c.tieneFotoEmisor && c.emisorCargo ? `/api/publico/fotos/${c.emisorCargo}` : null)
 export type DocumentoPublico = { id: number; tipo: string; numero: string | null; titulo: string; fechaDocumento: string; descripcion: string | null; tieneArchivo: boolean }
 

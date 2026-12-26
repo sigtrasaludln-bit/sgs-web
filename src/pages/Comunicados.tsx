@@ -7,7 +7,8 @@ import { VistasPortadaComunicado } from '../components/VistasImagen'
 import { TextoEnriquecido } from '../components/TextoEnriquecido'
 import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { useMensaje } from '../components/Toasts'
-import { api, mensajeDeError } from '../lib/api'
+import { api, mensajeDeError, urlDeImagen } from '../lib/api'
+import { leerVideo, problemaDeVideo, tamanoLegible } from '../lib/video'
 import { useAuth } from '../lib/auth'
 import { fechaHora } from '../lib/formato'
 import { nombreDeCargo, useCargos } from '../lib/cargos'
@@ -24,7 +25,11 @@ type Comunicado = {
   actualizadoEn: string
   emisorCargo: string | null
   tieneImagen: boolean
+  videoUrl: string | null
+  pdf: { nombre: string; tamanio: number } | null
 }
+
+const MAX_PDF = 5 * 1024 * 1024
 
 
 /** Redacción y publicación de comunicados para la web pública (Actas y Archivo, SG y SSG). */
@@ -70,6 +75,8 @@ export default function Comunicados() {
                     <Insignia valor={c.estado} />
                     {c.fijado && <span className="text-xs font-medium text-marca-700">📌 Fijado</span>}
                     {c.tieneImagen && <span className="text-xs text-slate-500">🖼 Con imagen</span>}
+                    {c.videoUrl && <span className="text-xs text-slate-500">▶ Con video</span>}
+                    {c.pdf && <span className="text-xs text-slate-500">📄 Con PDF</span>}
                   </div>
                   {c.resumen && <p className="mt-1 text-sm text-slate-600">{c.resumen}</p>}
                   <p className="mt-1 text-xs text-slate-400">
@@ -134,12 +141,16 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
   // Si aún no tiene quién lo emite (comunicados anteriores), se propone el cargo de quien edita
   const [emisor, setEmisor] = useState(existente?.emisorCargo ?? cargoPorDefecto)
   const [imagen, setImagen] = useState<ValorImagen>({ archivo: null, quitar: false })
+  const [video, setVideo] = useState(existente?.videoUrl ?? '')
+  const [pdf, setPdf] = useState<{ archivo: File | null; quitar: boolean }>({ archivo: null, quitar: false })
+  const [errorPdf, setErrorPdf] = useState<string | null>(null)
+  const problemaVideo = problemaDeVideo(video)
   const [vista, setVista] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const guardar = useMutation({
     mutationFn: async () => {
-      const datos = { titulo: titulo.trim(), resumen: resumen.trim() || null, contenido, fijado, emisorCargo: emisor || null }
+      const datos = { titulo: titulo.trim(), resumen: resumen.trim() || null, contenido, fijado, emisorCargo: emisor || null, videoUrl: video.trim() || null }
       const guardado = existente
         ? await api<Comunicado>(`/api/comunicados/${existente.id}`, { method: 'PUT', body: datos })
         : await api<Comunicado>('/api/comunicados', { method: 'POST', body: datos })
@@ -150,6 +161,14 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
         await api(`/api/comunicados/${guardado.id}/imagen`, { method: 'POST', body: fd })
       } else if (imagen.quitar) {
         await api(`/api/comunicados/${guardado.id}/imagen`, { method: 'DELETE' })
+      }
+      // El PDF también va aparte
+      if (pdf.archivo) {
+        const fd = new FormData()
+        fd.append('pdf', pdf.archivo)
+        await api(`/api/comunicados/${guardado.id}/pdf`, { method: 'POST', body: fd })
+      } else if (pdf.quitar) {
+        await api(`/api/comunicados/${guardado.id}/pdf`, { method: 'DELETE' })
       }
       return guardado
     },
@@ -195,16 +214,75 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
       <SubidorImagen etiqueta="Imagen de portada (opcional)" formato={FORMATO_PORTADA_COMUNICADO}
         nombreArchivo={`comunicado_${existente?.id ?? 'nuevo'}`} valor={imagen} alCambiar={setImagen}
         rutaActual={existente?.tieneImagen ? `/api/comunicados/${existente.id}/imagen` : null}
-        ayuda="JPG, PNG o WebP de hasta 5 MB, horizontal. Se guarda en 1200 × 675 px (16:9). Solo se muestra en la página pública."
+        ayuda="JPG, PNG o WebP de hasta 5 MB, horizontal 16:9: diseña en 1200 × 675 o 1920 × 1080 px. Se guarda en 1200 × 675. Deja el texto importante al centro (en la portada se recorta un poco a los lados)."
         vistas={(url) => <VistasPortadaComunicado url={url} titulo={titulo} />} />
+      <div>
+        <Campo etiqueta="Video de YouTube o TikTok (opcional)" name="video" type="url" inputMode="url" maxLength={300} value={video}
+          onChange={(e) => setVideo(e.target.value)} placeholder="https://www.youtube.com/watch?v=… o https://www.tiktok.com/@…/video/…"
+          error={problemaVideo ?? undefined}
+          ayuda="Pega el enlace del video. Se verá con su reproductor dentro del comunicado, en la página pública." />
+        {leerVideo(video) && (
+          <p className="mt-2 flex items-center gap-3 text-xs text-slate-600">
+            {leerVideo(video)!.miniatura && <img src={leerVideo(video)!.miniatura!} alt="" className="h-12 w-20 rounded object-cover ring-1 ring-slate-200" />}
+            <span>✔ Video de {leerVideo(video)!.tipo === 'youtube' ? 'YouTube' : 'TikTok'} reconocido. <a href={leerVideo(video)!.ver} target="_blank" rel="noopener noreferrer" className="font-medium text-marca-700 hover:underline">Probar enlace ↗</a></span>
+          </p>
+        )}
+      </div>
+      <SelectorPdf existente={existente} valor={pdf} error={errorPdf}
+        alElegir={(f) => {
+          setErrorPdf(null)
+          if (!f) return
+          if (f.type && f.type !== 'application/pdf') { setErrorPdf('El archivo debe ser un PDF.'); return }
+          if (f.size > MAX_PDF) { setErrorPdf(`El PDF pesa ${tamanoLegible(f.size)}: el máximo es 5 MB.`); return }
+          setPdf({ archivo: f, quitar: false })
+        }}
+        alQuitar={() => { setPdf({ archivo: null, quitar: !!existente?.pdf }); setErrorPdf(null) }} />
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={fijado} onChange={(e) => setFijado(e.target.checked)} className="rounded border-slate-300" />
         Fijar al inicio de la página pública
       </label>
       <div className="flex justify-end gap-2">
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
-        <Boton type="submit" cargando={guardar.isPending} disabled={!titulo.trim() || !contenido.trim()}>Guardar</Boton>
+        <Boton type="submit" cargando={guardar.isPending} disabled={!titulo.trim() || !contenido.trim() || !!problemaVideo}>Guardar</Boton>
       </div>
     </form>
+  )
+}
+
+/** PDF adjunto del comunicado (opcional, hasta 5 MB): elegir, ver el actual o quitarlo. */
+function SelectorPdf({ existente, valor, error, alElegir, alQuitar }: {
+  existente: Comunicado | null
+  valor: { archivo: File | null; quitar: boolean }
+  error: string | null
+  alElegir: (f: File | null) => void
+  alQuitar: () => void
+}) {
+  const [abriendo, setAbriendo] = useState(false)
+  const actual = !valor.quitar && !valor.archivo ? existente?.pdf ?? null : null
+  async function verActual() {
+    if (!existente) return
+    setAbriendo(true)
+    try { window.open(await urlDeImagen(`/api/comunicados/${existente.id}/pdf`), '_blank', 'noopener') } finally { setAbriendo(false) }
+  }
+  return (
+    <div>
+      <p className="mb-1 text-sm font-medium text-slate-700">PDF adjunto (opcional)</p>
+      <div className="flex flex-wrap items-center gap-3 rounded-lg p-3 ring-1 ring-slate-200">
+        <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-red-50 text-xs font-bold text-red-700">PDF</span>
+        <div className="min-w-0 flex-1 text-sm">
+          {valor.archivo ? <p className="truncate font-medium text-slate-800">{valor.archivo.name} <span className="font-normal text-slate-500">· {tamanoLegible(valor.archivo.size)} · se subirá al guardar</span></p>
+            : actual ? <p className="truncate font-medium text-slate-800">{actual.nombre} <span className="font-normal text-slate-500">· {tamanoLegible(actual.tamanio)}</span></p>
+            : <p className="text-slate-500">{valor.quitar ? 'Se quitará al guardar.' : 'Sin PDF.'}</p>}
+        </div>
+        {actual && <Boton type="button" variante="secundario" onClick={verActual} cargando={abriendo}>Ver</Boton>}
+        <label className="cursor-pointer rounded-lg bg-white px-3 py-2 text-sm font-medium text-marca-700 ring-1 ring-slate-300 hover:bg-slate-50">
+          {actual || valor.archivo ? 'Cambiar' : 'Elegir PDF'}
+          <input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={(e) => { alElegir(e.target.files?.[0] ?? null); e.target.value = '' }} />
+        </label>
+        {(actual || valor.archivo) && <Boton type="button" variante="secundario" onClick={alQuitar}>Quitar</Boton>}
+      </div>
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p>
+        : <p className="mt-1 text-xs text-slate-500">Hasta 5 MB. En la página pública se ve la primera hoja con botones para abrirlo o descargarlo.</p>}
+    </div>
   )
 }

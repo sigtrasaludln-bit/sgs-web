@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { fotoDeEmisor, imagenDeComunicado, type ComunicadoPublico } from './publico'
+import { leerVideo } from '../lib/video'
 import Sello from './sello/Sello'
 
 /*
@@ -32,7 +33,9 @@ function Silueta() {
 function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLElement | null) => void }) {
   const { dia, mes } = fechaPartes(c.publicadoEn)
   const foto = fotoDeEmisor(c)
-  const imagen = imagenDeComunicado(c)
+  const video = leerVideo(c.videoUrl)
+  // Sin imagen propia: la portada del video de YouTube (TikTok no ofrece miniatura sin su API)
+  const imagen = imagenDeComunicado(c) ?? video?.miniatura ?? null
   return (
     <Link to={`/comunicados/${c.id}`} className="tarjeta-com"
       onMouseEnter={(e) => alActivar(e.currentTarget)} onFocus={(e) => alActivar(e.currentTarget)}>
@@ -56,6 +59,12 @@ function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLE
           ? <img src={imagen} alt="" loading="lazy" />
           : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_70%_20%,#1D7AD6_0,#0B4DA2_60%)]"><Sello variante="mini" tema="oscuro" className="w-20" /></div>}
       </div>
+      {(video || c.pdf) && (
+        <span className="tc-adjuntos">
+          {video && <span>▶ Video</span>}
+          {c.pdf && <span>PDF</span>}
+        </span>
+      )}
       <span className="tc-mas">Leer más <i className="flecha-mov not-italic" aria-hidden>→</i></span>
     </Link>
   )
