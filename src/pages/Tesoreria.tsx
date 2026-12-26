@@ -11,7 +11,13 @@ import { useMensaje } from '../components/Toasts'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { anioActual, enSoles, fecha, hoyLima, MESES_LARGOS } from '../lib/formato'
-import type { Categoria, Conciliacion, Movimiento, MovimientoRequest, ResumenTesoreria, SaldoInicial } from '../lib/tipos'
+import type { Categoria, Conciliacion, ConciliacionRegimen, Movimiento, MovimientoRequest, Regimen, ResumenTesoreria, SaldoInicial } from '../lib/tipos'
+
+const REGIMENES: { valor: Regimen; nombre: string }[] = [
+  { valor: 'DL 276', nombre: 'Nombrado (DL 276)' },
+  { valor: 'DL 1057', nombre: 'CAS (DL 1057)' },
+]
+const NOMBRE_CORTO: Record<Regimen, string> = { 'DL 276': 'Nombrado', 'DL 1057': 'CAS' }
 
 type Accion = { tipo: 'observar' | 'anular'; movimiento: Movimiento }
 
@@ -278,6 +284,7 @@ export default function Tesoreria() {
                           {[
                             m.numeroComprobante && `N.° ${m.numeroComprobante}`,
                             m.periodoMes && m.periodoAnio && `Planilla ${MESES_LARGOS[m.periodoMes - 1]} ${m.periodoAnio}`,
+                            m.regimen && NOMBRE_CORTO[m.regimen],
                           ].filter(Boolean).join(' · ')}
                         </p>
                       </td>
@@ -482,6 +489,7 @@ function ContenidoFormulario({ existente, alCerrar, alGuardar }: {
   const [numero, setNumero] = useState(existente?.numeroComprobante ?? '')
   const [periodoAnio, setPeriodoAnio] = useState(existente?.periodoAnio ?? anioActual())
   const [periodoMes, setPeriodoMes] = useState(existente?.periodoMes ?? Math.max(1, Number(hoyLima().slice(5, 7)) - 1))
+  const [regimen, setRegimen] = useState<Regimen | ''>(existente?.regimen ?? '')
   const [error, setError] = useState<string | null>(null)
 
   const categoria = categorias.data?.find((c) => c.id === categoriaId)
@@ -504,6 +512,10 @@ function ContenidoFormulario({ existente, alCerrar, alGuardar }: {
       setError('Completa la categoría, un monto mayor que 0 y la descripción.')
       return
     }
+    if (categoria?.esCuotaPlanilla && !regimen) {
+      setError('Indica si el depósito de la DIRIS es de nombrados o de CAS.')
+      return
+    }
     guardar.mutate({
       categoriaId,
       fecha: fechaMov,
@@ -512,6 +524,7 @@ function ContenidoFormulario({ existente, alCerrar, alGuardar }: {
       numeroComprobante: numero.trim() || null,
       periodoAnio: categoria?.esCuotaPlanilla ? periodoAnio : null,
       periodoMes: categoria?.esCuotaPlanilla ? periodoMes : null,
+      regimen: categoria?.esCuotaPlanilla && regimen ? regimen : null,
     })
   }
 
@@ -537,7 +550,18 @@ function ContenidoFormulario({ existente, alCerrar, alGuardar }: {
             {MESES_LARGOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
           </Selector>
           <Campo etiqueta="Año" name="periodoAnio" type="number" min={2024} max={2100} value={periodoAnio} onChange={(e) => setPeriodoAnio(Number(e.target.value))} />
-          <p className="col-span-2 text-xs text-slate-500">Se compara con los aportes registrados de ese mes en la conciliación.</p>
+          <fieldset className="col-span-2">
+            <legend className="mb-1 block text-sm font-medium text-slate-700">Régimen del depósito</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {REGIMENES.map((r) => (
+                <label key={r.valor} className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm ring-1 ${regimen === r.valor ? 'bg-white font-medium text-marca-800 ring-2 ring-marca-600' : 'bg-white text-slate-700 ring-slate-300'}`}>
+                  <input type="radio" name="regimen" value={r.valor} checked={regimen === r.valor} onChange={() => setRegimen(r.valor)} className="accent-marca-700" />
+                  {r.nombre}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p className="col-span-2 text-xs text-slate-500">La DIRIS deposita por separado a nombrados y a CAS: registra cada depósito con su régimen. Se compara con los aportes de ese mes de los afiliados de ese régimen.</p>
         </div>
       )}
       <div className="grid grid-cols-2 gap-3">
@@ -636,11 +660,68 @@ function ConciliacionDiris() {
           <div><span className="text-slate-500">Depositado</span><p className="tabular font-semibold">{enSoles(c.data.depositado)}</p></div>
           <div>
             <span className="text-slate-500">Diferencia</span>
-            <p className={`tabular font-semibold ${c.data.diferencia < 0 ? 'text-red-700' : c.data.diferencia > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>{enSoles(c.data.diferencia)}</p>
+            <p className={`tabular font-semibold ${colorDiferencia(c.data.diferencia)}`}>{enSoles(c.data.diferencia)}</p>
           </div>
         </div>
       )}
+      {c.data && <TablaRegimen filas={c.data.porRegimen} sinRegimen={c.data.depositoSinRegimen} />}
     </Tarjeta>
+  )
+}
+
+function colorDiferencia(d: number) {
+  return d < 0 ? 'text-red-700' : d > 0 ? 'text-amber-700' : 'text-emerald-700'
+}
+
+/** Esperado, recibido y diferencia de nombrados y CAS por separado. */
+function TablaRegimen({ filas, sinRegimen }: { filas: ConciliacionRegimen[]; sinRegimen: number }) {
+  return (
+    <div className="mt-4 overflow-x-auto">
+      <table className="min-w-full text-sm">
+        <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr>
+            <th className="py-2 pr-3">Régimen</th><th className="px-3 py-2 text-right">Aportes</th><th className="px-3 py-2 text-right">Esperado</th>
+            <th className="px-3 py-2 text-right">Recibido</th><th className="px-3 py-2 text-right">Diferencia</th><th className="py-2 pl-3"><span className="sr-only">Situación</span></th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {filas.map((f) => (
+            <tr key={f.regimen}>
+              <td className="py-2 pr-3 font-medium">{REGIMENES.find((r) => r.valor === f.regimen)?.nombre ?? f.regimen}</td>
+              <td className="tabular px-3 py-2 text-right text-slate-600">{f.aportes}</td>
+              <td className="tabular px-3 py-2 text-right">{enSoles(f.esperado)}</td>
+              <td className="tabular px-3 py-2 text-right">{f.situacion === 'SIN_DEPOSITO' ? <span className="text-slate-400">—</span> : enSoles(f.depositado)}</td>
+              <td className={`tabular px-3 py-2 text-right font-medium ${f.situacion === 'SIN_DEPOSITO' ? 'text-slate-400' : colorDiferencia(f.diferencia)}`}>{f.situacion === 'SIN_DEPOSITO' ? '—' : enSoles(f.diferencia)}</td>
+              <td className="py-2 pl-3"><Insignia valor={f.situacion} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {sinRegimen > 0 && (
+        <p className="mt-2 text-xs text-slate-500">
+          Hay {enSoles(sinRegimen)} en depósitos registrados sin régimen: cuentan en el total, pero no en esta tabla. Edítalos e indica si son de nombrados o de CAS.
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Una línea por régimen para la tabla de cierres. */
+function ResumenRegimen({ m }: { m: EstadoMes }) {
+  return (
+    <div className="space-y-1">
+      {m.porRegimen.map((f) => (
+        <div key={f.regimen} className="flex items-center gap-2 whitespace-nowrap">
+          <span className="w-16 text-xs text-slate-500">{NOMBRE_CORTO[f.regimen]}</span>
+          <Insignia valor={f.situacion} />
+          <span className="tabular text-xs text-slate-500">
+            {f.situacion === 'SIN_DEPOSITO' ? `esperado ${enSoles(f.esperado)}`
+              : f.situacion === 'CUADRA' ? enSoles(f.depositado)
+                : `${enSoles(f.depositado)} de ${enSoles(f.esperado)} (${f.diferencia > 0 ? '+' : ''}${enSoles(f.diferencia)})`}
+          </span>
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -657,6 +738,9 @@ type EstadoMes = {
   diferencia: number
   sePuedeCerrar: boolean
   motivoNoSePuede: string | null
+  esperado: number
+  depositado: number
+  porRegimen: ConciliacionRegimen[]
 }
 
 function CierreMensual({ alCambiar }: { alCambiar: () => void }) {
@@ -703,7 +787,7 @@ function CierreMensual({ alCambiar }: { alCambiar: () => void }) {
             <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-2">Mes</th><th className="px-2 py-2">Estado</th><th className="px-2 py-2">En revisión</th>
-                <th className="px-2 py-2">Conciliación DIRIS</th><th className="px-5 py-2"><span className="sr-only">Acciones</span></th>
+                <th className="px-2 py-2">Conciliación DIRIS (recibido de lo esperado)</th><th className="px-5 py-2"><span className="sr-only">Acciones</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -716,10 +800,7 @@ function CierreMensual({ alCambiar }: { alCambiar: () => void }) {
                       : <span className="text-slate-500">Abierto</span>}
                   </td>
                   <td className={`tabular px-2 py-2.5 ${m.movimientosEnRevision ? 'font-medium text-amber-700' : 'text-slate-400'}`}>{m.movimientosEnRevision}</td>
-                  <td className="px-2 py-2.5">
-                    <Insignia valor={m.conciliacion} />
-                    {m.diferencia !== 0 && <span className="tabular ml-2 text-xs text-slate-500">{enSoles(m.diferencia)}</span>}
-                  </td>
+                  <td className="px-2 py-2.5"><ResumenRegimen m={m} /></td>
                   <td className="whitespace-nowrap px-5 py-2.5 text-right">
                     {puedeCerrar && !m.cerrado && (
                       <span title={m.motivoNoSePuede ?? undefined}>
@@ -744,7 +825,11 @@ function CierreMensual({ alCambiar }: { alCambiar: () => void }) {
                 : `Al reabrir ${MESES_LARGOS[accion.mes.mes - 1]} ${anio}, se podrán volver a cambiar sus aportes y movimientos. Ciérralo de nuevo al terminar la corrección.`}
             </p>
             {accion.tipo === 'cerrar' && accion.mes.conciliacion !== 'CUADRA' && (
-              <Aviso tipo="info">La conciliación del depósito DIRIS no cuadra ({accion.mes.conciliacion}, {enSoles(accion.mes.diferencia)}). Explica la diferencia para cerrar.</Aviso>
+              <Aviso tipo="info">
+                La conciliación del depósito DIRIS no cuadra:{' '}
+                {accion.mes.porRegimen.filter((f) => f.situacion !== 'CUADRA').map((f) => `${NOMBRE_CORTO[f.regimen]} ${f.situacion === 'SIN_DEPOSITO' ? 'sin depósito' : enSoles(f.diferencia)}`).join(' · ')}
+                {accion.mes.porRegimen.every((f) => f.situacion === 'CUADRA') && enSoles(accion.mes.diferencia)}. Explica la diferencia para cerrar.
+              </Aviso>
             )}
             {error && <Aviso>{error}</Aviso>}
             <textarea aria-label={accion.tipo === 'reabrir' ? 'Motivo' : 'Observación'} rows={3} maxLength={500} value={texto} onChange={(e) => setTexto(e.target.value)}

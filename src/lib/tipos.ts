@@ -144,6 +144,8 @@ export type ImportacionAportes = {
 }
 
 export type TipoMovimiento = 'INGRESO' | 'EGRESO'
+/** Régimen laboral: DL 276 = nombrado, DL 1057 = CAS. */
+export type Regimen = 'DL 276' | 'DL 1057'
 export type EstadoMovimiento = 'REGISTRADO' | 'APROBADO' | 'OBSERVADO' | 'ANULADO'
 
 export type Categoria = {
@@ -165,6 +167,8 @@ export type Movimiento = {
   numeroComprobante: string | null
   periodoAnio: number | null
   periodoMes: number | null
+  /** Solo en el depósito DIRIS (null en los registrados antes de separar por régimen). */
+  regimen: Regimen | null
   estado: EstadoMovimiento
   observacion: string | null
   tieneComprobante: boolean
@@ -184,6 +188,7 @@ export type MovimientoRequest = {
   numeroComprobante: string | null
   periodoAnio: number | null
   periodoMes: number | null
+  regimen: Regimen | null
 }
 
 export type ResumenTesoreria = {
@@ -204,6 +209,17 @@ export type ResumenTesoreria = {
 
 export type SaldoInicial = { fecha: string; monto: number; descripcion: string | null; registradoEn: string }
 
+export type SituacionConciliacion = 'CUADRA' | 'FALTA' | 'SOBRA' | 'SIN_DEPOSITO'
+
+export type ConciliacionRegimen = {
+  regimen: Regimen
+  aportes: number
+  esperado: number
+  depositado: number
+  diferencia: number
+  situacion: SituacionConciliacion
+}
+
 export type Conciliacion = {
   anio: number
   mes: number
@@ -211,6 +227,10 @@ export type Conciliacion = {
   esperado: number
   depositado: number
   diferencia: number
-  situacion: 'CUADRA' | 'FALTA' | 'SOBRA' | 'SIN_DEPOSITO'
+  situacion: SituacionConciliacion
   movimientos: number[]
+  /** Nombrados (DL 276) y CAS (DL 1057), en ese orden */
+  porRegimen: ConciliacionRegimen[]
+  /** Depósitos antiguos sin régimen: solo cuentan en el total */
+  depositoSinRegimen: number
 }
