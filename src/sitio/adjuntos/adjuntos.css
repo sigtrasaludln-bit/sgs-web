@@ -17,6 +17,14 @@
 .vc-portada:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: -3px; }
 .vc-marca { position: absolute; left: 16px; bottom: 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
 @keyframes vc-latido { 70% { box-shadow: 0 0 0 20px rgb(230 168 23 / 0); } 100% { box-shadow: 0 0 0 0 rgb(230 168 23 / 0); } }
+/* En la tarjeta del carrusel: el video ocupa el lugar de la imagen y queda por encima del enlace de la tarjeta */
+.vc-compacto { position: relative; z-index: 2; margin: 18px 0 0; }
+.vc-compacto .vc-marco { border-radius: 12px; box-shadow: 0 8px 20px rgba(6, 30, 84, 0.18); }
+/* TikTok en la tarjeta: del tamaño de una imagen hasta que se reproduce; entonces pasa a vertical */
+.vc-compacto.vc-vertical .vc-marco { aspect-ratio: 16 / 10; max-width: none; max-height: none; }
+.vc-compacto.vc-vertical.vc-activo .vc-marco { aspect-ratio: 9 / 16; max-width: 300px; max-height: 560px; }
+.vc-compacto .vc-play { width: 58px; height: 58px; }
+.vc-compacto .vc-play svg { width: 24px; height: 24px; }
 .vc figcaption { margin-top: 8px; text-align: right; font-size: 13px; }
 .vc-vertical figcaption { text-align: center; }
 .vc figcaption a { font-weight: 600; color: var(--color-marca-700); }

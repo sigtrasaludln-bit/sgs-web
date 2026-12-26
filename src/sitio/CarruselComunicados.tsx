@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import { fotoDeEmisor, imagenDeComunicado, type ComunicadoPublico } from './publico'
 import { leerVideo } from '../lib/video'
 import Sello from './sello/Sello'
+import VideoComunicado from './adjuntos/VideoComunicado'
+import './adjuntos/adjuntos.css'
 
 /*
  * Carrusel de comunicados de la portada. Combina, adaptados a la paleta institucional:
@@ -34,10 +36,12 @@ function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLE
   const { dia, mes } = fechaPartes(c.publicadoEn)
   const foto = fotoDeEmisor(c)
   const video = leerVideo(c.videoUrl)
-  // Sin imagen propia: la portada del video de YouTube (TikTok no ofrece miniatura sin su API)
-  const imagen = imagenDeComunicado(c) ?? video?.miniatura ?? null
+  // Video primero (lo eligió quien redactó, o no hay imagen): se reproduce aquí mismo, sin entrar al comunicado
+  const videoAqui = video && (c.destacar === 'VIDEO' || !imagenDeComunicado(c)) ? video : null
+  const imagen = imagenDeComunicado(c)
+  // La tarjeta entera lleva al comunicado (enlace estirado sobre el título); el reproductor queda por encima
   return (
-    <Link to={`/comunicados/${c.id}`} className="tarjeta-com"
+    <article className="tarjeta-com"
       onMouseEnter={(e) => alActivar(e.currentTarget)} onFocus={(e) => alActivar(e.currentTarget)}>
       <div className="flex items-start justify-between gap-3">
         <div className="tc-fecha">
@@ -52,21 +56,23 @@ function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLE
         </div>
       </div>
       {c.fijado && <span className="mt-4 self-start rounded-full bg-oro-500 px-2.5 py-0.5 text-[11px] font-bold text-marca-900">Importante</span>}
-      <h3 className="tc-titulo">{c.titulo}</h3>
+      <h3 className="tc-titulo"><Link to={`/comunicados/${c.id}`} className="tc-enlace">{c.titulo}</Link></h3>
       {c.resumen && <div className="tc-resumen"><p>{c.resumen}</p></div>}
-      <div className="tc-img" aria-hidden>
-        {imagen
-          ? <img src={imagen} alt="" loading="lazy" />
-          : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_70%_20%,#1D7AD6_0,#0B4DA2_60%)]"><Sello variante="mini" tema="oscuro" className="w-20" /></div>}
-      </div>
+      {videoAqui ? <VideoComunicado video={videoAqui} titulo={c.titulo} compacto /> : (
+        <div className="tc-img" aria-hidden>
+          {imagen
+            ? <img src={imagen} alt="" loading="lazy" />
+            : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_70%_20%,#1D7AD6_0,#0B4DA2_60%)]"><Sello variante="mini" tema="oscuro" className="w-20" /></div>}
+        </div>
+      )}
       {(video || c.pdf) && (
         <span className="tc-adjuntos">
           {video && <span>▶ Video</span>}
           {c.pdf && <span>PDF</span>}
         </span>
       )}
-      <span className="tc-mas">Leer más <i className="flecha-mov not-italic" aria-hidden>→</i></span>
-    </Link>
+      <span className="tc-mas" aria-hidden>Leer más <i className="flecha-mov not-italic">→</i></span>
+    </article>
   )
 }
 

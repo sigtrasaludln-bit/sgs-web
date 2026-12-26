@@ -124,10 +124,12 @@ export function DetalleComunicado() {
           {c.resumen && (
             <p className="border-l-4 border-oro-500 pl-4 text-lg leading-relaxed text-marca-900 noche:text-[#E6EEF8]">{c.resumen}</p>
           )}
+          {/* Con imagen y video, quien lo redactó elige qué va primero */}
+          {c.destacar === 'VIDEO' && leerVideo(c.videoUrl) && <VideoComunicado video={leerVideo(c.videoUrl)!} titulo={c.titulo} />}
           {imagenDeComunicado(c) && (
             <img src={imagenDeComunicado(c)!} alt="" className="mt-8 aspect-[16/9] w-full rounded-2xl object-cover shadow-sm ring-1 ring-slate-200 noche:ring-white/10" />
           )}
-          {leerVideo(c.videoUrl) && <VideoComunicado video={leerVideo(c.videoUrl)!} titulo={c.titulo} />}
+          {c.destacar !== 'VIDEO' && leerVideo(c.videoUrl) && <VideoComunicado video={leerVideo(c.videoUrl)!} titulo={c.titulo} />}
           <div className="mt-8 [&_li]:text-base [&_p]:text-base">
             <TextoEnriquecido texto={c.contenido} />
           </div>
