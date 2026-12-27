@@ -905,6 +905,19 @@ a.pa-fila { cursor: pointer; }
 .pa-chips span { font-size: 11px; font-weight: 700; color: var(--color-marca-800); background: var(--color-marca-50); border: 1px solid var(--color-marca-100); border-radius: 999px; padding: 3px 9px; }
 [data-modo="noche"] .pa-chips span { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15); color: #e6eef8; }
 
+/* Aviso bajo los pasos: quien viene de otro sindicato renuncia primero */
+.pa-otro { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; padding: 16px 18px; border-radius: 14px; background: #fff8e6; border: 1px solid #f2d58a; }
+.pa-otro-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-oro-500); color: var(--color-marca-900); font-size: 22px; font-weight: 800; }
+.pa-otro-txt { flex: 1 1 320px; min-width: 0; }
+.pa-otro-txt p { margin: 0; font-size: 14px; line-height: 1.5; color: #5b4a1d; }
+.pa-otro-txt .pa-otro-tit { font-size: 17px; font-weight: 800; color: var(--color-marca-900); margin-bottom: 2px; }
+.pa-otro-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; background: var(--color-marca-700); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; transition: background-color 0.2s; }
+.pa-otro-btn:hover { background: var(--color-marca-800); }
+.pa-otro-btn:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: 2px; }
+[data-modo="noche"] .pa-otro { background: rgba(230, 168, 23, 0.1); border-color: rgba(230, 168, 23, 0.35); }
+[data-modo="noche"] .pa-otro-txt p { color: #e8dcc0; }
+[data-modo="noche"] .pa-otro-txt .pa-otro-tit { color: #fff; }
+
 /* Detalle dentro de cada paso: oculto a la vista con mouse (lo leen los lectores de pantalla); visible en celular */
 .pa-detalle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pa-detalle p { font-size: 14px; line-height: 1.45; color: #475569; }
