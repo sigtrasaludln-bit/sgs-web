@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 import AvisosTesoreria from '../components/AvisosTesoreria'
 import BandejaRevision from '../components/BandejaRevision'
 import CategoriasTesoreria from '../components/CategoriasTesoreria'
+import ConsolidadoDiris from '../components/ConsolidadoDiris'
 import TableroTesoreria from '../components/TableroTesoreria'
 import VistaComprobante from '../components/VistaComprobante'
 import { Aviso, Boton, Campo, Cargando, Cifra, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
@@ -341,6 +342,7 @@ export default function Tesoreria() {
         </>}
       </Tarjeta>
 
+      <div className="mt-8"><ConsolidadoDiris /></div>
       {tiene('APORTES:VER') && <div className="mt-8"><ConciliacionDiris /></div>}
       {tiene('CIERRE_MENSUAL:VER') && <div className="mt-8"><CierreMensual alCambiar={refrescar} /></div>}
 
@@ -634,6 +636,7 @@ function DialogoMotivo({ accion, alCerrar, alGuardar }: { accion: Accion | null;
 function ConciliacionDiris() {
   const ahora = hoyLima()
   const [anio, setAnio] = useState(anioActual())
+  const anios = useAnios()
   const [mes, setMes] = useState(Math.max(1, Number(ahora.slice(5, 7)) - 1))
   const c = useQuery({ queryKey: ['conciliacion', anio, mes], queryFn: () => api<Conciliacion>(`/api/tesoreria/conciliacion/${anio}/${mes}`) })
 
@@ -646,7 +649,7 @@ function ConciliacionDiris() {
             {MESES_LARGOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
           </Selector>
           <Selector aria-label="Año" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
-            {[anioActual(), anioActual() - 1].map((a) => <option key={a} value={a}>{a}</option>)}
+            {anios.map((a) => <option key={a} value={a}>{a}</option>)}
           </Selector>
         </div>
       }
@@ -748,6 +751,7 @@ function CierreMensual({ alCambiar }: { alCambiar: () => void }) {
   const qc = useQueryClient()
   const puedeCerrar = tiene('CIERRE_MENSUAL:EDITAR')
   const [anio, setAnio] = useState(anioActual())
+  const anios = useAnios()
   const [accion, setAccion] = useState<{ tipo: 'cerrar' | 'reabrir'; mes: EstadoMes } | null>(null)
   const [texto, setTexto] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -772,7 +776,7 @@ function CierreMensual({ alCambiar }: { alCambiar: () => void }) {
     <Tarjeta
       titulo="Cierre mensual"
       accion={<Selector aria-label="Año" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
-        {[anioActual(), anioActual() - 1].map((a) => <option key={a} value={a}>{a}</option>)}
+        {anios.map((a) => <option key={a} value={a}>{a}</option>)}
       </Selector>}
     >
       <p className="mb-4 text-sm text-slate-600">
@@ -846,4 +850,10 @@ function CierreMensual({ alCambiar }: { alCambiar: () => void }) {
       </Dialogo>
     </Tarjeta>
   )
+}
+
+/** Años con datos (aportes, depósitos DIRIS o consolidado) y el actual, el más reciente primero. */
+function useAnios(): number[] {
+  const q = useQuery({ queryKey: ['consolidado-anios'], queryFn: () => api<number[]>('/api/consolidado/anios'), staleTime: 5 * 60_000 })
+  return Array.from(new Set([...(q.data ?? []), anioActual(), anioActual() - 1])).sort((a, b) => b - a)
 }
