@@ -52,6 +52,7 @@ const IngresoAfiliado = perezoso(() => import('./sitio/portal/IngresoAfiliado'))
 const PortalAfiliado = perezoso(() => import('./sitio/portal/PortalAfiliado'))
 const PaginaNosotros = perezoso(() => import('./sitio/conocenos/PaginaNosotros'))
 const FichaAfiliacion = perezoso(() => import('./sitio/ficha/FichaAfiliacion'))
+const RenunciaSindicato = perezoso(() => import('./sitio/ficha/RenunciaSindicato'))
 const ListaComunicados = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.ListaComunicados })))
 const DetalleComunicado = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.DetalleComunicado })))
 
@@ -98,6 +99,7 @@ const router = createBrowserRouter([
   },
   // Ficha de afiliación para llenar en línea e imprimir (página aparte, sin menú, para que imprima solo la hoja)
   { path: '/afiliacion/ficha', element: <FichaAfiliacion />, errorElement: <PaginaError /> },
+  { path: '/afiliacion/renuncia', element: <RenunciaSindicato />, errorElement: <PaginaError /> },
   { path: '/ingresar', element: <SoloSinSesion><Login /></SoloSinSesion>, errorElement: <PaginaError /> },
   { path: '/cambiar-clave', element: <CambiarClave />, errorElement: <PaginaError /> },
   { path: '/panel/presente/firmas', element: <Protegida permiso="APORTES:VER"><ListaFirmas /></Protegida>, errorElement: <PaginaError /> },

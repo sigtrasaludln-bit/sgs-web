@@ -6,6 +6,15 @@ import { defineConfig } from 'vite'
 // Así el navegador ve un solo origen y no hace falta configurar CORS.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // El worker del visor de PDF viene como .mjs: se publica como .js, que el despliegue de Railway sirve sin problemas.
+        assetFileNames: (info) =>
+          (info.names ?? []).some((n) => n.endsWith('.mjs')) ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {
