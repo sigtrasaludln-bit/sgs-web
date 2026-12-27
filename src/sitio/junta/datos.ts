@@ -6,7 +6,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 
-export type CargoJunta = { cargo: string; nombre: string | null }
+/** foto (ruta), profesion y whatsapp: solo lo que la persona autorizó publicar en «Nuestro equipo». */
+export type CargoJunta = { cargo: string; nombre: string | null; foto?: string | null; profesion?: string | null; whatsapp?: string | null }
 
 /** Lo que responde GET /api/publico/junta. Fechas «2028-02-22». */
 export type JuntaPublica = {

@@ -72,7 +72,8 @@ export function SubidorImagen({ etiqueta, ayuda, formato, nombreArchivo, rutaAct
         className={`rounded-xl border-2 border-dashed p-4 transition ${arrastrando ? 'border-marca-600 bg-marca-50' : 'border-slate-200 bg-slate-50/60'}`}
       >
         <div className={`flex gap-4 ${circulo ? 'items-center' : 'flex-col sm:flex-row sm:items-center'}`}>
-          <div className={`flex-none overflow-hidden bg-white ring-2 ring-oro-500 ${circulo ? 'size-24 rounded-full' : 'aspect-video w-full rounded-lg sm:w-56'}`}>
+          <div className={`flex-none overflow-hidden bg-white ring-2 ring-oro-500 ${circulo ? 'size-24 rounded-full' : formato.aspecto < 1 ? 'w-28 rounded-lg' : 'w-full rounded-lg sm:w-56'}`}
+            style={circulo ? undefined : { aspectRatio: formato.aspecto }}>
             {final ? <img src={final} alt="Imagen nueva" className="size-full object-cover" />
               : hayActual ? <ImagenActual ruta={rutaActual} alCargar={setActual} />
                 : <span className="grid size-full place-items-center p-2 text-center text-xs text-slate-400">Sin imagen</span>}

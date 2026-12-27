@@ -8,6 +8,7 @@ import { useCargos } from '../lib/cargos'
 import { fechaHora } from '../lib/formato'
 import { ContenidoConstancia } from '../sitio/junta/ConstanciaJunta'
 import { ANCLA_CONSTANCIA, type JuntaPublica } from '../sitio/junta/datos'
+import FichasEquipo from '../components/FichasEquipo'
 
 type Cambio = { id: number; fecha: string; usuario: string | null; descripcion: string }
 type JuntaPanel = { junta: JuntaPublica | null; historial: Cambio[] }
@@ -83,6 +84,7 @@ function Editor({ datosPanel }: { datosPanel: JuntaPanel }) {
     onSuccess: (r) => {
       qc.setQueryData(['junta-web'], r)
       qc.invalidateQueries({ queryKey: ['publico-junta'] })
+      qc.invalidateQueries({ queryKey: ['junta-fichas'] })
       setMensaje({ tipo: 'exito', texto: 'Publicado: la página ya muestra la Junta actualizada.' })
     },
     onError: (e) => setMensaje({ tipo: 'error', texto: mensajeDeError(e) }),
@@ -198,6 +200,8 @@ function Editor({ datosPanel }: { datosPanel: JuntaPanel }) {
             </>
           )}
         </Tarjeta>
+
+        <FichasEquipo puedeEditar={puedeEditar} hayCambios={hayCambios} />
 
         <Tarjeta titulo="Historial de cambios">
           {datosPanel.historial.length === 0 ? <p className="text-sm text-slate-500">Todavía no hay cambios.</p> : (
