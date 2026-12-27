@@ -485,58 +485,59 @@ html:has(.hz) { scroll-snap-type: y proximity; }
 
 /* ======================= ANIMACIONES LIGADAS AL SCROLL ======================= */
 @supports (animation-timeline: view()) {
+  /* animation-duration: auto explícito: al compilar, el minificador deja el atajo «animation:» en 0s y la animación saltaría */
   /* PROTAGONISTA: Zoom Scroll, cada escena sobre el timeline de su marca */
   .hz-escena { animation: hz-zoom-scroll ease-in-out both; }
-  .hz-e1 { animation-timeline: --e1; }
-  .hz-e2 { animation-timeline: --e2; }
-  .hz-e3 { animation-timeline: --e3; }
-  .hz-e4 { animation-timeline: --e4; }
+  .hz-e1 { animation-timeline: --e1; animation-duration: auto; }
+  .hz-e2 { animation-timeline: --e2; animation-duration: auto; }
+  .hz-e3 { animation-timeline: --e3; animation-duration: auto; }
+  .hz-e4 { animation-timeline: --e4; animation-duration: auto; }
   /* La última escena entra con zoom y se queda (es el final de la página) */
-  .hz-e5 { animation: hz-zoom-entra ease-out both; animation-timeline: --e5; animation-range: cover 0% cover 50%; }
+  .hz-e5 { animation: hz-zoom-entra ease-out both; animation-timeline: --e5; animation-duration: auto; animation-range: cover 0% cover 50%; }
 
   /* Textos en cascada (--i = orden) mientras la escena se acerca */
   .hz-revela { animation: hz-revela ease-out both; animation-range: cover calc(14% + var(--i, 0) * 3.5%) cover calc(40% + var(--i, 0) * 1%); }
-  .hz-e1 .hz-revela { animation-timeline: --e1; }
-  .hz-e2 .hz-revela { animation-timeline: --e2; }
-  .hz-e3 .hz-revela { animation-timeline: --e3; }
-  .hz-e4 .hz-revela { animation-timeline: --e4; }
-  .hz-e5 .hz-revela { animation-timeline: --e5; }
+  .hz-e1 .hz-revela { animation-timeline: --e1; animation-duration: auto; }
+  .hz-e2 .hz-revela { animation-timeline: --e2; animation-duration: auto; }
+  .hz-e3 .hz-revela { animation-timeline: --e3; animation-duration: auto; }
+  .hz-e4 .hz-revela { animation-timeline: --e4; animation-duration: auto; }
+  .hz-e5 .hz-revela { animation-timeline: --e5; animation-duration: auto; }
 
   /* Profundidad: el fondo se acerca en sentido contrario */
   .hz-fondo { animation: hz-profundidad linear both; }
-  .hz-e1 .hz-fondo { animation-timeline: --e1; }
-  .hz-e2 .hz-fondo { animation-timeline: --e2; }
-  .hz-e3 .hz-fondo { animation-timeline: --e3; }
-  .hz-e4 .hz-fondo { animation-timeline: --e4; }
-  .hz-e5 .hz-fondo { animation-timeline: --e5; }
+  .hz-e1 .hz-fondo { animation-timeline: --e1; animation-duration: auto; }
+  .hz-e2 .hz-fondo { animation-timeline: --e2; animation-duration: auto; }
+  .hz-e3 .hz-fondo { animation-timeline: --e3; animation-duration: auto; }
+  .hz-e4 .hz-fondo { animation-timeline: --e4; animation-duration: auto; }
+  .hz-e5 .hz-fondo { animation-timeline: --e5; animation-duration: auto; }
 
   /* 1 · el latido se dibuja */
-  .hz-pulso { animation: hz-dibuja linear both; animation-timeline: --e1; animation-range: cover 20% cover 50%; }
+  .hz-pulso { animation: hz-dibuja linear both; animation-timeline: --e1; animation-duration: auto; animation-range: cover 20% cover 50%; }
 
   /* 2 · el sello llega desde lejos con zoom */
-  .hz-sello-escena { animation: hz-sello ease-out both; animation-timeline: --e2; animation-range: cover 10% cover 46%; }
+  .hz-sello-escena { animation: hz-sello ease-out both; animation-timeline: --e2; animation-duration: auto; animation-range: cover 10% cover 46%; }
 
   /* 3 · la palabra gigante se acerca y se aleja */
-  .hz-gigante { animation: hz-gigante linear both; animation-timeline: --e3; }
+  .hz-gigante { animation: hz-gigante linear both; animation-timeline: --e3; animation-duration: auto; }
 
   /* 4 · el suelo avanza y cada rumbo sale del horizonte */
-  .hz-suelo { animation: hz-avanza linear both; animation-timeline: --e4; }
-  .hz-rumbo li { animation: hz-desde-horizonte ease-out both; animation-timeline: --e4; animation-range: cover calc(18% + var(--i) * 5%) cover calc(38% + var(--i) * 3%); }
+  .hz-suelo { animation: hz-avanza linear both; animation-timeline: --e4; animation-duration: auto; }
+  .hz-rumbo li { animation: hz-desde-horizonte ease-out both; animation-timeline: --e4; animation-duration: auto; animation-range: cover calc(18% + var(--i) * 5%) cover calc(38% + var(--i) * 3%); }
 
   /* 5 · cada red social entra girando, una tras otra */
-  .hz-redes li { animation: hz-red-entra ease-out both; animation-timeline: --e5; animation-range: cover calc(30% + var(--i) * 3%) cover calc(42% + var(--i) * 1.5%); }
+  .hz-redes li { animation: hz-red-entra ease-out both; animation-timeline: --e5; animation-duration: auto; animation-range: cover calc(30% + var(--i) * 3%) cover calc(42% + var(--i) * 1.5%); }
 
   /* 5 · el sello llega girando */
-  .hz-sello-cierre { animation: hz-sello ease-out both; animation-timeline: --e5; animation-range: cover 0% cover 45%; }
+  .hz-sello-cierre { animation: hz-sello ease-out both; animation-timeline: --e5; animation-duration: auto; animation-range: cover 0% cover 45%; }
 
   /* Progreso del relato e indicador */
   .hz-progreso { animation: hz-progreso linear both; animation-timeline: --hz; animation-range: contain; }
   .hz-indicador a { animation: hz-punto linear both; }
-  .hz-indicador li:nth-child(1) a { animation-timeline: --e1; }
-  .hz-indicador li:nth-child(2) a { animation-timeline: --e2; }
-  .hz-indicador li:nth-child(3) a { animation-timeline: --e3; }
-  .hz-indicador li:nth-child(4) a { animation-timeline: --e4; }
-  .hz-indicador li:nth-child(5) a { animation-timeline: --e5; }
+  .hz-indicador li:nth-child(1) a { animation-timeline: --e1; animation-duration: auto; }
+  .hz-indicador li:nth-child(2) a { animation-timeline: --e2; animation-duration: auto; }
+  .hz-indicador li:nth-child(3) a { animation-timeline: --e3; animation-duration: auto; }
+  .hz-indicador li:nth-child(4) a { animation-timeline: --e4; animation-duration: auto; }
+  .hz-indicador li:nth-child(5) a { animation-timeline: --e5; animation-duration: auto; }
 }
 
 /* Misma lógica del original: entra reducida y desenfocada, nítida al 50 %, sale ampliándose */
