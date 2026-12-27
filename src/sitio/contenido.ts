@@ -102,20 +102,19 @@ export const SITIO = {
   // Datos de contacto: deja '' lo que no tengan; no se mostrará.
   contacto: {
     correo: 'sigtrasaludln@gmail.com',
-    whatsapp: '51939282035', // WhatsApp principal (Secretaría General). Solo números, con código de país.
+    whatsapp: '51927996883', // WhatsApp principal (Secretaría General). Solo números, con código de país.
     facebook: '',       // enlace completo
-    direccion: 'Carlos Moore Mz F Lote 06 – Collique – Comas – Lima',
+    direccion: 'Cal. 7 Mz P5 Lte 31 – Urb. Pro (2da) – Los Olivos – Lima',
     // Lo que se busca en Google Maps (mapa de fondo y botón «Cómo llegar»). Si tienen las coordenadas
     // exactas del local, pueden ponerlas aquí, por ejemplo: '-11.9234,-77.0412'
-    mapa: 'Carlos Moore Mz F Lote 06, Collique, Comas, Lima, Perú',
+    mapa: 'Calle 7 Mz P5 Lote 31, Urbanización Pro Segunda Etapa, Los Olivos, Lima, Perú',
     horario: 'Lunes a viernes de 9:00 a. m. a 4:00 p. m.',
     // Para el aviso «Abierto ahora / Cerrado» (hora de Lima). Días: 1 = lunes … 7 = domingo.
     atencion: { dias: [1, 2, 3, 4, 5], desde: 9, hasta: 16 },
     // Teléfonos de la Junta Directiva (tarjeta «Llámanos»). Solo números de 9 cifras.
     telefonos: [
-      { iniciales: 'SG', cargo: 'Sec. General', numero: '939282035' },
-      { iniciales: 'SO', cargo: 'Sec. de Organización', numero: '993911915' },
-      { iniciales: 'SD', cargo: 'Sec. de Defensa', numero: '927996883' },
+      { iniciales: 'SG', cargo: 'Sec. General', numero: '927996883' },
+      { iniciales: 'SSG', cargo: 'Sub Sec. General', numero: '950043797' },
     ],
   },
   // Redes sociales del sindicato (enlace completo). Se muestran al final de «Nuestra historia».
