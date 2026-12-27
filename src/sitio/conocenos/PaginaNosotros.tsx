@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import HistoriaRelato from '../relato/HistoriaRelato'
 import SeccionConvenios from '../SeccionConvenios'
 import ConstanciaJunta from '../junta/ConstanciaJunta'
-import { fechaJunta, iniciales, nombrePropio, useJunta } from '../junta/datos'
+import { iniciales, nombrePropio, useJunta } from '../junta/datos'
 import { prefiereQuieto } from '../sello/datos'
 import { DISENO_WEB, extraDe } from './equipo'
 import './conocenos.css'
@@ -122,8 +122,7 @@ function Equipo() {
         <p className="cn-ceja">Organización</p>
         <h2 id="t-equipo" className="cn-titulo">Nuestro equipo</h2>
         <p className="cn-intro">
-          La Junta Directiva elegida por los afiliados representa al sindicato ante la DIRIS Lima Norte y defiende nuestros derechos día a día.
-          {j?.periodo && <> Periodo <b>{j.periodo}</b>{j.vigenciaHasta && <>, vigente hasta el {fechaJunta(j.vigenciaHasta)}</>}.</>}
+          Representa al sindicato ante la DIRIS LIMA NORTE y otras entidades del ESTADO, promoviendo la defensa de nuestros derechos y mejores condiciones laborales día a día.
         </p>
 
         {junta.isLoading && <p className="cn-nota">Cargando…</p>}
