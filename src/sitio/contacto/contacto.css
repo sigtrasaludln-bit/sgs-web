@@ -44,8 +44,8 @@
 .ct-sec { border: 1px solid rgb(11 77 162 / 0.35); color: var(--color-marca-700); background: #fff; }
 .ct-sec:hover { background: var(--color-marca-50); }
 [data-modo=noche] .ct-sec { background: transparent; color: #e6eef8; border-color: rgb(255 255 255 / 0.25); }
-.ct-wa { background: #25d366; color: #062b14; }
-.ct-wa:hover { background: #3ee07a; }
+.ct-wa { background: #25d366; color: #fff; }
+.ct-wa:hover { background: #1ebe5a; }
 .ct-solo { width: 44px; padding: 0; justify-content: center; }
 
 /* Visítanos: mapa de Google detrás del texto */
@@ -102,8 +102,9 @@
 .ct-mini svg { width: 18px; height: 18px; }
 .ct-tel { background: rgb(29 122 214 / 0.12); color: var(--color-marca-700); }
 [data-modo=noche] .ct-tel { color: #7db8f2; }
-.ct-w { background: rgb(37 211 102 / 0.15); color: #128c4a; }
-[data-modo=noche] .ct-w { color: #4ae38a; }
+.ct-w { background: #25d366; color: #fff; }
+.ct-w:hover { background: #1ebe5a; }
+[data-modo=noche] .ct-w { background: #25d366; color: #fff; }
 
 /* Escríbenos */
 .ct-correo {

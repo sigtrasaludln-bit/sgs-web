@@ -399,7 +399,7 @@ html:has(.hz) { scroll-snap-type: y proximity; }
 .hz-red-instagram { --hz-red-color: #e1306c; --hz-red-fondo: radial-gradient(circle at 30% 110%, #fdc468, #df4996 55%, #6559ca); }
 .hz-red-tiktok { --hz-red-color: #25f4ee; --hz-red-fondo: #000; }
 .hz-red-youtube { --hz-red-color: #ff0000; --hz-red-fondo: #ff0000; }
-.hz-red-whatsapp { --hz-red-color: #25d366; --hz-red-fondo: #25d366; }
+.hz-red-whatsapp { --hz-red-color: #25d366; --hz-red-fondo: #25d366; background: #25d366; border-color: #25d366; }
 
 .hz-red:hover,
 .hz-red:focus-visible {
