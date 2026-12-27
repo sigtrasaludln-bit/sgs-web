@@ -33,7 +33,7 @@ export type ConsultaResponse = {
 export const consultarAfiliado = (datos: ConsultaRequest) =>
   api<ConsultaResponse>('/api/publico/consulta', { method: 'POST', body: datos, token: '' })
 
-export const TIPOS_DOC: Record<string, string> = { ACTA: 'Acta', RESOLUCION: 'Resolución', CONVENIO: 'Convenio', OFICIO: 'Oficio', INFORME: 'Informe', OTRO: 'Documento' }
+export const TIPOS_DOC: Record<string, string> = { ACTA: 'Acta', RESOLUCION: 'Resolución sindical', CONVENIO: 'Convenio', OFICIO: 'Oficio', OFICIO_CIRCULAR: 'Oficio circular', INFORME: 'Informe', OTRO: 'Documento' }
 
 export function fechaLarga(iso: string): string {
   const d = iso.length === 10 ? new Date(`${iso}T12:00:00`) : new Date(iso)
