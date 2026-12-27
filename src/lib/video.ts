@@ -26,6 +26,16 @@ export function leerVideo(url: string | null | undefined): Video | null {
   return null
 }
 
+/**
+ * Dirección del reproductor al ponerlo en marcha. silencio: los navegadores solo permiten que un video arranque solo
+ * si empieza sin sonido; la persona lo activa con el botón de volumen del reproductor.
+ */
+export function urlReproductor(video: Video, silencio: boolean): string {
+  if (video.tipo === 'youtube') return `${video.embed}&autoplay=1&playsinline=1${silencio ? '&mute=1' : ''}`
+  // El reproductor de TikTok (player/v1) acepta autoplay; el de embed/v2 solo arranca al tocarlo
+  return silencio ? `https://www.tiktok.com/player/v1/${video.id}?autoplay=1&rel=0` : `${video.embed}?autoplay=1`
+}
+
 /** Mensaje para el panel mientras se escribe el enlace (null si está bien o vacío). */
 export function problemaDeVideo(url: string): string | null {
   const u = url.trim()

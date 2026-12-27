@@ -236,7 +236,7 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
             <div className="grid gap-2 sm:grid-cols-2">
               {([
                 ['IMAGEN', '🖼 La imagen', 'La imagen arriba y el video debajo. En la portada se ve la imagen.'],
-                ['VIDEO', '▶ El video', 'El video arriba. En la portada se reproduce dentro de la tarjeta, sin entrar al comunicado.'],
+                ['VIDEO', '▶ El video', 'El video arriba y arranca solo, sin sonido, en el comunicado y en la tarjeta de la portada.'],
               ] as const).map(([valor, nombre, detalle]) => (
                 <label key={valor} className={`flex cursor-pointer gap-2 rounded-lg bg-white p-3 text-sm ring-1 ${destacar === valor ? 'ring-2 ring-marca-600' : 'ring-slate-300 hover:bg-slate-50'}`}>
                   <input type="radio" name="destacar" value={valor} checked={destacar === valor} onChange={() => setDestacar(valor)} className="mt-0.5 accent-marca-700" />
