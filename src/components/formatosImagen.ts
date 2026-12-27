@@ -25,3 +25,6 @@ export function pesoLegible(bytes: number): string {
 
 /** Foto de fondo de las tarjetas de «¿Por qué afiliarme?»: 16:9, 1200 × 675, JPEG 85 %. */
 export const FORMATO_FONDO_BENEFICIO: FormatoImagen = { forma: 'rect', aspecto: 16 / 9, ancho: 1200, alto: 675, calidad: 0.85 }
+
+/** Foto de cada integrante en «Nuestro equipo» (/nosotros): vertical 4:5, 480 × 600, JPEG 85 %. */
+export const FORMATO_FOTO_EQUIPO: FormatoImagen = { forma: 'rect', aspecto: 4 / 5, ancho: 480, alto: 600, calidad: 0.85 }

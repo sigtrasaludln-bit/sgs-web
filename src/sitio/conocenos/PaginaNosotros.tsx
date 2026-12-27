@@ -5,7 +5,7 @@ import SeccionConvenios from '../SeccionConvenios'
 import ConstanciaJunta from '../junta/ConstanciaJunta'
 import { iniciales, nombrePropio, useJunta } from '../junta/datos'
 import { prefiereQuieto } from '../sello/datos'
-import { DISENO_WEB, extraDe } from './equipo'
+import { DISENO_WEB } from './equipo'
 import './conocenos.css'
 
 /*
@@ -132,22 +132,22 @@ function Equipo() {
           <>
             {/* Secretaría General: tarjeta principal */}
             <article className="cn-principal">
-              <Retrato foto={extraDe(primero.cargo).foto} nombre={primero.nombre} grande />
+              <Retrato foto={primero.foto ?? undefined} nombre={primero.nombre} grande />
               <div>
                 <small>{primero.cargo}</small>
                 <h3>{nombrePropio(primero.nombre ?? '')}</h3>
-                {extraDe(primero.cargo).profesion && <p>{extraDe(primero.cargo).profesion}</p>}
-                {extraDe(primero.cargo).whatsapp && <BotonWa numero={extraDe(primero.cargo).whatsapp!} quien={primero.cargo} />}
+                {primero.profesion && <p>{primero.profesion}</p>}
+                {primero.whatsapp && <BotonWa numero={primero.whatsapp} quien={primero.cargo} />}
               </div>
             </article>
 
             {/* El resto del equipo: tarjetas con la foto que se eleva al pasar el mouse */}
             <div className="eq-rejilla">
-              {resto.map((c, i) => {
-                const x = extraDe(c.cargo)
-                return <TarjetaIntegrante key={c.cargo} n={i + 2} etiqueta={c.cargo} nombre={nombrePropio(c.nombre ?? '')} iniciales={iniciales(c.nombre)}
-                  foto={x.foto} profesion={x.profesion} whatsapp={x.whatsapp} pie={j?.periodo ? `Junta ${j.periodo}` : 'Junta Directiva'} />
-              })}
+              {/* Foto, profesión y WhatsApp: solo lo que cada persona autorizó (se edita en el panel, Web: Junta Directiva) */}
+              {resto.map((c, i) => (
+                <TarjetaIntegrante key={c.cargo} n={i + 2} etiqueta={c.cargo} nombre={nombrePropio(c.nombre ?? '')} iniciales={iniciales(c.nombre)}
+                  foto={c.foto ?? undefined} profesion={c.profesion ?? undefined} whatsapp={c.whatsapp ?? undefined} pie={j?.periodo ? `Junta ${j.periodo}` : 'Junta Directiva'} />
+              ))}
               <TarjetaIntegrante disenador etiqueta={DISENO_WEB.etiqueta} nombre={DISENO_WEB.nombre} iniciales="ER" foto={DISENO_WEB.foto}
                 profesion={DISENO_WEB.profesion} whatsapp={DISENO_WEB.whatsapp} pie="Creó esta web" />
             </div>
