@@ -58,7 +58,7 @@ function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLE
       {c.fijado && <span className="mt-4 self-start rounded-full bg-oro-500 px-2.5 py-0.5 text-[11px] font-bold text-marca-900">Importante</span>}
       <h3 className="tc-titulo"><Link to={`/comunicados/${c.id}`} className="tc-enlace">{c.titulo}</Link></h3>
       {c.resumen && <div className="tc-resumen"><p>{c.resumen}</p></div>}
-      {videoAqui ? <VideoComunicado video={videoAqui} titulo={c.titulo} compacto /> : (
+      {videoAqui ? <VideoComunicado video={videoAqui} titulo={c.titulo} compacto autoplay={c.destacar === 'VIDEO'} /> : (
         <div className="tc-img" aria-hidden>
           {imagen
             ? <img src={imagen} alt="" loading="lazy" />
