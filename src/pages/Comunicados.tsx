@@ -233,16 +233,32 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
           <fieldset className="mt-3 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
             <legend className="sr-only">¿Qué se ve primero?</legend>
             <p className="mb-2 text-sm font-medium text-slate-700">¿Qué se ve primero?</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3">
               {([
-                ['IMAGEN', '🖼 La imagen', 'La imagen arriba y el video debajo. En la portada se ve la imagen.'],
-                ['VIDEO', '▶ El video', 'El video arriba y arranca solo, sin sonido, en el comunicado y en la tarjeta de la portada.'],
-              ] as const).map(([valor, nombre, detalle]) => (
-                <label key={valor} className={`flex cursor-pointer gap-2 rounded-lg bg-white p-3 text-sm ring-1 ${destacar === valor ? 'ring-2 ring-marca-600' : 'ring-slate-300 hover:bg-slate-50'}`}>
-                  <input type="radio" name="destacar" value={valor} checked={destacar === valor} onChange={() => setDestacar(valor)} className="mt-0.5 accent-marca-700" />
-                  <span><b className="block font-semibold text-slate-800">{nombre}</b><span className="text-xs text-slate-500">{detalle}</span></span>
-                </label>
-              ))}
+                ['IMAGEN', 'La imagen', 'Imagen arriba, video debajo'],
+                ['VIDEO', 'El video', 'Arranca solo, sin sonido'],
+              ] as const).map(([valor, nombre, detalle]) => {
+                const elegido = destacar === valor
+                return (
+                  <label key={valor}
+                    className={`relative cursor-pointer rounded-xl p-2.5 text-left transition ${elegido ? 'bg-marca-50 ring-2 ring-marca-700' : 'bg-white ring-1 ring-slate-300 hover:bg-slate-50'}`}>
+                    <input type="radio" name="destacar" value={valor} checked={elegido} onChange={() => setDestacar(valor)} className="peer sr-only" />
+                    {elegido && (
+                      <span aria-hidden className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-marca-700 text-white">
+                        <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5 9-10" /></svg>
+                      </span>
+                    )}
+                    <span aria-hidden className={`mb-2 flex h-16 items-center justify-center rounded-lg ${elegido ? 'bg-white text-marca-700' : 'bg-slate-100 text-slate-400'}`}>
+                      {valor === 'IMAGEN'
+                        ? <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-9 8" /></svg>
+                        : <svg viewBox="0 0 24 24" className="size-7" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>}
+                    </span>
+                    <span className={`block text-sm font-semibold ${elegido ? 'text-marca-900' : 'text-slate-800'}`}>{nombre}</span>
+                    <span className="block text-xs text-slate-500">{detalle}</span>
+                    <span className="pointer-events-none absolute inset-0 rounded-xl peer-focus-visible:ring-2 peer-focus-visible:ring-oro-500 peer-focus-visible:ring-offset-2" />
+                  </label>
+                )
+              })}
             </div>
             {!existente?.tieneImagen && !imagen.archivo && (
               <p className="mt-2 text-xs text-slate-500">Este comunicado no tiene imagen: el video se verá primero en todo caso.</p>
