@@ -292,26 +292,30 @@
 .hr .pie { margin-top: 1.5rem; font-size: 0.8rem; font-weight: 400; color: var(--suave); }
 .hr .pie a { color: var(--oro-claro); }
 @supports (animation-timeline: view()) {
+  /* animation-duration: auto va explícito en cada regla: al compilar, el minificador convierte el atajo «animation:»
+     en duración 0s y entonces la animación salta de golpe en vez de seguir el scroll */
   .hr :is(h1, h2) { position: fixed; top: 50%; left: 50%; translate: -50% -50%; pointer-events: none; }
   /* En el sitio hay contenido antes de esta escena (la presentación de «Nosotros»): el título fijo aparece recién
      cuando su sección ya cubre casi toda la pantalla, para no dibujarse encima de lo anterior */
-  .hr h1 span:first-of-type { animation: hr-aparece both linear, hr-fade-away both linear; animation-timeline: --section; animation-range: entry 78% entry 100%, exit 15% exit 45%; }
+  .hr h1 span:first-of-type { animation: hr-aparece both linear, hr-fade-away both linear; animation-timeline: --section; animation-duration: auto; animation-range: entry 78% entry 100%, exit 18% exit 42%; }
   .hr h1 span:last-of-type {
-    animation: hr-aparece both linear, hr-scale-up both cubic-bezier(.1, .7, .9, 1.3), hr-fade-away both linear;
-    animation-timeline: --section;
-    animation-range: entry 78% entry 100%, exit 0% exit 45%, exit 15% exit 45%;   /* se va antes de que suba la sección siguiente */
+    /* Crece de forma continua y pareja con el scroll: empieza algo pequeña al aparecer y llega a su tamaño mayor
+       justo cuando se desvanece, antes de que suba la sección siguiente */
+    animation: hr-aparece both linear, hr-crece both linear, hr-fade-away both linear;
+    animation-timeline: --section; animation-duration: auto;
+    animation-range: entry 78% entry 100%, entry 78% exit 48%, exit 22% exit 46%;
   }
-  .hr .pista { animation: hr-fade-away both linear; animation-timeline: --section; animation-range: exit 0% exit 30%; }
+  .hr .pista { animation: hr-fade-away both linear; animation-timeline: --section; animation-duration: auto; animation-range: exit 0% exit 30%; }
   .hr h2 {
     animation: hr-grow both ease-in, hr-fade-away both linear;
-    animation-timeline: --section;
+    animation-timeline: --section; animation-duration: auto;
     animation-range: exit-crossing -10% exit-crossing 10%, exit 0% exit 50%;
   }
-  .hr .latido { animation: hr-fade-away both linear; animation-timeline: --section; animation-range: exit 0% exit 45%; }
+  .hr .latido { animation: hr-fade-away both linear; animation-timeline: --section; animation-duration: auto; animation-range: exit 0% exit 45%; }
   .hr video {
     opacity: 0;
     animation: hr-fade-in both linear, hr-fade-out both linear;
-    animation-timeline: --section;
+    animation-timeline: --section; animation-duration: auto;
     animation-range: entry 10% entry 15%, exit 10% exit 15%;
   }
   .hr .relato span { opacity: 0.15; animation: hr-highlight both ease-in-out; animation-timeline: view(); }
@@ -319,17 +323,17 @@
   .hr .relato span:nth-of-type(2) { animation-range: cover 30% cover 60%; }
   .hr .relato span:nth-of-type(3) { animation-range: cover 45% cover 85%; }
   .hr .relato span:nth-of-type(4) { animation-range: cover 75% cover 120%; }
-  .hr .fija > .section__content { animation: hr-escena-entra both ease-out, hr-escena-sale both ease-in; animation-timeline: --section; animation-range: entry 30% contain 5%, contain 92% exit 30%; }
-  .hr .voz-texto > * { opacity: 0.15; animation: hr-highlight-fijo both ease-out; animation-timeline: --section; }
+  .hr .fija > .section__content { animation: hr-escena-entra both ease-out, hr-escena-sale both ease-in; animation-timeline: --section; animation-duration: auto; animation-range: entry 30% contain 5%, contain 92% exit 30%; }
+  .hr .voz-texto > * { opacity: 0.15; animation: hr-highlight-fijo both ease-out; animation-timeline: --section; animation-duration: auto; }
   .hr .voz-texto > :nth-child(1) { animation-range: contain 0% contain 10%; }
   .hr .voz-texto > :nth-child(2) { animation-range: contain 8% contain 30%; }
   .hr .voz-texto > :nth-child(3) { animation-range: contain 30% contain 55%; }
-  .hr .voz-sello { animation: hr-sello-acerca both ease-out; animation-timeline: --section; animation-range: entry 40% contain 35%; }
-  .hr .gigante { animation: hr-gigante both linear; animation-timeline: --section; animation-range: entry 50% exit 50%; }
-  .hr .mision-texto { opacity: 0.15; animation: hr-highlight-fijo both ease-out; animation-timeline: --section; animation-range: contain 2% contain 25%; }
-  .hr .valores li { opacity: 0.15; animation: hr-valor-enciende both ease-out; animation-timeline: --section; animation-range: contain calc(25% + var(--i) * 9%) contain calc(33% + var(--i) * 9%); }
-  .hr .suelo { animation: hr-avanza both linear; animation-timeline: --section; animation-range: entry 0% exit 100%; }
-  .hr .rumbo li { animation: hr-desde-horizonte both ease-out; animation-timeline: --section; animation-range: contain calc(8% + var(--i) * 13%) contain calc(20% + var(--i) * 13%); }
+  .hr .voz-sello { animation: hr-sello-acerca both ease-out; animation-timeline: --section; animation-duration: auto; animation-range: entry 40% contain 35%; }
+  .hr .gigante { animation: hr-gigante both linear; animation-timeline: --section; animation-duration: auto; animation-range: entry 50% exit 50%; }
+  .hr .mision-texto { opacity: 0.15; animation: hr-highlight-fijo both ease-out; animation-timeline: --section; animation-duration: auto; animation-range: contain 2% contain 25%; }
+  .hr .valores li { opacity: 0.15; animation: hr-valor-enciende both ease-out; animation-timeline: --section; animation-duration: auto; animation-range: contain calc(25% + var(--i) * 9%) contain calc(33% + var(--i) * 9%); }
+  .hr .suelo { animation: hr-avanza both linear; animation-timeline: --section; animation-duration: auto; animation-range: entry 0% exit 100%; }
+  .hr .rumbo li { animation: hr-desde-horizonte both ease-out; animation-timeline: --section; animation-duration: auto; animation-range: contain calc(8% + var(--i) * 13%) contain calc(20% + var(--i) * 13%); }
   .hr .s-gracias :is(footer, .frases li, .frase-final, .redes-texto, .pie) { animation: hr-sube both ease-out; animation-timeline: view(); animation-range: entry 10% cover 30%; }
   .hr .redes li { animation: hr-red-entra both ease-out; animation-timeline: view(); animation-range: entry calc(20% + var(--i) * 10%) cover calc(30% + var(--i) * 4%); }
 }
@@ -339,6 +343,7 @@
 @keyframes hr-highlight { 50% { opacity: 1; } }
 @keyframes hr-highlight-fijo { to { opacity: 1; } }
 @keyframes hr-scale-up { to { scale: 1.5; } }
+@keyframes hr-crece { from { scale: 0.7; } to { scale: 1.45; } }
 @keyframes hr-grow { 0% { scale: 0.5; opacity: 0; } }
 @keyframes hr-fade-away { 100% { opacity: 0; } }
 @keyframes hr-escena-entra { from { scale: 0.4; opacity: 0; filter: blur(1.5rem); } }
