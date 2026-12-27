@@ -905,6 +905,12 @@ a.pa-fila { cursor: pointer; }
 .pa-chips span { font-size: 11px; font-weight: 700; color: var(--color-marca-800); background: var(--color-marca-50); border: 1px solid var(--color-marca-100); border-radius: 999px; padding: 3px 9px; }
 [data-modo="noche"] .pa-chips span { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15); color: #e6eef8; }
 
+/* Botones de WhatsApp: siempre con el verde de la aplicación y el texto/ícono en blanco */
+.boton-wa { background-color: #25d366 !important; background-image: none !important; color: #fff !important; border-color: #25d366 !important; }
+.boton-wa:hover { background-color: #1ebe5a !important; }
+.icono-wa { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #25d366; color: #fff; vertical-align: -6px; margin-right: 6px; }
+.icono-wa svg { width: 14px; height: 14px; }
+
 /* Aviso bajo los pasos: quien viene de otro sindicato renuncia primero */
 .pa-otro { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; padding: 16px 18px; border-radius: 14px; background: #fff8e6; border: 1px solid #f2d58a; }
 .pa-otro-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-oro-500); color: var(--color-marca-900); font-size: 22px; font-weight: 800; }

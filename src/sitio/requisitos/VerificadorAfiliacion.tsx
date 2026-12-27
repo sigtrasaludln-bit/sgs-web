@@ -107,7 +107,7 @@ function Cifra({ total, quieto }: { total: number; quieto: boolean }) {
 
 function Contactar() {
   const { whatsapp, correo } = SITIO.contacto
-  if (whatsapp) return <a className="va-btn pri" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent('Hola, tengo una consulta sobre la afiliación al sindicato.')}`} target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>
+  if (whatsapp) return <a className="va-btn pri boton-wa" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent('Hola, tengo una consulta sobre la afiliación al sindicato.')}`} target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>
   if (correo) return <a className="va-btn pri" href={`mailto:${correo}?subject=${encodeURIComponent('Consulta sobre la afiliación')}`}>Escríbenos por correo</a>
   return <p className="va-nota">Acércate a la Secretaría General o al delegado de tu establecimiento.</p>
 }

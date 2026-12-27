@@ -279,7 +279,7 @@
 .hr .red-instagram { --red-color: #e1306c; --red-fondo: radial-gradient(circle at 30% 110%, #fdc468, #df4996 55%, #6559ca); }
 .hr .red-tiktok { --red-color: #25f4ee; --red-fondo: #000; }
 .hr .red-youtube { --red-color: #ff0000; --red-fondo: #ff0000; }
-.hr .red-whatsapp { --red-color: #25d366; --red-fondo: #25d366; }
+.hr .red-whatsapp { --red-color: #25d366; --red-fondo: #25d366; background: #25d366; border-color: #25d366; }
 .hr .red:hover, .hr .red:focus-visible { animation-play-state: paused; transform: translateY(-6px) scale(1.12); background: var(--red-fondo); border-color: transparent; box-shadow: 0 14px 28px -10px var(--red-color); }
 .hr .red:hover svg, .hr .red:focus-visible svg { animation: hr-red-sacude 0.6s ease; }
 .hr .red:hover span, .hr .red:focus-visible span { opacity: 1; translate: -50% 0; }

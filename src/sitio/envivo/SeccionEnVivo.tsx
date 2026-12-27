@@ -55,7 +55,7 @@ export default function SeccionEnVivo({ datos, vista = false }: { datos?: Transm
   const principal = actual ?? r.anteriores.find((t) => t.id === elegida) ?? r.anteriores[0]
   const otras = r.anteriores.filter((t) => t.id !== principal.id)
   const accion = (texto: string, href: string, tono: 'oro' | 'oscuro') => (
-    <a className={claseBrillo(tono, true)} href={href} target="_blank" rel="noopener noreferrer" tabIndex={vista ? -1 : undefined}>{texto}</a>
+    <a className={`${claseBrillo(tono, true)} ${href.startsWith('https://wa.me/') ? 'boton-wa' : ''}`} href={href} target="_blank" rel="noopener noreferrer" tabIndex={vista ? -1 : undefined}>{texto}</a>
   )
 
   return (
