@@ -5,6 +5,7 @@
  * muestra su tarjeta abierta debajo. La última fila lleva a la hoja de afiliación.
  */
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { SITIO } from './contenido'
 import { ILUSTRACION_HOJA, ILUSTRACIONES_AFILIACION } from './ilustracionesAfiliacion'
 
@@ -168,6 +169,17 @@ export default function PasosAfiliacion({ quieto }: { quieto: boolean }) {
           )
         })}
       </ul>
+
+      {/* Quien viene de otro sindicato debe renunciar antes (si no, le descuentan dos cuotas) */}
+      <div className="pa-otro">
+        <span className="pa-otro-ico" aria-hidden>⇄</span>
+        <div className="pa-otro-txt">
+          <p className="pa-otro-tit">¿Vienes de otro sindicato?</p>
+          <p>Primero renuncia a tu sindicato actual para que no te descuenten dos cuotas a la vez. Llena el formato, imprímelo y entrégalo en Recursos Humanos de la DIRIS Lima Norte.</p>
+        </div>
+        <Link to="/afiliacion/renuncia" className="pa-otro-btn">Formato de renuncia aquí <span aria-hidden>→</span></Link>
+      </div>
+
       {SITIO.contacto.whatsapp && (
         <p className="mt-6 text-sm text-slate-600 noche:text-[#A9BCD6]">
           ¿Tienes dudas? <a href={`https://wa.me/${SITIO.contacto.whatsapp}?text=${encodeURIComponent('Hola, quiero afiliarme al sindicato.')}`}

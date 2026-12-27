@@ -14,6 +14,50 @@ import './conocenos.css'
  */
 
 
+/** Preguntas frecuentes: la primera (otro sindicato) abierta, con su botón al formato de renuncia. */
+function PreguntasFrecuentes() {
+  const fuerte = (t: string) => <b className="cn-faq-b">{t}</b>
+  return (
+    <section id="preguntas" className="mx-auto max-w-3xl scroll-mt-24 px-4 pt-14" aria-labelledby="t-preguntas">
+      <p className="cn-ceja">Dudas comunes</p>
+      <h2 id="t-preguntas" className="cn-titulo">Preguntas frecuentes</h2>
+      <div className="cn-faq">
+        <details open>
+          <summary>Estoy afiliado a otro sindicato, ¿puedo pasarme a SIGTRASALUD?</summary>
+          <div className="cn-faq-r">
+            <p>Sí, y el trámite es sencillo:</p>
+            <ol>
+              <li>{fuerte('Llena tu formato de renuncia')} en línea: toma unos 2 minutos.</li>
+              <li>{fuerte('Imprímelo, fírmalo y pon tu huella.')} Entrégalo en Recursos Humanos de la DIRIS Lima Norte y guarda una copia con el sello de recibido.</li>
+              <li>{fuerte('Llena tu ficha de afiliación')} y la autorización de descuento de SIGTRASALUD.</li>
+            </ol>
+            <p>Así dejas de aportar a tu sindicato anterior y no te descuentan dos cuotas a la vez.</p>
+            <div className="cn-faq-botones">
+              <Link to="/afiliacion/renuncia" className="cn-btn cn-btn-azul">¿Vienes de otro sindicato? Formato de renuncia aquí</Link>
+              <Link to="/afiliacion/ficha" className="cn-btn cn-btn-borde">Ficha de afiliación</Link>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>¿Quiénes pueden afiliarse?</summary>
+          <div className="cn-faq-r"><p>Los trabajadores nombrados (D.L. 276) y CAS (D.L. 1057) de cualquier establecimiento de salud de la DIRIS Lima Norte. Solo necesitas tu DNI o Carnet de Extranjería.</p></div>
+        </details>
+        <details>
+          <summary>¿Cuánto es el aporte mensual?</summary>
+          <div className="cn-faq-r"><p>S/ 12 al mes, descontados por planilla: S/ 10 de cuota sindical (incluye gastos administrativos) y S/ 2 para el Presente Navideño.</p></div>
+        </details>
+        <details>
+          <summary>¿Cómo reviso mis aportes y mi Presente Navideño?</summary>
+          <div className="cn-faq-r">
+            <p>En «Mi consulta», con tu DNI o Carnet de Extranjería, tu régimen (nombrado o CAS) y los últimos 4 dígitos de tu celular. No necesitas cuenta ni contraseña.</p>
+            <div className="cn-faq-botones"><Link to="/consulta" className="cn-btn cn-btn-borde">Ir a Mi consulta</Link></div>
+          </div>
+        </details>
+      </div>
+    </section>
+  )
+}
+
 /** Baja a la sección del #ancla (también cuando se llega desde otra página). */
 function useBajarAlAncla(listo: boolean) {
   const { hash } = useLocation()
@@ -144,6 +188,7 @@ export default function PaginaNosotros() {
             <Link to="#historia-mision">Misión y visión</Link>
             <Link to="#equipo">Junta Directiva</Link>
             <Link to="#convenios">Convenios</Link>
+            <Link to="#preguntas">Preguntas frecuentes</Link>
           </nav>
         </div>
       </section>
@@ -156,6 +201,9 @@ export default function PaginaNosotros() {
 
       {/* Confederaciones y convenios */}
       <SeccionConvenios />
+
+      {/* Preguntas frecuentes */}
+      <PreguntasFrecuentes />
 
       {/* Invitación */}
       <section className="mx-auto max-w-6xl px-4 pb-4 pt-10">

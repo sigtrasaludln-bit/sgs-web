@@ -142,3 +142,27 @@
 
 @media (prefers-reduced-motion: reduce) { .cn-chips a { transition: none; } }
 
+/* Preguntas frecuentes */
+.cn-faq { margin-top: 18px; display: grid; gap: 10px; }
+.cn-faq details { border-radius: 14px; background: #fff; border: 1px solid rgb(6 30 84 / 0.12); box-shadow: 0 1px 2px rgb(6 30 84 / 0.05); }
+.cn-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; font-size: 16px; font-weight: 700; color: var(--color-marca-900); }
+.cn-faq summary::-webkit-details-marker { display: none; }
+.cn-faq summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-marca-50); color: var(--color-marca-700); font-size: 20px; font-weight: 700; transition: transform 0.2s; }
+.cn-faq details[open] summary::after { transform: rotate(45deg); }
+.cn-faq summary:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: 2px; border-radius: 14px; }
+.cn-faq-r { padding: 0 18px 18px; font-size: 15px; line-height: 1.6; color: #475569; }
+.cn-faq-r p { margin: 0 0 8px; }
+.cn-faq-r ol { margin: 6px 0 12px; padding-left: 24px; list-style: decimal; }
+.cn-faq-r li::marker { font-weight: 800; color: var(--color-oro-500); }
+.cn-faq-r li { margin-bottom: 6px; }
+.cn-faq-b { font-weight: 700; color: var(--color-marca-900); }
+.cn-faq-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.cn-btn-azul { background: var(--color-marca-700); color: #fff; }
+.cn-btn-azul:hover { background: var(--color-marca-800); }
+.cn-btn-borde { background: transparent; color: var(--color-marca-700); border: 1.5px solid var(--color-marca-700); }
+.cn-btn-borde:hover { background: var(--color-marca-50); }
+[data-modo=noche] .cn-faq details { background: #0a2560; border-color: rgb(255 255 255 / 0.12); }
+[data-modo=noche] .cn-faq summary, [data-modo=noche] .cn-faq-b { color: #fff; }
+[data-modo=noche] .cn-faq summary::after { background: rgb(255 255 255 / 0.1); color: #fff; }
+[data-modo=noche] .cn-faq-r { color: #c9d7ea; }
+[data-modo=noche] .cn-btn-borde { color: #7db8f2; border-color: #7db8f2; }
