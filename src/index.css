@@ -538,6 +538,9 @@ html[data-intro] .portada-texto [data-h] { opacity: 0; transform: translateY(18p
 @keyframes doc-gira { to { transform: rotate(360deg); } }
 .doc-late { animation: doc-late 4s ease-in-out infinite; }
 @keyframes doc-late { 50% { opacity: .35; } }
+/* Onda de puntos (ROSSP): cada columna sube y baja con un desfase, así la ola recorre la ilustración */
+.doc-ola { animation: doc-ola 4s ease-in-out infinite; }
+@keyframes doc-ola { 0%, 100% { transform: translateY(-7px); } 50% { transform: translateY(7px); } }
 @media (min-width: 860px) {
   .doc-fila { flex-direction: row; gap: 20px; }
   .doc-tarjeta { flex: var(--g) 1 0; height: 300px; padding: 34px 32px; }
@@ -550,7 +553,7 @@ html[data-intro] .portada-texto [data-h] { opacity: 0; transform: translateY(18p
   .doc-fila .doc-tarjeta:hover .doc-arte { opacity: 1; transform: scale(1.08); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .doc-gira, .doc-late { animation: none; }
+  .doc-gira, .doc-late, .doc-ola { animation: none; }
   .doc-tarjeta, .doc-arte { transition: none; }
 }
 
