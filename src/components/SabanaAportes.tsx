@@ -15,13 +15,15 @@ type EnMes = 'todos' | 'con' | 'falta' | '12' | '10' | '62' | 'P2.3' | '2.3'
 const EN_MES: [EnMes, string][] = [['todos', 'Todo'], ['con', 'Con aporte'], ['falta', 'Falta registro'], ['12', 'Código 12'], ['10', 'Código 10'], ['62', 'Código 62'], ['P2.3', 'Código P2.3'], ['2.3', 'Código 2.3 (pendiente)']]
 
 const MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic']
+/** Color de cada mes (enero rojo … diciembre marrón): tiñe su columna en la sábana. */
+const COLOR_MES = ['#C0392B', '#D35400', '#B7791F', '#7A9A01', '#0E8C6B', '#0B8BA6', '#2563EB', '#4F46E5', '#7C3AED', '#A21CAF', '#BE185D', '#6B4F3A']
 const MES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre']
 const r2 = (n: number) => Math.round(n * 100) / 100
 
 /** Colores del régimen: Nombrado en azul, CAS en verde (en toda la sábana). */
 const REG = {
-  'DL 276': { corto: 'Nombrado', fila: 'bg-sky-50/70 hover:bg-sky-100/70 noche:bg-sky-950/30', borde: 'border-l-sky-500', pildora: 'bg-sky-600 text-white', texto: 'text-sky-800' },
-  'DL 1057': { corto: 'CAS', fila: 'bg-lime-50/70 hover:bg-lime-100/70 noche:bg-lime-950/30', borde: 'border-l-lime-600', pildora: 'bg-lime-600 text-white', texto: 'text-lime-800' },
+  'DL 276': { corto: 'Nombrado', fila: 'hover:bg-sky-50 noche:hover:bg-sky-950/40', borde: 'border-l-sky-500', pildora: 'bg-sky-600 text-white', texto: 'text-sky-800' },
+  'DL 1057': { corto: 'CAS', fila: 'hover:bg-lime-50 noche:hover:bg-lime-950/40', borde: 'border-l-lime-600', pildora: 'bg-lime-600 text-white', texto: 'text-lime-800' },
 } as const
 
 /** Colores de cada código (neutros, para no confundirse con los del régimen). */
@@ -67,7 +69,9 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
   const vis = filas.filter((f) => (regimen === 'todos' || f.regimen === regimen) && (!establecimiento || f.establecimiento === establecimiento)
     && (!revisar || pendiente(f)) && cumpleMes(f) && (!t || f.nombre.toLowerCase().includes(t) || f.dni.includes(t)))
   const elegirMes = (m: number) => { setMes((x) => (x === m ? 0 : m)); if (!m) setEnMes('todos') }
-  const resalta = (i: number) => (mes === i + 1 ? 'bg-amber-100/70' : '')
+  // Columna del mes: tinte suave de su color; con un mes elegido, las demás se atenúan
+  const resalta = (i: number) => (mes && mes !== i + 1 ? 'opacity-30' : '')
+  const tinte = (i: number, fuerza = '14') => ({ backgroundColor: `${COLOR_MES[i]}${mes === i + 1 ? '2E' : fuerza}` })
 
   const totales = (lista: Fila[]) => MES.map((_, i) => ({
     cantidad: lista.filter((f) => f.meses[i]).length,
@@ -93,13 +97,15 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
           {establecimientos.map((e) => <option key={e} value={e}>{e}</option>)}
         </select>
         <select aria-label="Mes" value={mes} onChange={(e) => elegirMes(Number(e.target.value))}
-          className={`rounded-lg border-0 py-1 pl-2 pr-8 text-xs font-semibold ring-1 ring-inset focus:ring-2 focus:ring-marca-600 ${mes ? 'bg-amber-50 text-amber-900 ring-amber-400' : 'ring-slate-300'}`}>
+          className="rounded-lg border-0 py-1 pl-2 pr-8 text-xs font-semibold ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600"
+          style={mes ? { backgroundColor: `${COLOR_MES[mes - 1]}1A`, boxShadow: `inset 0 0 0 1px ${COLOR_MES[mes - 1]}` } : undefined}>
           <option value={0}>Todos los meses</option>
           {MES_LARGO.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
         </select>
         {mes > 0 && (
           <select aria-label={`Qué ver en ${MES_LARGO[mes - 1]}`} value={enMes} onChange={(e) => setEnMes(e.target.value as EnMes)}
-            className="rounded-lg border-0 bg-amber-50 py-1 pl-2 pr-8 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-400 focus:ring-2 focus:ring-marca-600">
+            className="rounded-lg border-0 py-1 pl-2 pr-8 text-xs font-semibold ring-1 ring-inset focus:ring-2 focus:ring-marca-600"
+            style={{ backgroundColor: `${COLOR_MES[mes - 1]}1A`, boxShadow: `inset 0 0 0 1px ${COLOR_MES[mes - 1]}` }}>
             {EN_MES.map(([v, tx]) => <option key={v} value={v}>{MES_LARGO[mes - 1]}: {tx}</option>)}
           </select>
         )}
@@ -108,7 +114,7 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
       </div>
 
       {mes > 0 && datos.data && (
-        <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+        <p className="mb-3 rounded-lg px-3 py-2 text-sm text-slate-800 ring-1 ring-slate-200" style={{ backgroundColor: `${COLOR_MES[mes - 1]}1A`, borderLeft: `4px solid ${COLOR_MES[mes - 1]}` }}>
           <b>{MES_LARGO[mes - 1]} {anio}</b>{enMes !== 'todos' && <> · {EN_MES.find(([v]) => v === enMes)?.[1].toLowerCase()}</>}: <b>{vis.length}</b> {vis.length === 1 ? 'afiliado' : 'afiliados'}
           {' · '}{enSoles(r2(vis.reduce((s, f) => s + monto(f.meses[mes - 1]), 0)))} en el mes
           {' '}<button type="button" className="ml-2 font-medium underline" onClick={() => elegirMes(0)}>Quitar filtro de mes</button>
@@ -122,9 +128,10 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
                 <th className="sticky left-0 z-20 bg-white px-4 py-2 text-left">Afiliado</th>
                 <th className="px-1 py-2">Régimen</th>
                 {MES.map((m, i) => (
-                  <th key={m} className={`px-0.5 py-1 text-center ${resalta(i)}`}>
+                  <th key={m} className={`px-0.5 py-1 text-center ${resalta(i)}`} style={tinte(i, '24')}>
                     <button type="button" onClick={() => elegirMes(i + 1)} aria-pressed={mes === i + 1} title={`Filtrar por ${MES_LARGO[i].toLowerCase()}`}
-                      className={`rounded px-1.5 py-1 uppercase hover:bg-slate-100 ${mes === i + 1 ? 'font-bold text-amber-900' : ''}`}>{m}</button>
+                      className={`min-w-10 rounded-md px-1.5 py-1 font-bold uppercase text-white shadow-sm transition hover:brightness-110 ${mes === i + 1 ? 'ring-2 ring-slate-900 ring-offset-1' : ''}`}
+                      style={{ backgroundColor: COLOR_MES[i] }}>{m}</button>
                   </th>
                 ))}
                 <th className="px-3 py-2 text-right">Total</th>
@@ -136,13 +143,13 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
                 return (
                   <tr key={f.id} tabIndex={0} onClick={() => alElegir(f)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alElegir(f) } }}
                     className={`cursor-pointer ${c.fila} focus:outline-2 focus:outline-marca-600`} title="Abrir su ficha de aportes">
-                    <td className={`sticky left-0 max-w-56 border-b border-l-4 border-b-white bg-inherit px-3 py-1.5 ${c.borde}`}>
-                      <span className="block truncate font-semibold text-slate-800">{f.nombre}{f.estado !== 'ACTIVO' && <span className="ml-1 font-normal text-red-600">(desafiliado)</span>}</span>
+                    <td className={`sticky left-0 max-w-56 border-b border-l-4 border-b-slate-100 bg-white px-3 py-1.5 noche:bg-[#0b1d4a] ${c.borde}`}>
+                      <span className={`block truncate font-semibold ${c.texto}`}>{f.nombre}{f.estado !== 'ACTIVO' && <span className="ml-1 font-normal text-red-600">(desafiliado)</span>}</span>
                       <span className="block truncate text-[11px] text-slate-500">{f.dni} · {f.establecimiento}</span>
                     </td>
                     <td className="border-b border-b-white px-1 text-center"><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${c.pildora}`}>{c.corto}</span></td>
                     {f.meses.map((m, i) => (
-                      <td key={i} className={`border-b border-b-white px-0.5 py-1.5 text-center ${resalta(i)}`}>
+                      <td key={i} className={`border-b border-b-white px-0.5 py-1.5 text-center ${resalta(i)}`} style={tinte(i)}>
                         {m ? <span className={`inline-block min-w-8 rounded px-1 py-0.5 font-semibold tabular ${claseCodigo(m)}`}>{m}</span>
                           : i + 1 >= desde(f) && i + 1 <= ultimoMes
                             ? <span className="inline-block min-w-8 rounded bg-red-50 px-1 py-0.5 font-bold text-red-500 ring-1 ring-red-200" title="Falta registro">—</span>
@@ -158,13 +165,13 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
               {porRegimen.map(({ r, tot, n }) => (
                 <tr key={r} className={REG[r].texto}>
                   <td className={`sticky left-0 border-l-4 bg-white px-3 py-1.5 font-semibold ${REG[r].borde}`}>{REG[r].corto} · {n}</td><td />
-                  {tot.map((x, i) => <td key={i} className={`px-0.5 text-center tabular ${resalta(i)}`}>{x.cantidad ? <><b>{Math.round(x.soles).toLocaleString('es-PE')}</b><span className="block text-slate-400">{x.cantidad}</span></> : '—'}</td>)}
+                  {tot.map((x, i) => <td key={i} className={`px-0.5 text-center tabular ${resalta(i)}`} style={tinte(i)}>{x.cantidad ? <><b>{Math.round(x.soles).toLocaleString('es-PE')}</b><span className="block text-slate-400">{x.cantidad}</span></> : '—'}</td>)}
                   <td className="px-3 text-right font-bold tabular">{enSoles(r2(tot.reduce((s, x) => s + x.soles, 0)))}</td>
                 </tr>
               ))}
               <tr className="border-t-2 font-bold text-slate-900">
                 <td className="sticky left-0 border-t-2 border-slate-300 bg-white px-4 py-1.5">Total · {vis.length}</td><td className="border-t-2 border-slate-300" />
-                {general.map((x, i) => <td key={i} className={`border-t-2 border-slate-300 px-0.5 text-center tabular ${resalta(i)}`}>{x.cantidad ? Math.round(x.soles).toLocaleString('es-PE') : '—'}</td>)}
+                {general.map((x, i) => <td key={i} className={`border-t-2 border-slate-300 px-0.5 text-center tabular ${resalta(i)}`} style={tinte(i, '24')}>{x.cantidad ? Math.round(x.soles).toLocaleString('es-PE') : '—'}</td>)}
                 <td className="border-t-2 border-slate-300 px-3 text-right tabular">{enSoles(r2(general.reduce((s, x) => s + x.soles, 0)))}</td>
               </tr>
             </tfoot>
