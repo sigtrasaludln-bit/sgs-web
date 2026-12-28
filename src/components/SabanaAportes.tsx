@@ -15,8 +15,22 @@ type EnMes = 'todos' | 'con' | 'falta' | '12' | '10' | '62' | 'P2.3' | '2.3'
 const EN_MES: [EnMes, string][] = [['todos', 'Todo'], ['con', 'Con aporte'], ['falta', 'Falta registro'], ['12', 'Código 12'], ['10', 'Código 10'], ['62', 'Código 62'], ['P2.3', 'Código P2.3'], ['2.3', 'Código 2.3 (pendiente)']]
 
 const MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic']
-/** Color de cada mes (enero rojo … diciembre marrón): tiñe su columna en la sábana. */
-const COLOR_MES = ['#C0392B', '#D35400', '#B7791F', '#7A9A01', '#0E8C6B', '#0B8BA6', '#2563EB', '#4F46E5', '#7C3AED', '#A21CAF', '#BE185D', '#6B4F3A']
+/**
+ * Paletas de color de los meses (cada usuario elige la suya; se recuerda en este navegador).
+ * claro: el texto del botón del mes va oscuro porque el color es claro. sin: sin tintes (para imprimir).
+ */
+type Paleta = 'arcoiris' | 'pastel' | 'trimestres' | 'institucional' | 'sin'
+const PALETAS: Record<Paleta, { nombre: string; colores: string[]; claro?: (i: number) => boolean; tinte: string }> = {
+  arcoiris: { nombre: 'Arcoíris', tinte: '14', colores: ['#C0392B', '#D35400', '#B7791F', '#7A9A01', '#0E8C6B', '#0B8BA6', '#2563EB', '#4F46E5', '#7C3AED', '#A21CAF', '#BE185D', '#6B4F3A'] },
+  pastel: { nombre: 'Pastel', tinte: '33', claro: () => true, colores: ['#E8A09A', '#F0B67F', '#E9CF7A', '#B9D08A', '#8FCFB6', '#8CCBDA', '#9DB8EE', '#AFA9EC', '#C6A6EE', '#E0A2DD', '#EEA3C2', '#C2AA94'] },
+  trimestres: { nombre: 'Trimestres', tinte: '14', colores: ['#2563EB', '#2563EB', '#2563EB', '#0E8C6B', '#0E8C6B', '#0E8C6B', '#B7791F', '#B7791F', '#B7791F', '#7C3AED', '#7C3AED', '#7C3AED'] },
+  institucional: { nombre: 'Institucional', tinte: '1A', claro: (i) => i < 4, colores: ['#9CC3EE', '#8AB7EA', '#78ABE5', '#669FE0', '#5493DB', '#4287D6', '#3279C9', '#2A6CB8', '#225FA6', '#1A5294', '#134682', '#0B3970'] },
+  sin: { nombre: 'Sin colores', tinte: '00', claro: () => true, colores: Array<string>(12).fill('#F1F5F9') },
+}
+const CLAVE_PALETA = 'sgs.sabana.paleta'
+const paletaGuardada = (): Paleta => {
+  try { const v = localStorage.getItem(CLAVE_PALETA); return v && v in PALETAS ? (v as Paleta) : 'arcoiris' } catch { return 'arcoiris' }
+}
 const MES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre']
 const r2 = (n: number) => Math.round(n * 100) / 100
 
@@ -49,6 +63,10 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
   const [texto, setTexto] = useState('')
   const [mes, setMes] = useState(0) // 0 = todos los meses
   const [enMes, setEnMes] = useState<EnMes>('todos')
+  const [paleta, setPaletaEstado] = useState<Paleta>(paletaGuardada)
+  const setPaleta = (p: Paleta) => { setPaletaEstado(p); try { localStorage.setItem(CLAVE_PALETA, p) } catch { /* sin almacenamiento */ } }
+  const P = PALETAS[paleta]
+  const COLOR_MES = P.colores
 
   const monto = (c: string | null) => (c ? codigos.data?.find((x) => x.codigo === c)?.monto ?? 0 : 0)
   const filas = datos.data ?? []
@@ -71,7 +89,10 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
   const elegirMes = (m: number) => { setMes((x) => (x === m ? 0 : m)); if (!m) setEnMes('todos') }
   // Columna del mes: tinte suave de su color; con un mes elegido, las demás se atenúan
   const resalta = (i: number) => (mes && mes !== i + 1 ? 'opacity-30' : '')
-  const tinte = (i: number, fuerza = '14') => ({ backgroundColor: `${COLOR_MES[i]}${mes === i + 1 ? '2E' : fuerza}` })
+  const tinte = (i: number, fuerza = P.tinte) => (paleta === 'sin'
+    ? (mes === i + 1 ? { backgroundColor: '#F1F5F9' } : {})
+    : { backgroundColor: `${COLOR_MES[i]}${mes === i + 1 ? '2E' : fuerza}` })
+  const textoMes = (i: number) => (P.claro?.(i) ? '#1E293B' : '#FFFFFF')
 
   const totales = (lista: Fila[]) => MES.map((_, i) => ({
     cantidad: lista.filter((f) => f.meses[i]).length,
@@ -98,23 +119,30 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
         </select>
         <select aria-label="Mes" value={mes} onChange={(e) => elegirMes(Number(e.target.value))}
           className="rounded-lg border-0 py-1 pl-2 pr-8 text-xs font-semibold ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600"
-          style={mes ? { backgroundColor: `${COLOR_MES[mes - 1]}1A`, boxShadow: `inset 0 0 0 1px ${COLOR_MES[mes - 1]}` } : undefined}>
+          style={mes && paleta !== 'sin' ? { backgroundColor: `${COLOR_MES[mes - 1]}1A`, boxShadow: `inset 0 0 0 1px ${COLOR_MES[mes - 1]}` } : undefined}>
           <option value={0}>Todos los meses</option>
           {MES_LARGO.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
         </select>
         {mes > 0 && (
           <select aria-label={`Qué ver en ${MES_LARGO[mes - 1]}`} value={enMes} onChange={(e) => setEnMes(e.target.value as EnMes)}
             className="rounded-lg border-0 py-1 pl-2 pr-8 text-xs font-semibold ring-1 ring-inset focus:ring-2 focus:ring-marca-600"
-            style={{ backgroundColor: `${COLOR_MES[mes - 1]}1A`, boxShadow: `inset 0 0 0 1px ${COLOR_MES[mes - 1]}` }}>
+            style={paleta !== 'sin' ? { backgroundColor: `${COLOR_MES[mes - 1]}1A`, boxShadow: `inset 0 0 0 1px ${COLOR_MES[mes - 1]}` } : undefined}>
             {EN_MES.map(([v, tx]) => <option key={v} value={v}>{MES_LARGO[mes - 1]}: {tx}</option>)}
           </select>
         )}
+        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+          <span className="flex gap-px" aria-hidden>{P.colores.filter((_, i) => i % 2 === 0).map((c, i) => <i key={i} className="size-2.5 rounded-sm ring-1 ring-black/5" style={{ backgroundColor: c }} />)}</span>
+          <select aria-label="Colores" value={paleta} onChange={(e) => setPaleta(e.target.value as Paleta)}
+            className="rounded-lg border-0 py-1 pl-2 pr-8 text-xs font-semibold ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600">
+            {(Object.keys(PALETAS) as Paleta[]).map((k) => <option key={k} value={k}>Colores: {PALETAS[k].nombre}</option>)}
+          </select>
+        </label>
         <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar DNI o apellidos" aria-label="Buscar en la sábana"
           className="ml-auto w-48 rounded-lg border-0 px-3 py-1 text-xs ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
       </div>
 
       {mes > 0 && datos.data && (
-        <p className="mb-3 rounded-lg px-3 py-2 text-sm text-slate-800 ring-1 ring-slate-200" style={{ backgroundColor: `${COLOR_MES[mes - 1]}1A`, borderLeft: `4px solid ${COLOR_MES[mes - 1]}` }}>
+        <p className="mb-3 rounded-lg px-3 py-2 text-sm text-slate-800 ring-1 ring-slate-200" style={{ backgroundColor: paleta === 'sin' ? '#F8FAFC' : `${COLOR_MES[mes - 1]}1A`, borderLeft: `4px solid ${paleta === 'sin' ? '#64748B' : COLOR_MES[mes - 1]}` }}>
           <b>{MES_LARGO[mes - 1]} {anio}</b>{enMes !== 'todos' && <> · {EN_MES.find(([v]) => v === enMes)?.[1].toLowerCase()}</>}: <b>{vis.length}</b> {vis.length === 1 ? 'afiliado' : 'afiliados'}
           {' · '}{enSoles(r2(vis.reduce((s, f) => s + monto(f.meses[mes - 1]), 0)))} en el mes
           {' '}<button type="button" className="ml-2 font-medium underline" onClick={() => elegirMes(0)}>Quitar filtro de mes</button>
@@ -128,10 +156,10 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
                 <th className="sticky left-0 z-20 bg-white px-4 py-2 text-left">Afiliado</th>
                 <th className="px-1 py-2">Régimen</th>
                 {MES.map((m, i) => (
-                  <th key={m} className={`px-0.5 py-1 text-center ${resalta(i)}`} style={tinte(i, '24')}>
+                  <th key={m} className={`px-0.5 py-1 text-center ${resalta(i)}`} style={tinte(i, paleta === 'pastel' ? '40' : '24')}>
                     <button type="button" onClick={() => elegirMes(i + 1)} aria-pressed={mes === i + 1} title={`Filtrar por ${MES_LARGO[i].toLowerCase()}`}
-                      className={`min-w-10 rounded-md px-1.5 py-1 font-bold uppercase text-white shadow-sm transition hover:brightness-110 ${mes === i + 1 ? 'ring-2 ring-slate-900 ring-offset-1' : ''}`}
-                      style={{ backgroundColor: COLOR_MES[i] }}>{m}</button>
+                      className={`min-w-10 rounded-md px-1.5 py-1 font-bold uppercase shadow-sm transition hover:brightness-110 ${paleta === 'sin' ? 'ring-1 ring-slate-300' : ''} ${mes === i + 1 ? 'ring-2 ring-slate-900 ring-offset-1' : ''}`}
+                      style={{ backgroundColor: COLOR_MES[i], color: textoMes(i) }}>{m}</button>
                   </th>
                 ))}
                 <th className="px-3 py-2 text-right">Total</th>
@@ -171,7 +199,7 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
               ))}
               <tr className="border-t-2 font-bold text-slate-900">
                 <td className="sticky left-0 border-t-2 border-slate-300 bg-white px-4 py-1.5">Total · {vis.length}</td><td className="border-t-2 border-slate-300" />
-                {general.map((x, i) => <td key={i} className={`border-t-2 border-slate-300 px-0.5 text-center tabular ${resalta(i)}`} style={tinte(i, '24')}>{x.cantidad ? Math.round(x.soles).toLocaleString('es-PE') : '—'}</td>)}
+                {general.map((x, i) => <td key={i} className={`border-t-2 border-slate-300 px-0.5 text-center tabular ${resalta(i)}`} style={tinte(i, paleta === 'pastel' ? '40' : '24')}>{x.cantidad ? Math.round(x.soles).toLocaleString('es-PE') : '—'}</td>)}
                 <td className="border-t-2 border-slate-300 px-3 text-right tabular">{enSoles(r2(general.reduce((s, x) => s + x.soles, 0)))}</td>
               </tr>
             </tfoot>
