@@ -22,15 +22,27 @@ export default function Aportes() {
   const [anio, setAnio] = useState(anioActual())
   const [texto, setTexto] = useState('')
   const [elegido, setElegido] = useState<Afiliado | null>(null)
-  const [vista, setVista] = useState<'buscar' | 'sabana'>('buscar')
+  // Siempre abre en la Sábana. desdeSabana: la ficha se abrió desde ella (muestra «Volver a la sábana»)
+  const [vista, setVistaEstado] = useState<'buscar' | 'sabana'>('sabana')
+  const [desdeSabana, setDesdeSabana] = useState(false)
+  const posicionSabana = useRef(0)
   const [abriendo, setAbriendo] = useState(false)
+  const setVista = (v: 'buscar' | 'sabana') => { setVistaEstado(v); if (v === 'sabana') setDesdeSabana(false) }
+  function volverASabana() {
+    setVista('sabana')
+    requestAnimationFrame(() => scrollTo({ top: posicionSabana.current }))
+  }
   // Desde la sábana: abre la ficha de aportes del afiliado (lo busca por su documento)
   async function abrirDesdeSabana(f: FilaSabana) {
     setAbriendo(true)
     try {
       const lista = await api<Afiliado[]>(`/api/afiliados?estado=TODOS&texto=${encodeURIComponent(f.dni)}`)
       const a = lista.find((x) => x.id === f.id)
-      if (a) { setTexto(f.dni); setElegido(a); setVista('buscar'); scrollTo({ top: 0, behavior: 'smooth' }) }
+      if (a) {
+        posicionSabana.current = scrollY
+        setTexto(f.dni); setElegido(a); setVistaEstado('buscar'); setDesdeSabana(true)
+        scrollTo({ top: 0, behavior: 'smooth' })
+      }
     } finally {
       setAbriendo(false)
     }
@@ -49,7 +61,7 @@ export default function Aportes() {
     <>
       <Encabezado
         titulo="Aportes mensuales"
-        descripcion="Busca a un afiliado para ver o corregir sus aportes. Con «Sábana» ves a todos juntos. La importación desde la nómina está al final."
+        descripcion="La Sábana muestra a todos los afiliados del año; toca uno para abrir su ficha y corregirla. La importación desde la nómina está al final."
         acciones={
           <div className="flex items-center gap-2">
             <div role="group" aria-label="Vista" className="flex rounded-lg bg-slate-100 p-0.5">
@@ -65,12 +77,19 @@ export default function Aportes() {
         }
       />
 
-      {vista === 'sabana' ? (
-        <>
-          {abriendo && <Cargando texto="Abriendo la ficha…" />}
-          <SabanaAportes anio={anio} alElegir={abrirDesdeSabana} />
-        </>
-      ) : (
+      {/* La sábana queda montada (oculta) mientras se ve una ficha: al volver conserva filtros, mes y colores */}
+      <div hidden={vista !== 'sabana'}>
+        {abriendo && <Cargando texto="Abriendo la ficha…" />}
+        <SabanaAportes anio={anio} alElegir={abrirDesdeSabana} />
+      </div>
+      {vista === 'buscar' && (
+      <>
+      {desdeSabana && (
+        <button type="button" onClick={volverASabana}
+          className="mb-3 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-marca-700 focus-visible:text-marca-700">
+          <span aria-hidden>←</span> Volver a la sábana
+        </button>
+      )}
       <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
         <Tarjeta titulo="Buscar afiliado">
           <input
@@ -107,6 +126,7 @@ export default function Aportes() {
           <Tarjeta><Vacio>Elige un afiliado de la lista para ver sus aportes de {anio}.</Vacio></Tarjeta>
         )}
       </div>
+      </>
       )}
 
       {tiene('APORTES:EDITAR') && <div className="mt-8"><ImportarAportes /></div>}
