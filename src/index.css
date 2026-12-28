@@ -630,6 +630,41 @@ html[data-intro] .portada-texto [data-h] { opacity: 0; transform: translateY(18p
   .flecha-mov, .flecha-com svg { animation: none !important; }
 }
 
+/* Opciones «Nombrado / CAS» de Mi consulta: tarjeta con ícono y check, con el resplandor y el reflejo de .brl-boton.
+   Al elegir una, se enmarca en dorado y el reflejo la cruza una vez. */
+.reg-op {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 12px 14px;
+  border-radius: 14px; border: 2px solid rgba(29, 122, 214, 0.25); background: #fff; color: #1e293b;
+  cursor: pointer; overflow: hidden; text-align: left; box-shadow: 0 0 0 0 transparent; transition: all 0.2s ease-in;
+}
+[data-modo="noche"] .reg-op { background: #13306e; border-color: rgba(255, 255, 255, 0.18); color: #fff; }
+.reg-op:hover { border-color: var(--color-marca-600); box-shadow: 0 0 26px 3px rgba(29, 122, 214, 0.45); transition: all 0.2s ease-out; }
+[data-modo="noche"] .reg-op:hover { background: #1a3d85; border-color: #7db8f2; box-shadow: 0 0 28px 4px rgba(29, 122, 214, 0.7); }
+.reg-op::before {
+  content: ''; position: absolute; top: 7%; left: 0; width: 0; height: 86%; opacity: 0; background: #fff;
+  box-shadow: 0 0 50px 30px #fff; transform: skewX(-20deg); pointer-events: none;
+}
+.reg-op:hover::before, .reg-op.elegido::before { animation: brl-reflejo 0.6s linear; }
+.reg-op.elegido { border-color: var(--color-oro-500); box-shadow: 0 0 24px 3px rgba(230, 168, 23, 0.55); }
+[data-modo="noche"] .reg-op.elegido { background: #1a3d85; border-color: var(--color-oro-500); box-shadow: 0 0 28px 4px rgba(230, 168, 23, 0.6); }
+.reg-op:has(input:focus-visible) { outline: 3px solid var(--color-oro-300); outline-offset: 3px; }
+.reg-ic { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 11px; color: #fff; }
+.reg-ic svg { width: 24px; height: 24px; }
+.reg-ic-nombrado { background: #378add; }
+.reg-ic-cas { background: #639922; }
+.reg-nombre { display: block; font-size: 17px; font-weight: 800; line-height: 1.2; }
+.reg-ley { display: block; font-size: 12px; color: #64748b; }
+[data-modo="noche"] .reg-ley { color: #a9bcd6; }
+.reg-ok {
+  display: grid; place-items: center; flex: none; margin-left: auto; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--color-oro-500); color: var(--color-marca-900); font-size: 13px; font-weight: 900;
+  opacity: 0; transform: scale(0.4); transition: opacity 0.2s, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.reg-op.elegido .reg-ok { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .reg-op::before, .reg-op:hover::before, .reg-op.elegido::before { animation: none; }
+}
+
 /* Variante del botón con reflejo para el menú del sistema: mismo relleno, resplandor y reflejo, en tamaño de menú */
 .brl-menu {
   --brl-borde: transparent;
