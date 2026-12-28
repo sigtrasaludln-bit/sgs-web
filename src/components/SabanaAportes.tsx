@@ -106,7 +106,18 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
 
   return (
     <Tarjeta titulo={`Sábana de aportes ${anio}`}
-      accion={<button type="button" className="text-sm font-medium text-marca-700 hover:underline" onClick={() => exportar(anio, vis, monto)}>Descargar Excel (CSV)</button>}>
+      accion={
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+            <span className="flex gap-px" aria-hidden>{P.colores.filter((_, i) => i % 2 === 0).map((c, i) => <i key={i} className="size-2.5 rounded-sm ring-1 ring-black/5" style={{ backgroundColor: c }} />)}</span>
+            <select aria-label="Colores" value={paleta} onChange={(e) => setPaleta(e.target.value as Paleta)}
+              className="rounded-lg border-0 py-1 pl-2 pr-8 text-xs font-semibold ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600">
+              {(Object.keys(PALETAS) as Paleta[]).map((k) => <option key={k} value={k}>Colores: {PALETAS[k].nombre}</option>)}
+            </select>
+          </label>
+          <button type="button" className="text-sm font-medium text-marca-700 hover:underline" onClick={() => exportar(anio, vis, monto)}>Descargar Excel (CSV)</button>
+        </div>
+      }>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <button type="button" aria-pressed={regimen === 'todos'} className={chip(regimen === 'todos')} onClick={() => setRegimen('todos')}>Todos</button>
         <button type="button" aria-pressed={regimen === 'DL 276'} className={chip(regimen === 'DL 276', 'bg-sky-600 text-white')} onClick={() => setRegimen('DL 276')}>Nombrado</button>
@@ -130,13 +141,6 @@ export default function SabanaAportes({ anio, alElegir }: { anio: number; alEleg
             {EN_MES.map(([v, tx]) => <option key={v} value={v}>{MES_LARGO[mes - 1]}: {tx}</option>)}
           </select>
         )}
-        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-          <span className="flex gap-px" aria-hidden>{P.colores.filter((_, i) => i % 2 === 0).map((c, i) => <i key={i} className="size-2.5 rounded-sm ring-1 ring-black/5" style={{ backgroundColor: c }} />)}</span>
-          <select aria-label="Colores" value={paleta} onChange={(e) => setPaleta(e.target.value as Paleta)}
-            className="rounded-lg border-0 py-1 pl-2 pr-8 text-xs font-semibold ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600">
-            {(Object.keys(PALETAS) as Paleta[]).map((k) => <option key={k} value={k}>Colores: {PALETAS[k].nombre}</option>)}
-          </select>
-        </label>
         <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar DNI o apellidos" aria-label="Buscar en la sábana"
           className="ml-auto w-48 rounded-lg border-0 px-3 py-1 text-xs ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
       </div>
