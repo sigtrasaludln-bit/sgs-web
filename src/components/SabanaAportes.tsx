@@ -1,0 +1,198 @@
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Aviso, Cargando, Tarjeta, Vacio } from './ui'
+import { api, mensajeDeError } from '../lib/api'
+import { enSoles } from '../lib/formato'
+import type { CodigoAporte } from '../lib/tipos'
+
+type Fila = {
+  id: number; dni: string; nombre: string; establecimiento: string; regimen: 'DL 276' | 'DL 1057'
+  estado: string; fechaAfiliacion: string; meses: (string | null)[]
+}
+type FiltroRegimen = 'todos' | 'DL 276' | 'DL 1057'
+/** Qué buscar en el mes elegido. */
+type EnMes = 'todos' | 'con' | 'falta' | '12' | '10' | '62' | 'P2.3' | '2.3'
+const EN_MES: [EnMes, string][] = [['todos', 'Todo'], ['con', 'Con aporte'], ['falta', 'Falta registro'], ['12', 'Código 12'], ['10', 'Código 10'], ['62', 'Código 62'], ['P2.3', 'Código P2.3'], ['2.3', 'Código 2.3 (pendiente)']]
+
+const MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic']
+const MES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre']
+const r2 = (n: number) => Math.round(n * 100) / 100
+
+/** Colores del régimen: Nombrado en azul, CAS en verde (en toda la sábana). */
+const REG = {
+  'DL 276': { corto: 'Nombrado', fila: 'bg-sky-50/70 hover:bg-sky-100/70 noche:bg-sky-950/30', borde: 'border-l-sky-500', pildora: 'bg-sky-600 text-white', texto: 'text-sky-800' },
+  'DL 1057': { corto: 'CAS', fila: 'bg-lime-50/70 hover:bg-lime-100/70 noche:bg-lime-950/30', borde: 'border-l-lime-600', pildora: 'bg-lime-600 text-white', texto: 'text-lime-800' },
+} as const
+
+/** Colores de cada código (neutros, para no confundirse con los del régimen). */
+function claseCodigo(c: string) {
+  if (c === '12') return 'bg-white text-slate-800 ring-1 ring-slate-300'
+  if (c === '10') return 'bg-indigo-100 text-indigo-800'
+  if (c === '62') return 'bg-violet-200 text-violet-900'
+  if (c === 'P2.3') return 'bg-teal-100 text-teal-800'
+  if (c === '2.3') return 'bg-amber-200 text-amber-900'
+  return 'bg-slate-200 text-slate-700'
+}
+
+/**
+ * Sábana de aportes: una fila por afiliado y una columna por mes, con filtros por régimen, establecimiento y
+ * «solo con 2.3 o sin registro», totales por mes (por régimen) y descarga en Excel. Al tocar una fila se abre su ficha.
+ */
+export default function SabanaAportes({ anio, alElegir }: { anio: number; alElegir: (f: Fila) => void }) {
+  const datos = useQuery({ queryKey: ['aportes-sabana', anio], queryFn: () => api<Fila[]>(`/api/aportes/sabana?anio=${anio}`) })
+  const codigos = useQuery({ queryKey: ['codigos-aporte'], queryFn: () => api<CodigoAporte[]>('/api/aportes/codigos'), staleTime: Infinity })
+  const [regimen, setRegimen] = useState<FiltroRegimen>('todos')
+  const [establecimiento, setEstablecimiento] = useState('')
+  const [revisar, setRevisar] = useState(false)
+  const [texto, setTexto] = useState('')
+  const [mes, setMes] = useState(0) // 0 = todos los meses
+  const [enMes, setEnMes] = useState<EnMes>('todos')
+
+  const monto = (c: string | null) => (c ? codigos.data?.find((x) => x.codigo === c)?.monto ?? 0 : 0)
+  const filas = datos.data ?? []
+  const establecimientos = [...new Set(filas.map((f) => f.establecimiento))].sort()
+  const t = texto.trim().toLowerCase()
+  // Meses a revisar: desde el mes de afiliación (o enero) hasta el último mes con algún aporte en el año
+  const ultimoMes = Math.max(0, ...filas.flatMap((f) => f.meses.map((m, i) => (m ? i + 1 : 0))))
+  const desde = (f: Fila) => (Number(f.fechaAfiliacion.slice(0, 4)) < anio ? 1 : Number(f.fechaAfiliacion.slice(5, 7)))
+  const pendiente = (f: Fila) => f.meses.some((m, i) => i + 1 >= desde(f) && i + 1 <= ultimoMes && (m === null || m === '2.3'))
+  // Filtro del mes elegido: «falta» = le tocaba (ya afiliado) y no tiene registro
+  const cumpleMes = (f: Fila) => {
+    if (!mes || enMes === 'todos') return true
+    const c = f.meses[mes - 1]
+    if (enMes === 'con') return !!c
+    if (enMes === 'falta') return !c && mes >= desde(f)
+    return c === enMes
+  }
+  const vis = filas.filter((f) => (regimen === 'todos' || f.regimen === regimen) && (!establecimiento || f.establecimiento === establecimiento)
+    && (!revisar || pendiente(f)) && cumpleMes(f) && (!t || f.nombre.toLowerCase().includes(t) || f.dni.includes(t)))
+  const elegirMes = (m: number) => { setMes((x) => (x === m ? 0 : m)); if (!m) setEnMes('todos') }
+  const resalta = (i: number) => (mes === i + 1 ? 'bg-amber-100/70' : '')
+
+  const totales = (lista: Fila[]) => MES.map((_, i) => ({
+    cantidad: lista.filter((f) => f.meses[i]).length,
+    soles: r2(lista.reduce((s, f) => s + monto(f.meses[i]), 0)),
+  }))
+  const porRegimen = (['DL 276', 'DL 1057'] as const).filter((r) => regimen === 'todos' || regimen === r)
+    .map((r) => ({ r, tot: totales(vis.filter((f) => f.regimen === r)), n: vis.filter((f) => f.regimen === r).length }))
+  const general = totales(vis)
+  const chip = (activo: boolean, color = 'bg-slate-800 text-white') =>
+    `rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset transition ${activo ? `${color} ring-transparent` : 'text-slate-600 ring-slate-300 hover:bg-slate-50'}`
+
+  return (
+    <Tarjeta titulo={`Sábana de aportes ${anio}`}
+      accion={<button type="button" className="text-sm font-medium text-marca-700 hover:underline" onClick={() => exportar(anio, vis, monto)}>Descargar Excel (CSV)</button>}>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={regimen === 'todos'} className={chip(regimen === 'todos')} onClick={() => setRegimen('todos')}>Todos</button>
+        <button type="button" aria-pressed={regimen === 'DL 276'} className={chip(regimen === 'DL 276', 'bg-sky-600 text-white')} onClick={() => setRegimen('DL 276')}>Nombrado</button>
+        <button type="button" aria-pressed={regimen === 'DL 1057'} className={chip(regimen === 'DL 1057', 'bg-lime-600 text-white')} onClick={() => setRegimen('DL 1057')}>CAS</button>
+        <button type="button" aria-pressed={revisar} className={chip(revisar, 'bg-amber-500 text-white')} onClick={() => setRevisar((v) => !v)}>Solo con 2.3 o sin registro</button>
+        <select aria-label="Establecimiento" value={establecimiento} onChange={(e) => setEstablecimiento(e.target.value)}
+          className="rounded-lg border-0 py-1 pl-2 pr-8 text-xs ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600">
+          <option value="">Todos los establecimientos</option>
+          {establecimientos.map((e) => <option key={e} value={e}>{e}</option>)}
+        </select>
+        <select aria-label="Mes" value={mes} onChange={(e) => elegirMes(Number(e.target.value))}
+          className={`rounded-lg border-0 py-1 pl-2 pr-8 text-xs font-semibold ring-1 ring-inset focus:ring-2 focus:ring-marca-600 ${mes ? 'bg-amber-50 text-amber-900 ring-amber-400' : 'ring-slate-300'}`}>
+          <option value={0}>Todos los meses</option>
+          {MES_LARGO.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+        </select>
+        {mes > 0 && (
+          <select aria-label={`Qué ver en ${MES_LARGO[mes - 1]}`} value={enMes} onChange={(e) => setEnMes(e.target.value as EnMes)}
+            className="rounded-lg border-0 bg-amber-50 py-1 pl-2 pr-8 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-400 focus:ring-2 focus:ring-marca-600">
+            {EN_MES.map(([v, tx]) => <option key={v} value={v}>{MES_LARGO[mes - 1]}: {tx}</option>)}
+          </select>
+        )}
+        <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar DNI o apellidos" aria-label="Buscar en la sábana"
+          className="ml-auto w-48 rounded-lg border-0 px-3 py-1 text-xs ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
+      </div>
+
+      {mes > 0 && datos.data && (
+        <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+          <b>{MES_LARGO[mes - 1]} {anio}</b>{enMes !== 'todos' && <> · {EN_MES.find(([v]) => v === enMes)?.[1].toLowerCase()}</>}: <b>{vis.length}</b> {vis.length === 1 ? 'afiliado' : 'afiliados'}
+          {' · '}{enSoles(r2(vis.reduce((s, f) => s + monto(f.meses[mes - 1]), 0)))} en el mes
+          {' '}<button type="button" className="ml-2 font-medium underline" onClick={() => elegirMes(0)}>Quitar filtro de mes</button>
+        </p>
+      )}
+      {datos.isPending ? <Cargando /> : datos.isError ? <Aviso>{mensajeDeError(datos.error)}</Aviso> : vis.length === 0 ? <Vacio>Ningún afiliado con estos filtros.</Vacio> : (
+        <div className="-mx-5 max-h-[34rem] overflow-auto">
+          <table className="min-w-full border-separate border-spacing-0 text-xs">
+            <thead className="sticky top-0 z-10 bg-white text-[11px] uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="sticky left-0 z-20 bg-white px-4 py-2 text-left">Afiliado</th>
+                <th className="px-1 py-2">Régimen</th>
+                {MES.map((m, i) => (
+                  <th key={m} className={`px-0.5 py-1 text-center ${resalta(i)}`}>
+                    <button type="button" onClick={() => elegirMes(i + 1)} aria-pressed={mes === i + 1} title={`Filtrar por ${MES_LARGO[i].toLowerCase()}`}
+                      className={`rounded px-1.5 py-1 uppercase hover:bg-slate-100 ${mes === i + 1 ? 'font-bold text-amber-900' : ''}`}>{m}</button>
+                  </th>
+                ))}
+                <th className="px-3 py-2 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vis.map((f) => {
+                const c = REG[f.regimen]
+                return (
+                  <tr key={f.id} tabIndex={0} onClick={() => alElegir(f)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alElegir(f) } }}
+                    className={`cursor-pointer ${c.fila} focus:outline-2 focus:outline-marca-600`} title="Abrir su ficha de aportes">
+                    <td className={`sticky left-0 max-w-56 border-b border-l-4 border-b-white bg-inherit px-3 py-1.5 ${c.borde}`}>
+                      <span className="block truncate font-semibold text-slate-800">{f.nombre}{f.estado !== 'ACTIVO' && <span className="ml-1 font-normal text-red-600">(desafiliado)</span>}</span>
+                      <span className="block truncate text-[11px] text-slate-500">{f.dni} · {f.establecimiento}</span>
+                    </td>
+                    <td className="border-b border-b-white px-1 text-center"><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${c.pildora}`}>{c.corto}</span></td>
+                    {f.meses.map((m, i) => (
+                      <td key={i} className={`border-b border-b-white px-0.5 py-1.5 text-center ${resalta(i)}`}>
+                        {m ? <span className={`inline-block min-w-8 rounded px-1 py-0.5 font-semibold tabular ${claseCodigo(m)}`}>{m}</span>
+                          : i + 1 >= desde(f) && i + 1 <= ultimoMes
+                            ? <span className="inline-block min-w-8 rounded bg-red-50 px-1 py-0.5 font-bold text-red-500 ring-1 ring-red-200" title="Falta registro">—</span>
+                            : <span className="text-slate-300" title="Antes de afiliarse o mes sin planilla">·</span>}
+                      </td>
+                    ))}
+                    <td className={`border-b border-b-white px-3 text-right font-semibold tabular ${c.texto}`}>{enSoles(r2(f.meses.reduce((s, m) => s + monto(m), 0)))}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+            <tfoot className="bg-white text-[11px]">
+              {porRegimen.map(({ r, tot, n }) => (
+                <tr key={r} className={REG[r].texto}>
+                  <td className={`sticky left-0 border-l-4 bg-white px-3 py-1.5 font-semibold ${REG[r].borde}`}>{REG[r].corto} · {n}</td><td />
+                  {tot.map((x, i) => <td key={i} className={`px-0.5 text-center tabular ${resalta(i)}`}>{x.cantidad ? <><b>{Math.round(x.soles).toLocaleString('es-PE')}</b><span className="block text-slate-400">{x.cantidad}</span></> : '—'}</td>)}
+                  <td className="px-3 text-right font-bold tabular">{enSoles(r2(tot.reduce((s, x) => s + x.soles, 0)))}</td>
+                </tr>
+              ))}
+              <tr className="border-t-2 font-bold text-slate-900">
+                <td className="sticky left-0 border-t-2 border-slate-300 bg-white px-4 py-1.5">Total · {vis.length}</td><td className="border-t-2 border-slate-300" />
+                {general.map((x, i) => <td key={i} className={`border-t-2 border-slate-300 px-0.5 text-center tabular ${resalta(i)}`}>{x.cantidad ? Math.round(x.soles).toLocaleString('es-PE') : '—'}</td>)}
+                <td className="border-t-2 border-slate-300 px-3 text-right tabular">{enSoles(r2(general.reduce((s, x) => s + x.soles, 0)))}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+        <span className="inline-flex items-center gap-1"><i className="h-3 w-1 rounded bg-sky-500" />Nombrado (DL 276)</span>
+        <span className="inline-flex items-center gap-1"><i className="h-3 w-1 rounded bg-lime-600" />CAS (DL 1057)</span>
+        {['12', '10', '62', 'P2.3', '2.3'].map((c) => <span key={c} className={`rounded px-1.5 font-semibold ${claseCodigo(c)}`}>{c}</span>)}
+        <span className="rounded bg-red-50 px-1.5 font-bold text-red-500 ring-1 ring-red-200">—</span><span>falta registro</span>
+        <span><span className="text-slate-300">·</span> antes de afiliarse o mes sin planilla</span>
+        <span className="ml-auto">Toca una fila para abrir su ficha y corregir.</span>
+      </div>
+    </Tarjeta>
+  )
+}
+
+export type { Fila as FilaSabana }
+
+function exportar(anio: number, filas: Fila[], monto: (c: string | null) => number) {
+  const enc = ['DNI', 'Apellidos y nombres', 'Establecimiento', 'Condición', ...MES.map((m) => m.toUpperCase()), 'Total S/']
+  const lineas = [enc, ...filas.map((f) => [f.dni, f.nombre, f.establecimiento, f.regimen === 'DL 276' ? 'NOMBRADO' : 'CAS',
+    ...f.meses.map((m) => m ?? ''), r2(f.meses.reduce((s, m) => s + monto(m), 0)).toFixed(2)])]
+  const csv = '\uFEFF' + lineas.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n')
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+  a.download = `sabana-aportes-${anio}.csv`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
