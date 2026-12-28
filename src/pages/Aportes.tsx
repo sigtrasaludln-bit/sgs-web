@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import SabanaAportes, { type FilaSabana } from '../components/SabanaAportes'
 import { useToast } from '../components/Toasts'
 import { Aviso, Boton, Cargando, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { api, mensajeDeError } from '../lib/api'
@@ -21,6 +22,19 @@ export default function Aportes() {
   const [anio, setAnio] = useState(anioActual())
   const [texto, setTexto] = useState('')
   const [elegido, setElegido] = useState<Afiliado | null>(null)
+  const [vista, setVista] = useState<'buscar' | 'sabana'>('buscar')
+  const [abriendo, setAbriendo] = useState(false)
+  // Desde la sábana: abre la ficha de aportes del afiliado (lo busca por su documento)
+  async function abrirDesdeSabana(f: FilaSabana) {
+    setAbriendo(true)
+    try {
+      const lista = await api<Afiliado[]>(`/api/afiliados?estado=TODOS&texto=${encodeURIComponent(f.dni)}`)
+      const a = lista.find((x) => x.id === f.id)
+      if (a) { setTexto(f.dni); setElegido(a); setVista('buscar'); scrollTo({ top: 0, behavior: 'smooth' }) }
+    } finally {
+      setAbriendo(false)
+    }
+  }
   const busqueda = useRetrasado(texto.trim())
 
   const resultados = useQuery({
@@ -35,14 +49,28 @@ export default function Aportes() {
     <>
       <Encabezado
         titulo="Aportes mensuales"
-        descripcion="Busca a un afiliado para ver o corregir sus aportes. La importación desde la nómina está al final."
+        descripcion="Busca a un afiliado para ver o corregir sus aportes. Con «Sábana» ves a todos juntos. La importación desde la nómina está al final."
         acciones={
-          <Selector aria-label="Año" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
-            {anios.map((a) => <option key={a} value={a}>{a}</option>)}
-          </Selector>
+          <div className="flex items-center gap-2">
+            <div role="group" aria-label="Vista" className="flex rounded-lg bg-slate-100 p-0.5">
+              {([['buscar', 'Por afiliado'], ['sabana', 'Sábana']] as const).map(([v, t]) => (
+                <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)}
+                  className={`rounded-md px-3 py-1.5 text-sm font-semibold ${vista === v ? 'bg-white text-marca-800 shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-800'}`}>{t}</button>
+              ))}
+            </div>
+            <Selector aria-label="Año" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
+              {anios.map((a) => <option key={a} value={a}>{a}</option>)}
+            </Selector>
+          </div>
         }
       />
 
+      {vista === 'sabana' ? (
+        <>
+          {abriendo && <Cargando texto="Abriendo la ficha…" />}
+          <SabanaAportes anio={anio} alElegir={abrirDesdeSabana} />
+        </>
+      ) : (
       <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
         <Tarjeta titulo="Buscar afiliado">
           <input
@@ -79,6 +107,7 @@ export default function Aportes() {
           <Tarjeta><Vacio>Elige un afiliado de la lista para ver sus aportes de {anio}.</Vacio></Tarjeta>
         )}
       </div>
+      )}
 
       {tiene('APORTES:EDITAR') && <div className="mt-8"><ImportarAportes /></div>}
     </>
