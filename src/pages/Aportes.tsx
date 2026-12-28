@@ -161,6 +161,9 @@ function FichaAportes({ afiliado, anio, puedeEditar }: { afiliado: Afiliado; ani
     onError: (e) => setError(mensajeDeError(e)),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['aportes', afiliado.id, anio] })
+      // La sábana y el consolidado DIRIS muestran este aporte: se recargan para no ver datos viejos
+      qc.invalidateQueries({ queryKey: ['aportes', 'sabana', anio] })
+      qc.invalidateQueries({ queryKey: ['consolidado', anio] })
       qc.invalidateQueries({ queryKey: ['presente-afiliado', afiliado.id, anio] })
       qc.invalidateQueries({ queryKey: ['presente-resumen'] })
       qc.invalidateQueries({ queryKey: ['presente-lista'] })

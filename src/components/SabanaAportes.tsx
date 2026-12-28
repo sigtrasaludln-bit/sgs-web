@@ -55,7 +55,7 @@ function claseCodigo(c: string) {
  * «solo con 2.3 o sin registro», totales por mes (por régimen) y descarga en Excel. Al tocar una fila se abre su ficha.
  */
 export default function SabanaAportes({ anio, alElegir }: { anio: number; alElegir: (f: Fila) => void }) {
-  const datos = useQuery({ queryKey: ['aportes-sabana', anio], queryFn: () => api<Fila[]>(`/api/aportes/sabana?anio=${anio}`) })
+  const datos = useQuery({ queryKey: ['aportes', 'sabana', anio], queryFn: () => api<Fila[]>(`/api/aportes/sabana?anio=${anio}`) })
   const codigos = useQuery({ queryKey: ['codigos-aporte'], queryFn: () => api<CodigoAporte[]>('/api/aportes/codigos'), staleTime: Infinity })
   const [regimen, setRegimen] = useState<FiltroRegimen>('todos')
   const [establecimiento, setEstablecimiento] = useState('')
