@@ -323,14 +323,19 @@ export default function ConsultaAfiliado() {
               <fieldset>
                 <legend className="mb-1 block text-sm font-medium text-slate-700 noche:text-[#E6EEF8]">¿Eres nombrado o CAS?</legend>
                 <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-describedby={errores.regimen ? 'error-regimen' : 'ayuda-regimen'}>
-                  {([['DL 276', 'Nombrado', 'D. L. 276'], ['DL 1057', 'CAS', 'D. L. 1057']] as const).map(([valor, nombre, ley]) => (
-                    <label key={valor}
-                      className={`flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-xl px-3 py-2 text-center ring-1 transition ${regimen === valor
-                        ? 'bg-marca-50 ring-2 ring-marca-600 noche:bg-white/10 noche:ring-[#7DB8F2]'
-                        : 'bg-white ring-slate-300 hover:bg-slate-50 noche:bg-[#0A2560] noche:ring-white/20 noche:hover:bg-white/5'}`}>
+                  {([['DL 276', 'Nombrado', 'D. L. 276', 'nombrado'], ['DL 1057', 'CAS', 'D. L. 1057', 'cas']] as const).map(([valor, nombre, ley, icono]) => (
+                    <label key={valor} className={`reg-op ${regimen === valor ? 'elegido' : ''}`}>
                       <input type="radio" name="regimen" value={valor} checked={regimen === valor} onChange={() => { setRegimen(valor); setErrores((e) => ({ ...e, regimen: '' })) }} className="sr-only" />
-                      <span className={`text-lg font-bold ${regimen === valor ? 'text-marca-800 noche:text-white' : 'text-slate-800 noche:text-[#E6EEF8]'}`}>{regimen === valor && '✓ '}{nombre}</span>
-                      <span className="text-xs text-slate-500 noche:text-[#A9BCD6]">{ley}</span>
+                      <span className={`reg-ic reg-ic-${icono}`} aria-hidden>
+                        {icono === 'nombrado'
+                          ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6z" /></svg>
+                          : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="reg-nombre">{nombre}</span>
+                        <span className="reg-ley">{ley}</span>
+                      </span>
+                      <span className="reg-ok" aria-hidden>✓</span>
                     </label>
                   ))}
                 </div>
