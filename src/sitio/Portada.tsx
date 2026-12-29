@@ -14,7 +14,7 @@ import './conocenos/conoce-mas.css'
 import SeccionNosotros from './SeccionNosotros'
 import SeccionEnVivo from './envivo/SeccionEnVivo'
 import { SITIO } from './contenido'
-import { comunicadosPublicos, documentosPublicos, type ComunicadoPublico } from './publico'
+import { comunicadosPublicos, documentosPublicos, tarjetasDocumentos, type ComunicadoPublico } from './publico'
 import { prefiereQuieto } from './sello/datos'
 import pAmarillo from './nosotros/persona-amarillo.webp'
 import pAzul from './nosotros/persona-azul.webp'
@@ -156,6 +156,7 @@ function TextoPortada({ destacado, animado = false, iniciar = true }: { destacad
 export default function Portada() {
   const comunicados = useQuery({ queryKey: ['publico-comunicados'], queryFn: comunicadosPublicos })
   const documentos = useQuery({ queryKey: ['publico-documentos'], queryFn: documentosPublicos })
+  const tarjetasDoc = useQuery({ queryKey: ['publico-documentos-institucionales'], queryFn: tarjetasDocumentos, staleTime: 5 * 60_000 })
   const recientes = (comunicados.data ?? []).slice(0, 3)
   const c = SITIO.contacto
   const hayContacto = Boolean(c.direccion || c.correo || c.whatsapp || c.telefonos.length)
@@ -170,7 +171,7 @@ export default function Portada() {
   const raiz = useRef<HTMLElement>(null)
   const nosotros = useRef<HTMLDivElement>(null)
 
-  useRevelar(raiz, [comunicados.data, documentos.data])
+  useRevelar(raiz, [comunicados.data, documentos.data, tarjetasDoc.data])
 
   // Mientras dura la entrada, la cabecera (menús) y el texto de la portada esperan ocultos.
   useEffect(() => {
@@ -253,7 +254,7 @@ export default function Portada() {
       <SeccionAfiliacion quieto={quieto} />
 
       {/* Documentos institucionales */}
-      <SeccionDocumentos documentos={documentos.data} d={d} />
+      <SeccionDocumentos documentos={documentos.data} tarjetas={tarjetasDoc.data} d={d} />
 
       {/* Contacto: Visítanos (mapa), Llámanos y Escríbenos */}
       {hayContacto && <SeccionContacto />}
