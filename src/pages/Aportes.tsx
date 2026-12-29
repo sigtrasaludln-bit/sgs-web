@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import SabanaAportes, { type FilaSabana } from '../components/SabanaAportes'
 import { useToast } from '../components/Toasts'
 import { Aviso, Boton, Cargando, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
@@ -19,7 +20,10 @@ function useRetrasado<T>(valor: T, ms = 350): T {
 
 export default function Aportes() {
   const { tiene } = useAuth()
-  const [anio, setAnio] = useState(anioActual())
+  // ?anio=2026&mes=7 (desde «Ver en la Sábana» del control mensual de Tesorería)
+  const [params] = useSearchParams()
+  const [anio, setAnio] = useState(() => Number(params.get('anio')) || anioActual())
+  const [mesInicial] = useState(() => Math.min(12, Math.max(0, Number(params.get('mes')) || 0)))
   const [texto, setTexto] = useState('')
   const [elegido, setElegido] = useState<Afiliado | null>(null)
   // Siempre abre en la Sábana. desdeSabana: la ficha se abrió desde ella (muestra «Volver a la sábana»)
@@ -80,7 +84,7 @@ export default function Aportes() {
       {/* La sábana queda montada (oculta) mientras se ve una ficha: al volver conserva filtros, mes y colores */}
       <div hidden={vista !== 'sabana'}>
         {abriendo && <Cargando texto="Abriendo la ficha…" />}
-        <SabanaAportes anio={anio} alElegir={abrirDesdeSabana} />
+        <SabanaAportes anio={anio} mesInicial={mesInicial} alElegir={abrirDesdeSabana} />
       </div>
       {vista === 'buscar' && (
       <>
