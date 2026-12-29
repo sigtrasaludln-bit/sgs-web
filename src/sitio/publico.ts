@@ -1,3 +1,4 @@
+import type { ArteDocumento } from './artesDocumentos'
 import { api } from '../lib/api'
 import type { BeneficioApi } from './beneficios/datos'
 
@@ -20,6 +21,13 @@ export type DocumentoPublico = { id: number; tipo: string; numero: string | null
 export const comunicadosPublicos = () => api<ComunicadoPublico[]>('/api/publico/comunicados', { token: '' })
 export const comunicadoPublico = (id: string) => api<ComunicadoPublico>(`/api/publico/comunicados/${id}`, { token: '' })
 export const documentosPublicos = () => api<DocumentoPublico[]>('/api/publico/documentos', { token: '' })
+
+/** Tarjeta de «Documentos institucionales» (se edita en el panel: Web: Documentos institucionales). */
+export type TarjetaDocumento = {
+  id?: number; etiqueta: string; titulo: string; texto: string; boton: string; arte: ArteDocumento
+  numero: string | null; copiar: string | null; documentoId: number | null; activo: boolean
+}
+export const tarjetasDocumentos = () => api<TarjetaDocumento[]>('/api/publico/documentos-institucionales', { token: '' })
 
 /** regimen: DL 276 = nombrado, DL 1057 = CAS */
 export type ConsultaRequest = { documento: string; regimen: 'DL 276' | 'DL 1057'; celular4: string }

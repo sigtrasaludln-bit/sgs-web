@@ -3,7 +3,10 @@ import type { ArteDocumento } from './artesDocumentos'
 import { SITIO } from './contenido'
 import ConstanciaJunta from './junta/ConstanciaJunta'
 import { ANCLA_CONSTANCIA, useJunta } from './junta/datos'
-import { fechaLarga, TIPOS_DOC, type DocumentoPublico } from './publico'
+import { fechaLarga, TIPOS_DOC, type DocumentoPublico, type TarjetaDocumento } from './publico'
+
+/** Las tarjetas que traía el código: se muestran mientras cargan las de la base (o si no responde). */
+const PREDETERMINADAS: TarjetaDocumento[] = SITIO.documentosInstitucionales.map((t) => ({ ...t, numero: t.numero || null, copiar: t.copiar ?? null, documentoId: null, activo: true }))
 
 /** Compara números de documento sin importar mayúsculas, espacios, «N.°» ni guiones. */
 const clave = (s: string | null | undefined) =>
@@ -29,7 +32,7 @@ function Copiar({ valor }: { valor: string }) {
     <button type="button" className="doc-btn text-xs" onClick={async () => {
       try { await navigator.clipboard.writeText(valor); setHecho(true); window.setTimeout(() => setHecho(false), 1600) } catch { /* sin portapapeles */ }
     }}>
-      {hecho ? '¡Copiado!' : 'Copiar RUC'}
+      {hecho ? '¡Copiado!' : /^\d{11}$/.test(valor) ? 'Copiar RUC' : 'Copiar'}
     </button>
   )
 }
@@ -39,13 +42,22 @@ function Copiar({ valor }: { valor: string }) {
  * Cada tarjeta enlaza su PDF si en el panel hay un documento público con el mismo número; los demás documentos
  * publicados se listan debajo.
  */
-export default function SeccionDocumentos({ documentos, d }: { documentos: DocumentoPublico[] | undefined; d: (n: number) => CSSProperties }) {
-  const items = SITIO.documentosInstitucionales
+export default function SeccionDocumentos({ documentos, tarjetas: lista, d, previa = false }: {
+  documentos: DocumentoPublico[] | undefined
+  /** Las tarjetas de la base (undefined mientras cargan: se usan las predeterminadas) */
+  tarjetas?: TarjetaDocumento[]
+  d: (n: number) => CSSProperties
+  /** Vista previa del panel: sin animación de aparición */
+  previa?: boolean
+}) {
+  const items = (lista ?? PREDETERMINADAS).filter((t) => t.activo)
+  const rv = previa ? '' : 'revela'
   const usados = new Set<number>()
   const tarjetas = items.map((it) => {
     const buscado = clave(it.numero)
-    // Coincide aunque en el panel se haya escrito con prefijo («ROSSP N.° 25528-2024/MTPE» o solo «25528-2024/MTPE»).
-    const doc = buscado ? documentos?.find((x) => x.tieneArchivo && !usados.has(x.id) && clave(x.numero).endsWith(buscado)) : undefined
+    // 1) el documento elegido en el panel; 2) uno público con el mismo número (aunque tenga prefijo «ROSSP N.°…»)
+    const elegido = it.documentoId ? documentos?.find((x) => x.id === it.documentoId && x.tieneArchivo) : undefined
+    const doc = elegido ?? (buscado ? documentos?.find((x) => x.tieneArchivo && !usados.has(x.id) && clave(x.numero).endsWith(buscado)) : undefined)
     if (doc) usados.add(doc.id)
     return { ...it, doc }
   })
@@ -81,19 +93,19 @@ export default function SeccionDocumentos({ documentos, d }: { documentos: Docum
   return (
     <section ref={seccion} id="documentos" className="scroll-mt-20 bg-[#04123A] text-[#C9D7EA]">
       <div className="mx-auto max-w-6xl px-4 py-20">
-        <p className="revela text-sm font-semibold uppercase tracking-wider text-oro-300">Transparencia</p>
-        <h2 className="revela titulo-seccion mt-1 text-3xl font-bold tracking-tight text-white" style={d(1)}>Documentos institucionales</h2>
-        <p className="revela mt-4 max-w-2xl text-[#A9BCD6]" style={d(2)}>
+        <p className={`${rv} text-sm font-semibold uppercase tracking-wider text-oro-300`}>Transparencia</p>
+        <h2 className={`${rv} titulo-seccion mt-1 text-3xl font-bold tracking-tight text-white`} style={d(1)}>Documentos institucionales</h2>
+        <p className={`${rv} mt-4 max-w-2xl text-[#A9BCD6]`} style={d(2)}>
           El respaldo legal de SIGTRASALUD Lima Norte: nuestra constitución, registros y resoluciones de reconocimiento.
         </p>
 
         <div className="mt-10 space-y-5">
           {filas.map((fila, i) => (
-            <div key={i} className="revela doc-fila" style={d(3 + i)}>
+            <div key={i} className={`${rv} doc-fila`} style={d(3 + i)}>
               {fila.map((t, j) => {
                 const der = j === 1
                 return (
-                  <article key={t.titulo} className={`doc-tarjeta ${der ? 'doc-der' : ''}`}>
+                  <article key={`${t.id ?? ''}-${t.etiqueta}-${i}-${j}`} className={`doc-tarjeta ${der ? 'doc-der' : ''}`}>
                     <div className="doc-arte" dangerouslySetInnerHTML={{ __html: artes?.[t.arte] ?? '' }} />
                     <p className="mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-[#7DB8F2]">{t.etiqueta}</p>
                     <h3 className="doc-titulo"><Titulo texto={t.titulo} /></h3>
@@ -120,8 +132,8 @@ export default function SeccionDocumentos({ documentos, d }: { documentos: Docum
           ))}
         </div>
 
-        {otros.length > 0 && (
-          <div className="revela mt-14">
+        {otros.length > 0 && !previa && (
+          <div className={`${rv} mt-14`}>
             <h3 className="text-lg font-bold text-white">Otros documentos</h3>
             <ul className="mt-4 divide-y divide-white/10 rounded-2xl bg-white/[.04] ring-1 ring-white/10">
               {otros.map((x) => (

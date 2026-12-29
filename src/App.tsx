@@ -43,6 +43,7 @@ const Comunicados = perezoso(() => import('./pages/Comunicados'))
 const BeneficiosWeb = perezoso(() => import('./pages/BeneficiosWeb'))
 const TransmisionesWeb = perezoso(() => import('./pages/TransmisionesWeb'))
 const JuntaWeb = perezoso(() => import('./pages/JuntaWeb'))
+const DocumentosWeb = perezoso(() => import('./pages/DocumentosWeb'))
 const MiFicha = perezoso(() => import('./pages/MiFicha'))
 const Catalogos = perezoso(() => import('./pages/Catalogos'))
 const Usuarios = perezoso(() => import('./pages/Usuarios'))
@@ -119,6 +120,7 @@ const router = createBrowserRouter([
       { path: 'web-beneficios', element: <Protegida permiso="COMUNICADOS:VER"><BeneficiosWeb /></Protegida> },
       { path: 'web-transmisiones', element: <Protegida permiso="COMUNICADOS:VER"><TransmisionesWeb /></Protegida> },
       { path: 'web-junta', element: <Protegida permiso="COMUNICADOS:VER"><JuntaWeb /></Protegida> },
+      { path: 'web-documentos', element: <Protegida permiso="COMUNICADOS:VER"><DocumentosWeb /></Protegida> },
       { path: 'mi-ficha', element: <MiFicha /> },
       { path: 'catalogos', element: <Protegida permiso="CATALOGOS:VER"><Catalogos /></Protegida> },
       { path: 'usuarios', element: <Protegida permiso="USUARIOS:VER"><Usuarios /></Protegida> },
