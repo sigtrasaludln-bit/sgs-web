@@ -5,7 +5,6 @@ import SeccionConvenios from '../SeccionConvenios'
 import ConstanciaJunta from '../junta/ConstanciaJunta'
 import { iniciales, nombrePropio, useJunta } from '../junta/datos'
 import { prefiereQuieto } from '../sello/datos'
-import { DISENO_WEB } from './equipo'
 import './conocenos.css'
 
 /*
@@ -148,8 +147,6 @@ function Equipo() {
                 <TarjetaIntegrante key={c.cargo} n={i + 2} etiqueta={c.cargo} nombre={nombrePropio(c.nombre ?? '')} iniciales={iniciales(c.nombre)}
                   foto={c.foto ?? undefined} profesion={c.profesion ?? undefined} whatsapp={c.whatsapp ?? undefined} pie={j?.periodo ? `Junta ${j.periodo}` : 'Junta Directiva'} />
               ))}
-              <TarjetaIntegrante disenador etiqueta={DISENO_WEB.etiqueta} nombre={DISENO_WEB.nombre} iniciales="ER" foto={DISENO_WEB.foto}
-                profesion={DISENO_WEB.profesion} whatsapp={DISENO_WEB.whatsapp} pie="Creó esta web" />
             </div>
           </>
         )}

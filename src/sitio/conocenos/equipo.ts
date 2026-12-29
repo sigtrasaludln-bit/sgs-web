@@ -1,4 +1,4 @@
-/** Responsable del diseño y desarrollo de la web: va al final de «Nuestro equipo». */
+/** Responsable del diseño y desarrollo de la web. Retirado de «Nuestro equipo» (28/12/2026); se guarda para ubicar la firma más adelante. */
 export const DISENO_WEB = {
   etiqueta: 'Diseño y desarrollo web',
   nombre: 'Eduardo Rodriguez Cervantes',
