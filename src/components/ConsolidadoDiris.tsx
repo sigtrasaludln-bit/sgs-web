@@ -4,9 +4,10 @@ import { Aviso, Boton, Cargando, Dialogo, Tarjeta } from './ui'
 import { useMensaje } from './Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import ControlMensual, { type DepositoPrecarga } from './ControlMensual'
 import { anioActual, enSoles, fechaHora, MESES_LARGOS } from '../lib/formato'
 
-type MesConsolidado = {
+export type MesConsolidado = {
   mes: number; afiliados: number | null; montoNombrados: number | null; montoCas: number | null; observacion: string | null
   actualizadoPor: string | null; actualizadoEn: string | null; cambios: number; cerrado: boolean
   aportesRegistrados: number; esperadoNombrados: number; esperadoCas: number
@@ -49,7 +50,12 @@ function estadoDe(m: MesConsolidado): { estado: Estado; motivos: string[] } {
  * Al elegir un mes se ve su detalle (comparación con Tesorería y con los aportes) y, para la SG, «Editar».
  * La tabla completa queda abajo, plegada.
  */
-export default function ConsolidadoDiris() {
+export default function ConsolidadoDiris({ alRegistrarDeposito, alCambiar }: {
+  /** Abre el formulario de Tesorería con el depósito de la DIRIS ya escrito */
+  alRegistrarDeposito: (p: DepositoPrecarga) => void
+  /** Tras cerrar o reabrir un mes (Tesorería refresca lo suyo) */
+  alCambiar: () => void
+}) {
   const { tiene } = useAuth()
   const puedeEditar = tiene('CIERRE_MENSUAL:EDITAR')
   const anios = useQuery({ queryKey: ['consolidado-anios'], queryFn: () => api<number[]>('/api/consolidado/anios') })
@@ -64,8 +70,11 @@ export default function ConsolidadoDiris() {
   const lista = Array.from(new Set([...(anios.data ?? []), anioActual()])).sort((a, b) => b - a)
   const meses = datos.data?.meses ?? []
   const conDatos = meses.filter(tieneDatos)
-  // Mes elegido: el que tocó el usuario, o el último con datos
-  const mesSel = meses.find((m) => m.mes === elegido) ?? conDatos.at(-1) ?? meses[0]
+  // Al tocar un mes en el gráfico o las tarjetas, se marca y se baja a su fila del control mensual
+  const elegirMes = (m: number) => {
+    setElegido(m)
+    requestAnimationFrame(() => document.getElementById(`control-mes-${m}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+  }
   const suma = (f: (m: MesConsolidado) => number | null) => r2(meses.reduce((s, m) => s + (f(m) ?? 0), 0))
   const tot = { nombrados: suma((m) => m.montoNombrados), cas: suma((m) => m.montoCas), diris: suma(totalDiris) }
   const cuadran = conDatos.filter((m) => estadoDe(m).estado === 'cuadra').length
@@ -73,7 +82,7 @@ export default function ConsolidadoDiris() {
   const boton = (activo: boolean) => `rounded-md px-3 py-1 text-sm font-semibold ${activo ? 'bg-white text-marca-800 shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-800'}`
 
   return (
-    <Tarjeta titulo="Consolidado de aportaciones DIRIS"
+    <Tarjeta titulo="Aportes DIRIS: consolidado y control mensual"
       accion={
         <div className="flex flex-wrap items-center gap-2">
           <div role="group" aria-label="Vista" className="flex rounded-lg bg-slate-100 p-0.5">
@@ -99,19 +108,14 @@ export default function ConsolidadoDiris() {
           </div>
 
           {vista === 'grafico'
-            ? <Grafico anio={anio} meses={meses} elegido={mesSel?.mes ?? null} alElegir={setElegido} />
-            : <Tarjetas anio={anio} meses={meses} elegido={mesSel?.mes ?? null} alElegir={setElegido} />}
+            ? <Grafico anio={anio} meses={meses} elegido={elegido} alElegir={elegirMes} />
+            : <Tarjetas anio={anio} meses={meses} elegido={elegido} alElegir={elegirMes} />}
 
-          {mesSel && (
-            <Detalle anio={anio} m={mesSel} puedeEditar={puedeEditar} alEditar={() => setEditando(mesSel)} alHistorial={() => setHistorial(mesSel.mes)} />
-          )}
-
-          <details className="mt-5 rounded-xl ring-1 ring-slate-200">
-            <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium text-marca-700">Ver tabla completa del año</summary>
-            <div className="px-5 pb-4"><TablaCompleta anio={anio} meses={meses} puedeEditar={puedeEditar} alEditar={setEditando} alHistorial={setHistorial} /></div>
-          </details>
+          <h3 className="mb-2 mt-7 border-t border-slate-100 pt-5 text-base font-bold text-slate-900">Control mensual</h3>
+          <ControlMensual anio={anio} meses={meses} elegido={elegido} alEditar={setEditando} alHistorial={setHistorial}
+            alRegistrarDeposito={alRegistrarDeposito} alCambiar={alCambiar} />
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-            <span>{puedeEditar ? 'Elige un mes para ingresar o corregir sus datos; cada corrección queda en el historial con su motivo.' : 'Lo ingresa la Secretaría General.'}</span>
+            <span>{puedeEditar ? 'El monto de la DIRIS se ingresa o corrige desde cada mes; cada corrección queda en el historial con su motivo.' : 'El monto de la DIRIS lo ingresa la Secretaría General.'}</span>
             <button type="button" className="ml-auto font-medium text-marca-700 hover:underline" onClick={() => exportar(anio, meses)}>Descargar en Excel (CSV)</button>
           </div>
         </>
@@ -224,115 +228,6 @@ function Tarjetas({ anio, meses, elegido, alElegir }: { anio: number; meses: Mes
         )
       })}
     </div>
-  )
-}
-
-/** Detalle del mes elegido: montos, comparación con Tesorería y aportes, y acciones. */
-function Detalle({ anio, m, puedeEditar, alEditar, alHistorial }: { anio: number; m: MesConsolidado; puedeEditar: boolean; alEditar: () => void; alHistorial: () => void }) {
-  const total = totalDiris(m)
-  const { estado, motivos } = estadoDe(m)
-  const esp = esperadoDe(m)
-  return (
-    <div aria-live="polite" className="mt-4 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
-      <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-        <div className="min-w-40">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{MESES_LARGOS[m.mes - 1]} {anio}{m.cerrado && ' · 🔒 cerrado'}</p>
-          <p className="tabular text-2xl font-bold text-slate-900">{total === null ? 'Sin datos' : enSoles(total)}</p>
-          {m.afiliados !== null && <p className="text-sm text-slate-600">{m.afiliados} afiliados</p>}
-        </div>
-        {total !== null && (
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
-            <dt className="text-slate-500">Nombrado</dt><dd className="tabular text-right font-medium text-sky-700">{enSoles(m.montoNombrados ?? 0)}</dd>
-            <dt className="text-slate-500">CAS</dt><dd className="tabular text-right font-medium text-lime-700">{enSoles(m.montoCas ?? 0)}</dd>
-            <dt className="text-slate-500">En Tesorería</dt><dd className="tabular text-right"><Comparado valor={tesoreriaDe(m)} contra={total} vacio="Sin depósito" /></dd>
-            <dt className="text-slate-500">Según aportes</dt><dd className="tabular text-right"><Comparado valor={esp} contra={total} vacio="Sin aportes" /></dd>
-          </dl>
-        )}
-        <div className="ml-auto flex flex-col items-end gap-1.5">
-          {puedeEditar && !m.cerrado && <Boton onClick={alEditar}>{tieneDatos(m) ? 'Editar mes' : 'Ingresar datos'}</Boton>}
-          {puedeEditar && m.cerrado && <span className="text-xs text-slate-500">Reábrelo en «Cierre mensual» para corregirlo.</span>}
-          {m.cambios > 1 && (
-            <button type="button" onClick={alHistorial} className="text-xs font-medium text-marca-700 hover:underline">
-              Ver {m.cambios - 1} {m.cambios === 2 ? 'corrección' : 'correcciones'}
-            </button>
-          )}
-        </div>
-      </div>
-      {estado === 'revisar' && (
-        <ul className="mt-3 space-y-0.5 border-t border-slate-200 pt-2 text-sm text-amber-800">
-          {motivos.map((x) => <li key={x}>• {x}</li>)}
-        </ul>
-      )}
-      {estado === 'cuadra' && <p className="mt-3 border-t border-slate-200 pt-2 text-sm text-emerald-700">✓ Cuadra con Tesorería{esp !== null ? ' y con los aportes' : ''}.</p>}
-      {m.observacion && <p className="mt-2 text-sm text-slate-600">Observación: {m.observacion}</p>}
-    </div>
-  )
-}
-
-/** La tabla de siempre (plegada debajo de las vistas). */
-function TablaCompleta({ anio, meses, puedeEditar, alEditar, alHistorial }: {
-  anio: number; meses: MesConsolidado[]; puedeEditar: boolean; alEditar: (m: MesConsolidado) => void; alHistorial: (mes: number) => void
-}) {
-  const suma = (f: (m: MesConsolidado) => number | null) => r2(meses.reduce((s, m) => s + (f(m) ?? 0), 0))
-  const tot = {
-    nombrados: suma((m) => m.montoNombrados), cas: suma((m) => m.montoCas), diris: suma(totalDiris),
-    tesoreria: suma(tesoreriaDe), esperado: suma((m) => (tieneDatos(m) ? esperadoDe(m) : null)),
-  }
-  return (
-    <div className="-mx-5 overflow-x-auto">
-      <table className="min-w-full text-sm">
-        <thead className="text-xs uppercase tracking-wide text-slate-500">
-          <tr className="text-right">
-            <th className="px-5 py-2 text-left">Mes</th><th className="px-2 py-2">Afiliados</th>
-            <th className="px-2 py-2">Nombrado</th><th className="px-2 py-2">CAS</th><th className="px-2 py-2">Total DIRIS</th>
-            <th className="px-2 py-2">En Tesorería</th><th className="px-2 py-2">Según aportes</th><th className="px-5 py-2"><span className="sr-only">Acciones</span></th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {meses.map((m) => {
-            const total = totalDiris(m)
-            return (
-              <tr key={m.mes} className={!tieneDatos(m) ? 'text-slate-400' : ''}>
-                <td className="whitespace-nowrap px-5 py-2 font-medium text-slate-800">{MES_CORTO[m.mes - 1]}-{String(anio).slice(2)}{m.cerrado && ' 🔒'}</td>
-                <td className="tabular px-2 py-2 text-right font-semibold">{m.afiliados ?? '—'}</td>
-                <td className="tabular px-2 py-2 text-right">{m.montoNombrados === null ? '—' : enSoles(m.montoNombrados)}</td>
-                <td className="tabular px-2 py-2 text-right">{m.montoCas === null ? '—' : enSoles(m.montoCas)}</td>
-                <td className="tabular px-2 py-2 text-right font-semibold text-slate-900">{total === null ? '—' : enSoles(total)}</td>
-                <td className="tabular px-2 py-2 text-right"><Comparado valor={tesoreriaDe(m)} contra={total} vacio="Sin depósito" /></td>
-                <td className="tabular px-2 py-2 text-right"><Comparado valor={esperadoDe(m)} contra={total} vacio="Sin aportes" /></td>
-                <td className="whitespace-nowrap px-5 py-2 text-right">
-                  {puedeEditar && !m.cerrado && <Boton variante="fantasma" onClick={() => alEditar(m)}>{tieneDatos(m) ? 'Editar' : 'Ingresar'}</Boton>}
-                  {m.cambios > 1 && <button type="button" onClick={() => alHistorial(m.mes)} className="ml-1 text-xs font-medium text-marca-700 hover:underline">Historial</button>}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-        <tfoot className="border-t-2 border-slate-200 font-semibold text-slate-900">
-          <tr className="text-right">
-            <td className="px-5 py-2 text-left">Total {anio}</td><td />
-            <td className="tabular px-2 py-2">{enSoles(tot.nombrados)}</td><td className="tabular px-2 py-2">{enSoles(tot.cas)}</td>
-            <td className="tabular px-2 py-2">{enSoles(tot.diris)}</td>
-            <td className="tabular px-2 py-2"><Comparado valor={tot.tesoreria} contra={tot.diris || null} vacio="—" /></td>
-            <td className="tabular px-2 py-2"><Comparado valor={tot.esperado || null} contra={tot.diris || null} vacio="—" /></td><td />
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  )
-}
-
-/** Valor comparado con el consolidado: verde si es igual, rojo si falta, ámbar si sobra. */
-function Comparado({ valor, contra, vacio }: { valor: number | null; contra: number | null; vacio: string }) {
-  if (valor === null || (valor === 0 && contra === null)) return <span className="text-xs text-slate-400">{vacio}</span>
-  if (contra === null) return <span className="text-slate-600">{enSoles(valor)}</span>
-  const dif = r2(valor - contra)
-  if (dif === 0) return <span className="text-emerald-700">✓ {enSoles(valor)}</span>
-  return (
-    <span className={dif < 0 ? 'text-red-700' : 'text-amber-700'}>
-      {enSoles(valor)}
-      <span className="block text-xs">{dif < 0 ? '−' : '+'}{enSoles(Math.abs(dif))}</span>
-    </span>
   )
 }
 

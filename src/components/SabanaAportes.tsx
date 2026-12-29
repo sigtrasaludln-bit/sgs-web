@@ -54,14 +54,14 @@ function claseCodigo(c: string) {
  * Sábana de aportes: una fila por afiliado y una columna por mes, con filtros por régimen, establecimiento y
  * «solo con 2.3 o sin registro», totales por mes (por régimen) y descarga en Excel. Al tocar una fila se abre su ficha.
  */
-export default function SabanaAportes({ anio, alElegir }: { anio: number; alElegir: (f: Fila) => void }) {
+export default function SabanaAportes({ anio, mesInicial = 0, alElegir }: { anio: number; mesInicial?: number; alElegir: (f: Fila) => void }) {
   const datos = useQuery({ queryKey: ['aportes', 'sabana', anio], queryFn: () => api<Fila[]>(`/api/aportes/sabana?anio=${anio}`) })
   const codigos = useQuery({ queryKey: ['codigos-aporte'], queryFn: () => api<CodigoAporte[]>('/api/aportes/codigos'), staleTime: Infinity })
   const [regimen, setRegimen] = useState<FiltroRegimen>('todos')
   const [establecimiento, setEstablecimiento] = useState('')
   const [revisar, setRevisar] = useState(false)
   const [texto, setTexto] = useState('')
-  const [mes, setMes] = useState(0) // 0 = todos los meses
+  const [mes, setMes] = useState(mesInicial) // 0 = todos los meses
   const [enMes, setEnMes] = useState<EnMes>('todos')
   const [paleta, setPaletaEstado] = useState<Paleta>(paletaGuardada)
   const setPaleta = (p: Paleta) => { setPaletaEstado(p); try { localStorage.setItem(CLAVE_PALETA, p) } catch { /* sin almacenamiento */ } }
