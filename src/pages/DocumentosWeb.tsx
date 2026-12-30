@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Aviso, Boton, Cargando, Encabezado, Tarjeta } from '../components/ui'
+import { Aviso, Boton, Cargando, Dialogo, Encabezado, Tarjeta } from '../components/ui'
 import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { hoyLima } from '../lib/formato'
 import type { ArteDocumento } from '../sitio/artesDocumentos'
 import SeccionDocumentos from '../sitio/SeccionDocumentos'
 import { documentosPublicos, TIPOS_DOC, type TarjetaDocumento } from '../sitio/publico'
@@ -39,6 +40,8 @@ function Editor({ inicial }: { inicial: TarjetaDocumento[] }) {
   const docs = useQuery({ queryKey: ['publico-documentos'], queryFn: documentosPublicos })
   const [filas, setFilas] = useState<Fila[]>(() => inicial.map((t) => ({ ...t, clave: siguiente++ })))
   const [abierta, setAbierta] = useState<number | null>(null)
+  const puedeAdjuntar = puedeEditar && tiene('DOCUMENTOS:EDITAR')
+  const [adjuntando, setAdjuntando] = useState<Fila | null>(null)
 
   const hayCambios = JSON.stringify(datos(filas)) !== JSON.stringify(datos(inicial.map((t) => ({ ...t, clave: 0 }))))
   const incompleta = filas.find((f) => !f.etiqueta.trim() || !f.titulo.trim() || !f.texto.trim() || !f.boton.trim())
@@ -125,7 +128,15 @@ function Editor({ inicial }: { inicial: TarjetaDocumento[] }) {
                           <option key={x.id} value={x.id}>{TIPOS_DOC[x.tipo] ?? x.tipo}{x.numero ? ` N.° ${x.numero}` : ''} — {x.titulo}</option>
                         ))}
                       </select>
-                      <span className="block text-xs text-slate-500">Solo aparecen los documentos <b>públicos con archivo</b> del módulo Documentos. Si falta uno, súbelo allí y márcalo como Público.</span>
+                      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                        {puedeAdjuntar && (
+                          <button type="button" onClick={() => setAdjuntando(f)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-marca-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-marca-800">
+                            <span aria-hidden>📎</span> Adjuntar PDF
+                          </button>
+                        )}
+                        <span>{puedeAdjuntar ? 'Sube el archivo aquí mismo, o elige uno ya subido en' : 'Aparecen los documentos'} <b>públicos con archivo</b> del módulo Documentos.</span>
+                      </span>
                     </label>
                     <label className="space-y-1"><span className={etiqueta}>Número del documento</span>
                       <input className={campo} value={f.numero ?? ''} maxLength={40} placeholder="Ej.: 25528-2024/MTPE" disabled={!puedeEditar} onChange={(e) => cambiar(f.clave, 'numero', e.target.value)} />
@@ -170,6 +181,18 @@ function Editor({ inicial }: { inicial: TarjetaDocumento[] }) {
         )}
       </Tarjeta>
 
+      <Dialogo abierto={!!adjuntando} titulo={adjuntando ? `Adjuntar PDF · ${adjuntando.etiqueta || 'nueva tarjeta'}` : ''} alCerrar={() => setAdjuntando(null)}>
+        {adjuntando && (
+          <AdjuntarPdf tarjeta={adjuntando} alCancelar={() => setAdjuntando(null)}
+            alSubir={(id) => {
+              cambiar(adjuntando.clave, 'documentoId', id)
+              cambiar(adjuntando.clave, 'mostrarBoton', true)
+              setAdjuntando(null)
+              setMensaje({ tipo: 'exito', texto: 'PDF subido y vinculado a la tarjeta. Pulsa «Guardar y publicar» para que salga en la portada.' })
+            }} />
+        )}
+      </Dialogo>
+
       <div>
         <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
           <span className="size-2 rounded-full bg-emerald-500" aria-hidden />Vista previa en la portada
@@ -179,5 +202,85 @@ function Editor({ inicial }: { inicial: TarjetaDocumento[] }) {
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * Sube un PDF (o JPG/PNG) desde la misma tarjeta: lo registra en el módulo Documentos como PÚBLICO, con número
+ * manual, y devuelve su id para vincularlo. Así no hace falta ir al módulo Documentos.
+ */
+function AdjuntarPdf({ tarjeta, alSubir, alCancelar }: { tarjeta: Fila; alSubir: (id: number) => void; alCancelar: () => void }) {
+  const qc = useQueryClient()
+  const sugerido = tarjeta.titulo.replace(/\*/g, '').replace(/\s*\n\s*/g, ' ').trim()
+  const [archivo, setArchivo] = useState<File | null>(null)
+  const [tipo, setTipo] = useState(/resoluci|^ra\b/i.test(sugerido) ? 'RESOLUCION' : /acta|constituci/i.test(tarjeta.etiqueta + sugerido) ? 'ACTA' : 'OTRO')
+  const [numero, setNumero] = useState(tarjeta.numero ?? '')
+  const [titulo, setTitulo] = useState(tarjeta.etiqueta && sugerido ? `${tarjeta.etiqueta}: ${sugerido}`.slice(0, 200) : sugerido)
+  const [fecha, setFecha] = useState(hoyLima())
+  const [error, setError] = useState<string | null>(null)
+
+  const subir = useMutation({
+    mutationFn: async () => {
+      const doc = await api<{ id: number }>('/api/documentos', {
+        method: 'POST',
+        body: { tipo, numero: numero.trim() || null, numeroAutomatico: false, titulo: titulo.trim(), fechaDocumento: fecha, descripcion: null, visibilidad: 'PUBLICO' },
+      })
+      const fd = new FormData()
+      fd.append('archivo', archivo!)
+      try {
+        await api(`/api/documentos/${doc.id}/archivo`, { method: 'POST', body: fd })
+      } catch (e) {
+        throw new Error(`Se creó el documento, pero no se pudo subir el archivo (${mensajeDeError(e)}). Adjúntalo en el módulo Documentos.`)
+      }
+      return doc.id
+    },
+    onSuccess: (id) => {
+      qc.invalidateQueries({ queryKey: ['publico-documentos'] })
+      alSubir(id)
+    },
+    onError: (e) => setError(e instanceof Error ? e.message : mensajeDeError(e)),
+  })
+
+  function enviar(e: React.FormEvent) {
+    e.preventDefault()
+    setError(null)
+    if (!archivo) { setError('Elige el archivo.'); return }
+    if (!/\.(pdf|jpe?g|png)$/i.test(archivo.name)) { setError('El archivo debe ser PDF, JPG o PNG.'); return }
+    if (archivo.size > 10 * 1024 * 1024) { setError('El archivo pesa más de 10 MB.'); return }
+    if (!titulo.trim()) { setError('Escribe el título del documento.'); return }
+    subir.mutate()
+  }
+
+  const campo = 'w-full rounded-lg border-0 px-3 py-2 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600'
+  const etiqueta = 'block text-xs font-semibold uppercase tracking-wide text-slate-500'
+  return (
+    <form onSubmit={enviar} className="space-y-4">
+      <label className="block space-y-1"><span className={etiqueta}>Archivo (PDF, JPG o PNG, hasta 10 MB)</span>
+        <input type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
+          className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-marca-700 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-marca-800" />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1"><span className={etiqueta}>Tipo</span>
+          <select className={campo} value={tipo} onChange={(e) => setTipo(e.target.value)}>
+            {['RESOLUCION', 'ACTA', 'CONVENIO', 'OFICIO', 'INFORME', 'OTRO'].map((t) => <option key={t} value={t}>{TIPOS_DOC[t]}</option>)}
+          </select>
+        </label>
+        <label className="space-y-1"><span className={etiqueta}>Fecha del documento</span>
+          <input type="date" className={campo} value={fecha} max={hoyLima()} onChange={(e) => setFecha(e.target.value)} />
+        </label>
+        <label className="space-y-1 sm:col-span-2"><span className={etiqueta}>Número (opcional)</span>
+          <input className={campo} value={numero} maxLength={40} placeholder="Ej.: 25528-2024/MTPE" onChange={(e) => setNumero(e.target.value)} />
+        </label>
+        <label className="space-y-1 sm:col-span-2"><span className={etiqueta}>Título del documento</span>
+          <input className={campo} value={titulo} maxLength={200} onChange={(e) => setTitulo(e.target.value)} />
+        </label>
+      </div>
+      <p className="text-xs text-slate-500">Se guarda en el módulo <b>Documentos</b> como <b>Público</b> (cualquiera puede verlo desde la portada) y queda vinculado a esta tarjeta.</p>
+      {error && <Aviso>{error}</Aviso>}
+      <div className="flex justify-end gap-2">
+        <Boton type="button" variante="secundario" onClick={alCancelar} disabled={subir.isPending}>Cancelar</Boton>
+        <Boton type="submit" cargando={subir.isPending}>Subir y vincular</Boton>
+      </div>
+    </form>
   )
 }
