@@ -26,6 +26,8 @@ export const documentosPublicos = () => api<DocumentoPublico[]>('/api/publico/do
 export type TarjetaDocumento = {
   id?: number; etiqueta: string; titulo: string; texto: string; boton: string; arte: ArteDocumento
   numero: string | null; copiar: string | null; documentoId: number | null; activo: boolean
+  /** false: la tarjeta no muestra el botón del documento (ni «próximamente»). Sin dato: se muestra */
+  mostrarBoton?: boolean
 }
 export const tarjetasDocumentos = () => api<TarjetaDocumento[]>('/api/publico/documentos-institucionales', { token: '' })
 

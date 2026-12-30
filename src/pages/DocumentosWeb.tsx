@@ -12,10 +12,10 @@ type Fila = TarjetaDocumento & { clave: number }
 
 const ARTES: [ArteDocumento, string][] = [['cubos', 'Cubos'], ['red', 'Red'], ['malla', 'Malla'], ['nube', 'Nube de puntos'], ['esfera', 'Esfera'], ['ondas', 'Ondas']]
 let siguiente = 1
-const nueva = (): Fila => ({ clave: siguiente++, etiqueta: '', titulo: '', texto: '', boton: 'Ver documento', arte: 'malla', numero: null, copiar: null, documentoId: null, activo: true })
-const datos = (filas: Fila[]) => filas.map(({ etiqueta, titulo, texto, boton, arte, numero, copiar, documentoId, activo }) => ({
+const nueva = (): Fila => ({ clave: siguiente++, etiqueta: '', titulo: '', texto: '', boton: 'Ver documento', arte: 'malla', numero: null, copiar: null, documentoId: null, activo: true, mostrarBoton: true })
+const datos = (filas: Fila[]) => filas.map(({ etiqueta, titulo, texto, boton, arte, numero, copiar, documentoId, activo, mostrarBoton }) => ({
   etiqueta: etiqueta.trim(), titulo: titulo.trim(), texto: texto.trim(), boton: boton.trim(), arte,
-  numero: numero?.trim() || null, copiar: copiar?.trim() || null, documentoId, activo,
+  numero: numero?.trim() || null, copiar: copiar?.trim() || null, documentoId, activo, mostrarBoton: mostrarBoton !== false,
 }))
 
 /** Web: Documentos institucionales. Las tarjetas de la sección «Transparencia» de la portada. */
@@ -81,7 +81,7 @@ function Editor({ inicial }: { inicial: TarjetaDocumento[] }) {
                   <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setAbierta(abiertaEsta ? null : f.clave)} aria-expanded={abiertaEsta}>
                     <span className="block truncate text-xs font-semibold uppercase tracking-wide text-slate-500">{f.etiqueta || 'Nueva tarjeta'}{!f.activo && ' · oculta'}</span>
                     <span className="block truncate text-sm font-medium text-slate-900">{f.titulo.replace(/\*/g, '').replace(/\n/g, ' ') || 'Sin título'}</span>
-                    <span className="block truncate text-xs text-slate-500">{doc ? `📄 ${doc.titulo}` : f.numero ? `Busca el PDF por número: ${f.numero}` : 'Sin PDF: el botón dice «próximamente»'}</span>
+                    <span className="block truncate text-xs text-slate-500">{f.mostrarBoton === false ? 'Botón oculto' : doc ? `📄 ${doc.titulo}` : f.numero ? `Busca el PDF por número: ${f.numero}` : 'Sin PDF: el botón dice «próximamente»'}</span>
                   </button>
                   {puedeEditar && (
                     <span className="flex flex-none">
@@ -98,9 +98,19 @@ function Editor({ inicial }: { inicial: TarjetaDocumento[] }) {
                     <label className="space-y-1"><span className={etiqueta}>Etiqueta (arriba, en celeste)</span>
                       <input className={campo} value={f.etiqueta} maxLength={40} placeholder="Ej.: Ministerio de Trabajo" disabled={!puedeEditar} onChange={(e) => cambiar(f.clave, 'etiqueta', e.target.value)} />
                     </label>
-                    <label className="space-y-1"><span className={etiqueta}>Texto del botón</span>
-                      <input className={campo} value={f.boton} maxLength={40} placeholder="Ver documento" disabled={!puedeEditar} onChange={(e) => cambiar(f.clave, 'boton', e.target.value)} />
-                    </label>
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <label htmlFor={`boton-${f.clave}`} className={etiqueta}>Texto del botón</label>
+                        <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600">
+                          <input type="checkbox" className="size-4 accent-marca-700" checked={f.mostrarBoton !== false} disabled={!puedeEditar}
+                            onChange={(e) => cambiar(f.clave, 'mostrarBoton', e.target.checked)} />
+                          Mostrar el botón
+                        </label>
+                      </div>
+                      <input id={`boton-${f.clave}`} className={campo} value={f.boton} maxLength={40} placeholder="Ver documento"
+                        disabled={!puedeEditar || f.mostrarBoton === false} onChange={(e) => cambiar(f.clave, 'boton', e.target.value)} />
+                      {f.mostrarBoton === false && <span className="block text-xs text-slate-500">Oculto: la tarjeta no muestra el botón del documento (ni «próximamente»).</span>}
+                    </div>
                     <label className="space-y-1 sm:col-span-2"><span className={etiqueta}>Título</span>
                       <textarea className={campo} rows={2} value={f.titulo} maxLength={120} placeholder="Ej.: ROSSP N.° 25528-2024/MTPE" disabled={!puedeEditar} onChange={(e) => cambiar(f.clave, 'titulo', e.target.value)} />
                       <span className="block text-xs text-slate-500">Lo que pongas entre <b>*asteriscos*</b> sale en dorado. Con Enter partes el título en otra línea (hasta 3).</span>
