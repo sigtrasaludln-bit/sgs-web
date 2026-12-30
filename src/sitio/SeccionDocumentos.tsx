@@ -117,7 +117,7 @@ export default function SeccionDocumentos({ documentos, tarjetas: lista, d, prev
                           Junta Directiva <span className="doc-flecha" aria-hidden>➜</span>
                         </button>
                       )}
-                      {t.doc ? (
+                      {t.mostrarBoton === false ? null : t.doc ? (
                         <a className="doc-btn" href={`/api/publico/documentos/${t.doc.id}/archivo`} target="_blank" rel="noopener noreferrer">
                           {t.boton} <span className="doc-flecha" aria-hidden>➜</span>
                         </a>
