@@ -20,7 +20,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   { a: '/panel/web-junta', texto: 'Junta Directiva', desc: 'Constancia ROSSP y cargos', grupo: GRUPOS[2], icono: 'junta', color: '#0B2A6B', fondo: '#E3E8F3', palabras: 'junta directiva rossp constancia cargos secretarias personal web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-documentos', texto: 'Doc. institucionales', desc: 'Tarjetas de Transparencia', grupo: GRUPOS[2], icono: 'documentos', color: '#0E7490', fondo: '#CFFAFE', palabras: 'documentos institucionales transparencia ruc rossp resolucion constitucion portada web tarjetas', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/mi-ficha', texto: 'Mi ficha web', desc: 'Mi foto y datos en Nosotros', grupo: GRUPOS[2], icono: 'junta', color: '#0F766E', fondo: '#DDF4F1', palabras: 'mi ficha perfil foto profesion whatsapp celular nuestro equipo nosotros privacidad' },
-  { a: '/panel/catalogos', texto: 'Catálogos', desc: 'Establecimientos y cargos', grupo: GRUPOS[3], icono: 'catalogos', color: '#4D7C0F', fondo: '#ECFCCB', palabras: 'establecimientos eess cargos ocupaciones ris', permiso: 'CATALOGOS:EDITAR' },
+  { a: '/panel/catalogos', texto: 'Catálogos', desc: 'Establecimientos y cargos', grupo: GRUPOS[3], icono: 'catalogos', color: '#4D7C0F', fondo: '#ECFCCB', palabras: 'establecimientos eess cargos ocupaciones ris', permiso: 'CATALOGOS:VER' },
   { a: '/panel/usuarios', texto: 'Usuarios', desc: 'Cuentas y permisos', grupo: GRUPOS[3], icono: 'usuarios', color: '#475569', fondo: '#E2E8F0', palabras: 'cuentas permisos roles directiva claves contrasenas', permiso: 'USUARIOS:VER' },
 ]
 

@@ -208,7 +208,7 @@ export default function PaginaNosotros() {
             <h2>¿Trabajas en salud en Lima Norte?</h2>
             <p>Súmate al sindicato: defensa laboral, beneficios y representación.</p>
           </div>
-          <a href="/#afiliate" className="cn-btn cn-btn-oro">Afíliate ahora <span aria-hidden>→</span></a>
+          <Link to="/#afiliate" className="cn-btn cn-btn-oro">Afíliate ahora <span aria-hidden>→</span></Link>
         </div>
       </section>
     </main>

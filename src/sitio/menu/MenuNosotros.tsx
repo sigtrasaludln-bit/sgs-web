@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { GRUPOS_NOSOTROS, ICONOS, esAnclaPortada } from './opciones'
+import { GRUPOS_NOSOTROS, ICONOS } from './opciones'
 import logo from '../convenios/img/sigtrasalud.webp'
 import './menu-nosotros.css'
 
@@ -53,16 +53,14 @@ export default function MenuNosotros({ clase, activo }: { clase: string; activo:
                     <span><b>{o.texto}</b><span>{o.detalle}</span></span>
                   </>
                 )
-                return esAnclaPortada(o.a)
-                  ? <a key={o.a} href={o.a} className="mn-op" onClick={cerrar}>{contenido}</a>
-                  : <Link key={o.a} to={o.a} className="mn-op" onClick={cerrar}>{contenido}</Link>
+                return <Link key={o.a} to={o.a} className="mn-op" onClick={cerrar}>{contenido}</Link>
               })}
             </div>
           ))}
           <div className="mn-destacada">
             <img src={logo} alt="" className="mn-logo" />
             <p><strong>Unidos por nuestros derechos</strong>Defensa laboral, beneficios y representación.</p>
-            <a href="/#afiliate" onClick={cerrar}>Afíliate ahora <span aria-hidden>→</span></a>
+            <Link to="/#afiliate" onClick={cerrar}>Afíliate ahora <span aria-hidden>→</span></Link>
           </div>
         </div>
       </div>

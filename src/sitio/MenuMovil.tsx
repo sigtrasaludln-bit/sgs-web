@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { GRUPOS_NOSOTROS, esAnclaPortada } from './menu/opciones'
+import { GRUPOS_NOSOTROS } from './menu/opciones'
 
 /**
  * Menú para celular (pantallas menores a md): botón ☰ que abre un panel bajo la cabecera.
@@ -13,7 +13,6 @@ const ENLACES: { a: string; texto: string; detalle: string; ancla?: boolean; fin
   { a: '/#afiliate', texto: 'Afíliate', detalle: 'Requisitos y pasos para unirte', ancla: true },
   { a: '/comunicados', texto: 'Comunicados', detalle: 'Noticias y avisos de la directiva' },
   { a: '/#documentos', texto: 'Documentos', detalle: 'Resoluciones y registros', ancla: true },
-  { a: '/mi-cuenta', texto: 'Mi cuenta', detalle: 'Portal del afiliado' },
 ]
 
 export default function MenuMovil() {
@@ -66,14 +65,12 @@ export default function MenuMovil() {
                   </button>
                   <div id="mm-nosotros" className={`mm-sub${nosAbierto ? ' abierto' : ''}`} inert={!nosAbierto}>
                     <div>
-                      {GRUPOS_NOSOTROS.flatMap((g) => g.opciones).map((o) => esAnclaPortada(o.a)
-                        ? <a key={o.a} href={o.a} onClick={cerrar}>{o.texto}</a>
-                        : <Link key={o.a} to={o.a} onClick={cerrar}>{o.texto}</Link>)}
+                      {GRUPOS_NOSOTROS.flatMap((g) => g.opciones).map((o) => <Link key={o.a} to={o.a} onClick={cerrar}>{o.texto}</Link>)}
                     </div>
                   </div>
                 </>
               ) : e.ancla
-                ? <a href={e.a} onClick={cerrar} className="mm-enlace"><strong>{e.texto}</strong><span>{e.detalle}</span></a>
+                ? <Link to={e.a} onClick={cerrar} className="mm-enlace"><strong>{e.texto}</strong><span>{e.detalle}</span></Link>
                 : <NavLink to={e.a} end={e.fin} onClick={cerrar} className="mm-enlace"><strong>{e.texto}</strong><span>{e.detalle}</span></NavLink>}
             </li>
           ))}

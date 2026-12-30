@@ -32,5 +32,3 @@ export const ICONOS = {
   pin: 'M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12zM12 12.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2',
 } as const
 
-/** ¿El enlace es un ancla de la portada? (esos van con <a>, para que el navegador baje a la sección). */
-export const esAnclaPortada = (a: string) => a.startsWith('/#')

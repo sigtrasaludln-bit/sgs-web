@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 /** Opción A: cinta de aviso arriba de todo el sitio público, solo si hay una transmisión en vivo o próxima. */
 import { fechaTransmision, resolver, useReloj, useTransmisiones, type TransmisionesPublicas } from './datos'
 
@@ -14,12 +15,12 @@ export default function CintaEnVivo({ datos }: { datos?: TransmisionesPublicas }
         <>
           <span className="punto-vivo" aria-hidden />
           <span className="min-w-0"><b>EN VIVO:</b> {actual.titulo}</span>
-          <a href="/#envivo" tabIndex={datos ? -1 : undefined}>Ver ahora <span aria-hidden>↓</span></a>
+          <Link to="/#envivo" tabIndex={datos ? -1 : undefined}>Ver ahora <span aria-hidden>↓</span></Link>
         </>
       ) : (
         <>
           <span className="min-w-0"><span aria-hidden>📅 </span><b>{actual.titulo}</b> · {fechaTransmision(actual.inicio)}</span>
-          <a href="/#envivo" tabIndex={datos ? -1 : undefined}>Ver detalles <span aria-hidden>↓</span></a>
+          <Link to="/#envivo" tabIndex={datos ? -1 : undefined}>Ver detalles <span aria-hidden>↓</span></Link>
         </>
       )}
     </div>

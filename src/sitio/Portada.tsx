@@ -178,7 +178,8 @@ export default function Portada() {
 
   const [quieto] = useState(prefiereQuieto)
   // Entrada: el logo es la pantalla de carga (una vez por visita); luego aparece la portada con los menús
-  const [conEntrada] = useState(() => debeMostrarBienvenida(prefiereQuieto()))
+  // Quien llega con un enlace a una sección (/#documentos) va directo a ella, sin la pantalla de bienvenida
+  const [conEntrada] = useState(() => debeMostrarBienvenida(prefiereQuieto()) && !location.hash)
   const [bienvenida, setBienvenida] = useState(conEntrada)
   const [revelada, setRevelada] = useState(!conEntrada)
   const revelar = useCallback(() => setRevelada(true), [])
