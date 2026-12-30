@@ -34,7 +34,7 @@ html[data-marco],html[data-marco] body{overflow:hidden}
 @media (max-width:760px){.cab-web .opciones{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cab-web .op{min-height:56px;padding:10px;justify-content:center;align-items:center;text-align:center}.cab-web .op span,.cab-web .op strong{display:none}.cab-web .op b{font-size:14px;line-height:1.2}}
 /* En computadora (dentro de la web) los tres recuadros miden lo mismo */
 html[data-ancho=compu] .caja .marco{min-height:var(--alto-marco,auto)}
-html[data-ancho=compu] .rs-escenario{height:600px;min-height:0}
+html[data-ancho=compu] .rs-escenario{height:auto;min-height:620px}
 html[data-marco] body{background:#061E54}
 .cab{position:relative;overflow:hidden;padding:42px 18px 26px;text-align:center;background:radial-gradient(60% 90% at 15% 0%,rgba(247,209,84,.22),transparent 70%),radial-gradient(50% 80% at 90% 10%,rgba(95,176,255,.25),transparent 70%),var(--fondo)}
 .cab h1{font-size:clamp(34px,6vw,58px)}
@@ -208,6 +208,35 @@ html[data-marco] body{background:#061E54}
 <!-- ===================== B · RITMO SINDICAL ===================== -->
 <style>
 #ritmo .marco{display:block;padding:14px}
+/* Escenario a la izquierda (ocupa todo el alto) y panel de canciones y récords a la derecha */
+#ritmo .marco.rs-marco{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.rs-col{display:flex;flex-direction:column;min-width:0}
+.rs-col .rs-escenario{flex:1 1 auto}
+.rs-lado{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:22px;background:linear-gradient(180deg,#0a1a4a,#06102e);box-shadow:inset 0 0 0 1px rgba(247,209,84,.18);color:#fff;min-width:0}
+.rs-lado h3{margin:0;font:900 11px Nunito,sans-serif;letter-spacing:.18em;color:#9fb3d9}
+.rs-lado-tit{font:italic 900 26px/1.05 Fraunces,Georgia,serif;color:#FFD23F;margin:0}
+.rs-lc{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 12px;border:2px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(255,255,255,.04);color:#fff;text-align:left;cursor:pointer;transition:border-color .2s,background-color .2s}
+.rs-lc:hover{border-color:rgba(255,210,63,.4)}
+.rs-lc[aria-pressed=true]{border-color:#FFD23F;background:rgba(255,210,63,.1)}
+.rs-lc:disabled{cursor:default;opacity:.55}
+.rs-lc i{flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#111 26%,var(--c) 28%,var(--c) 44%,#111 46%)}
+.rs-lc span{display:flex;flex-direction:column;min-width:0;line-height:1.25;font-weight:800;font-size:14px}
+.rs-lc small{font-size:12px;font-weight:700;color:#9fb3d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-lc small b{color:#FFD23F}
+.rs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rs-chip{min-height:36px;padding:6px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.07);color:#dbe4f5;font:800 12.5px Nunito,sans-serif;cursor:pointer}
+.rs-chip[aria-pressed=true]{background:#FFD23F;color:#0B1D4A}
+.rs-chip:disabled{cursor:default;opacity:.5}
+.rs-vivo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rs-vivo div{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.rs-vivo b{display:block;font:900 20px Nunito,sans-serif}
+.rs-vivo small{font-size:11px;font-weight:800;letter-spacing:.06em;color:#9fb3d9}
+.rs-top{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px}
+.rs-top li{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+.rs-top li span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfd9ee}
+.rs-top li b{color:#FFD23F;font-variant-numeric:tabular-nums}
+.rs-lado .rs-b{margin-top:auto}
+@media (max-width:900px){#ritmo .marco.rs-marco{grid-template-columns:1fr}}
 .rs-escenario{position:relative;width:100%;height:min(calc(var(--vh,1vh)*80),760px);min-height:520px;border-radius:22px;overflow:hidden;background:#040a24;touch-action:none;user-select:none;-webkit-user-select:none}
 .rs-escenario canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rs-hud{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif}
@@ -285,7 +314,8 @@ html[data-marco] body{background:#061E54}
 </style>
 <section class="caja" id="ritmo" aria-labelledby="t-ritmo" hidden>
   <h2 id="t-ritmo" class="sr">Ritmo sindical</h2>
-  <div class="marco">
+  <div class="marco rs-marco">
+   <div class="rs-col">
     <div class="rs-escenario" id="rs-escenario">
       <canvas id="rs-lienzo" aria-label="Pista: cinco carriles de colores con notas que bajan hacia los trastes"></canvas>
       <div class="rs-hud" id="rs-hud" hidden>
@@ -305,6 +335,8 @@ html[data-marco] body{background:#061E54}
       <div class="rs-menu" id="rs-menu"><div class="rs-panel"><h3 class="rs-logo">Ritmo sindical</h3><p class="rs-nota">Cargando…</p></div></div>
     </div>
     <p class="ayuda" style="text-align:center;margin-top:10px">Teclas: <kbd>D</kbd> verde · <kbd>F</kbd> rojo · <kbd>Espacio</kbd> amarillo · <kbd>J</kbd> azul · <kbd>K</kbd> naranja · mantén pulsado en las notas largas · <kbd>Esc</kbd> pausa. En el celular, toca y mantén con varios dedos sobre los trastes.</p>
+   </div>
+   <aside class="rs-lado" id="rs-lado" aria-label="Canciones, selección y récords"></aside>
   </div>
 </section>
 
