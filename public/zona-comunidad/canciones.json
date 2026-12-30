@@ -1,0 +1,5 @@
+[
+  {"id":"himno","titulo":"Himno de SIGTRASALUD","color":"#F7D154","mezcla":"audio/himno.mp3","pistas":{"voz":"pistas/himno-voz.mp3","bateria":"pistas/himno-bateria.mp3","bajo":"pistas/himno-bajo.mp3","otros":"pistas/himno-otros.mp3"},"partitura":"partituras/himno.json"},
+  {"id":"marcha","titulo":"Marcha por el aniversario","color":"#5FB0FF","mezcla":"audio/marcha.mp3","pistas":{"voz":"pistas/marcha-voz.mp3","bateria":"pistas/marcha-bateria.mp3","bajo":"pistas/marcha-bajo.mp3","otros":"pistas/marcha-otros.mp3"},"partitura":"partituras/marcha.json"},
+  {"id":"gallo","titulo":"Gallo de Oro","color":"#FF7A59","mezcla":"audio/gallo.mp3","pistas":{"voz":"pistas/gallo-voz.mp3","bateria":"pistas/gallo-bateria.mp3","bajo":"pistas/gallo-bajo.mp3","otros":"pistas/gallo-otros.mp3"},"partitura":"partituras/gallo.json"}
+]

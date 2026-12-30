@@ -47,5 +47,7 @@
 .mn-destacada a:hover { background: var(--color-oro-300); }
 .mn-destacada a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
+/* El recuadro «Afíliate ahora» ocupa la 3.ª columna en todas las filas; el grupo «Comunidad» va debajo de «Quiénes somos» */
+.mn-destacada { grid-column: 3; grid-row: 1 / span 2; }
 @media (max-width: 1023px) { .mn-caja { grid-template-columns: 1fr 1fr; } .mn-destacada { display: none; } }
 @media (prefers-reduced-motion: reduce) { .mn-panel, .mn-boton svg { transition: none; } }
