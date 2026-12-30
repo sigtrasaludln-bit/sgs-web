@@ -534,6 +534,9 @@
     return { dibujar, efecto, medir, carrilEn(x) { const G = geo(); return Math.max(0, Math.min(4, Math.round((x - G.cx) / G.carril + 2))) }, limpiar() { efectos = []; chispas = [] } }
   })()
 
+  // Panel lateral (canciones, selección, marcador en vivo y récords): se asigna más abajo
+  let pintarLado = () => {}, pintarVivo = () => {}
+
   // ================================================================== Bucle principal
   let raf = 0, ultimo = 0
   const hud = { puntos: $('rs-puntos'), combo: $('rs-combo'), mult: $('rs-mult'), anillo: $('rs-anillo'), prec: $('rs-prec'), energia: $('rs-energia'), avance: $('rs-avance') }
@@ -554,6 +557,7 @@
       hud.mult.style.color = MULT_COLOR[m - 1]; hud.anillo.style.setProperty('--k', m === 4 ? 1 : (s.combo % 10) / 10); hud.anillo.style.setProperty('--c', MULT_COLOR[m - 1])
       hud.prec.textContent = s.juzgadas ? Math.round(Partida.precision() * 100) + '%' : '–'
       hud.energia.style.setProperty('--e', s.energia); hud.energia.dataset.nivel = s.energia < 0.25 ? 'bajo' : s.energia < 0.6 ? 'medio' : 'alto'
+      pintarVivo()
     }
     hud.avance.style.width = Math.max(0, Math.min(100, (t / s.duracion) * 100)) + '%'
     if (s.estado === 'fallida') { Menu.final(false) } else if (s.estado === 'fin') { Menu.final(true) }
@@ -655,6 +659,7 @@
       vista = v
       capa.innerHTML = `<div class="rs-panel">${vistas[v]()}</div>`
       capa.hidden = false; hudEl.hidden = !Partida.get()
+      pintarLado()
       if (v === 'instrumento') contarNotas()
       if (v === 'ajustes') enlazarAjustes()
       if (v === 'canciones') enlazarAgregar()
@@ -760,6 +765,7 @@
       document.activeElement?.blur?.()
       if (innerWidth < 860) $('rs-escenario').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' })
       Controles.activar(true); arrancarBucle()
+      pintarLado()
       return s
     }
     function alternarPausa() {
@@ -789,6 +795,7 @@
       </div>`
       capa.hidden = false
       Controles.activar(false)
+      pintarLado()
       capa.querySelector('.rs-jugar')?.focus({ preventScroll: true })
     }
     function salir() { Sonido.parar(); Sonido.reanudar(); Partida.terminar(); Controles.activar(true); mostrar('principal') }
@@ -813,10 +820,50 @@
     // Toque en la pantalla durante la calibración
     capa.addEventListener('pointerdown', (e) => { if (calib && !e.target.closest('button, input, label')) toqueCalib(e.timeStamp) })
     return {
-      mostrar, alternarPausa, final,
+      mostrar, alternarPausa, final, jugar,
       calibrando(e) { if (calib && e.code === 'Space') { if (!e.repeat) toqueCalib(e.timeStamp); return true } return false },
       salirSiJuega() { if (Partida.get()) salir() },
     }
+  })()
+
+  // ================================================================== Panel lateral
+  ;(() => {
+    const el = $('rs-lado')
+    if (!el) return
+    const jugando = () => { const s = Partida.get(); return !!s && !['fin', 'fallida'].includes(s.estado) }
+    pintarLado = () => {
+      const c = Ajustes.get('cancion'), inst = Ajustes.get('instrumento'), dif = Ajustes.get('dificultad'), ocupado = jugando()
+      const top = Object.entries(Ajustes.todos()).sort((a, b) => b[1].puntos - a[1].puntos).slice(0, 5)
+      el.innerHTML = `
+        <p class="rs-lado-tit">${ocupado ? 'En el escenario' : 'Elige y toca'}</p>
+        <h3>CANCIONES</h3>
+        <div class="rs-lista">${Catalogo.lista().map((x) => { const r = Ajustes.record(x.id, inst, dif); return `<button class="rs-lc" data-lc="${esc(x.id)}" aria-pressed="${x.id === c}" ${ocupado ? 'disabled' : ''} style="--c:${esc(x.color)}"><i></i><span>${esc(x.titulo)}<small>${r ? `Récord: <b>${fmt(r.puntos)}</b> ${'★'.repeat(r.estrellas)}` : 'Sin récord en esta dificultad'}</small></span></button>` }).join('')}</div>
+        <h3>DIFICULTAD</h3>
+        <div class="rs-chips">${Object.entries(DIFICULTADES).map(([k, d]) => `<button class="rs-chip" data-ld="${k}" aria-pressed="${k === dif}" ${ocupado ? 'disabled' : ''}>${d.nombre}</button>`).join('')}</div>
+        <h3>INSTRUMENTO</h3>
+        <div class="rs-chips">${Object.entries(INSTRUMENTOS).map(([k, i]) => `<button class="rs-chip" data-li="${k}" aria-pressed="${k === inst}" ${ocupado ? 'disabled' : ''}>${i.nombre}</button>`).join('')}</div>
+        <div id="rs-vivo-caja" ${ocupado ? '' : 'hidden'}><h3>EN VIVO</h3><div class="rs-vivo" id="rs-vivo"></div></div>
+        <div ${ocupado ? 'hidden' : ''}><h3>MEJORES PUNTAJES</h3>${top.length ? `<ol class="rs-top">${top.map(([k, r]) => { const [cc, ii, dd] = k.split('|'); const t = Catalogo.lista().find((x) => x.id === cc)?.titulo || cc; return `<li><span>${esc(t)} · ${INSTRUMENTOS[ii]?.nombre || esc(ii)} · ${DIFICULTADES[dd]?.nombre || esc(dd)}</span><b>${fmt(r.puntos)}</b></li>` }).join('')}</ol>` : '<p class="rs-nota">Aún no hay puntajes. ¡El primero puede ser el tuyo!</p>'}</div>
+        ${ocupado ? '<button class="rs-b" data-la="pausa">❚❚ Pausa</button>' : `<button class="rs-b rs-jugar" data-la="jugar">JUGAR · ${esc(Catalogo.busca(c)?.titulo || '')}</button>`}`
+      pintarVivo()
+    }
+    pintarVivo = () => {
+      const s = Partida.get(), v = $('rs-vivo')
+      if (!s || !v) return
+      const restantes = s.notas.length - s.juzgadas
+      v.innerHTML = [['PERFECT', s.cuenta.PERFECT, '#FFE066'], ['GREAT', s.cuenta.GREAT, '#3FA9FF'], ['GOOD', s.cuenta.GOOD, '#3DDC84'], ['MISS', s.cuenta.MISS, '#FF4D5E'], ['COMBO MÁX.', s.maxCombo, '#fff'], ['NOTAS RESTANTES', restantes, '#fff']]
+        .map(([t, n, col]) => `<div><b style="color:${col}">${n}</b><small>${t}</small></div>`).join('')
+    }
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return
+      if (b.dataset.lc) Ajustes.set('cancion', b.dataset.lc)
+      if (b.dataset.ld) Ajustes.set('dificultad', b.dataset.ld)
+      if (b.dataset.li) Ajustes.set('instrumento', b.dataset.li)
+      if (b.dataset.la === 'jugar') return Menu.jugar()
+      if (b.dataset.la === 'pausa') return Menu.alternarPausa()
+      if (!jugando()) Menu.mostrar('principal') // el menú del escenario refleja la nueva selección
+      else pintarLado()
+    })
   })()
 
   // ================================================================== Arranque
