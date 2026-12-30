@@ -1,13 +1,73 @@
-/* Enlace de la portada (sección Nosotros) a la página completa */
-.conoce-mas {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-radius: 22px; text-decoration: none;
-  color: #fff; background: linear-gradient(135deg, #0b4da2, #061e54); transition: transform 0.25s, box-shadow 0.25s;
+/* Accesos a «Nosotros» desde la portada: rectángulo azul con tres enlaces (historia, Junta Directiva y preguntas),
+   palabras grandes doradas con un reflejo que pasa, brillo dorado de fondo y una luz que sigue al mouse en cada columna */
+.ac-nos {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 28px; background: #0B1D4A; color: #fff;
+  box-shadow: 0 30px 60px -30px rgb(6 30 84 / 0.75), inset 0 0 0 1px rgb(247 209 84 / 0.22);
 }
-.conoce-mas:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -20px rgb(6 30 84 / 0.6); }
-.conoce-mas:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: 3px; }
-.conoce-mas strong { display: block; font-size: 18px; }
-.conoce-mas span span, .conoce-mas > span:first-child { font-size: 14px; color: #d6e3f5; }
-.conoce-mas strong { color: #fff; }
-.conoce-mas-flecha { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--color-oro-500); color: #0b0b0c; font-size: 20px; font-weight: 700; transition: transform 0.25s; }
-.conoce-mas:hover .conoce-mas-flecha { transform: translateX(4px); }
-@media (prefers-reduced-motion: reduce) { .conoce-mas, .conoce-mas-flecha { transition: none; } .conoce-mas:hover { transform: none; } }
+/* Brillos de fondo (dorado a la izquierda, azul a la derecha) y una trama de puntos muy suave */
+.ac-nos::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 70% at 8% 0%, rgb(247 209 84 / 0.28), transparent 70%),
+    radial-gradient(45% 80% at 100% 100%, rgb(29 122 214 / 0.45), transparent 70%),
+    radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.5px) 0 0 / 18px 18px;
+}
+/* Borde superior dorado que recorre el rectángulo */
+.ac-nos::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #F7D154 30%, #FFF3C4 50%, #F7D154 70%, transparent) 0 0 / 200% 100%;
+  animation: ac-recorre 6s linear infinite;
+}
+.ac-item {
+  --x: 50%; --y: 50%;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 44px 20px 38px;
+  text-align: center; text-decoration: none; color: inherit; transition: background-color 0.3s;
+}
+.ac-item + .ac-item::before {
+  content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px;
+  background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.22), transparent);
+}
+/* Luz que sigue al mouse */
+.ac-item::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  background: radial-gradient(220px circle at var(--x) var(--y), rgb(247 209 84 / 0.16), transparent 70%);
+}
+.ac-item:hover::after, .ac-item:focus-visible::after { opacity: 1; }
+.ac-item:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: -6px; border-radius: 22px; }
+.ac-grande {
+  font-size: clamp(44px, 5.4vw, 68px); font-weight: 900; font-style: italic; letter-spacing: -0.045em; line-height: 1; padding: 0 0.08em 0.06em;
+  background: linear-gradient(100deg, #E9B730 0%, #F7D154 35%, #FFF6D2 50%, #F7D154 65%, #E9B730 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: ac-reflejo 5s ease-in-out infinite; transition: transform 0.35s cubic-bezier(.3, 1.5, .5, 1);
+}
+.ac-item:nth-child(2) .ac-grande { animation-delay: 1.2s; }
+.ac-item:nth-child(3) .ac-grande { animation-delay: 2.4s; }
+.ac-item:hover .ac-grande { transform: scale(1.06) rotate(-2deg); }
+.ac-titulo { margin-top: 8px; font-size: 17px; font-weight: 800; }
+.ac-texto { max-width: 26ch; font-size: 14px; line-height: 1.5; color: #C9D6EC; }
+.ac-ir {
+  margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px;
+  font-size: 13px; font-weight: 800; color: #F7D154; box-shadow: inset 0 0 0 1px rgb(247 209 84 / 0.45);
+  transition: background-color 0.25s, color 0.25s;
+}
+.ac-ir b { transition: transform 0.25s; }
+.ac-item:hover .ac-ir { background: #F7D154; color: #0B1D4A; }
+.ac-item:hover .ac-ir b { transform: translateX(4px); }
+/* Columna del centro invertida: el texto arriba y la palabra grande abajo */
+.ac-inversa .ac-titulo { order: -2; margin-top: 0; }
+.ac-inversa .ac-texto { order: -1; margin-bottom: 10px; }
+@keyframes ac-reflejo { 0%, 55% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+@keyframes ac-recorre { to { background-position: -200% 0; } }
+@media (max-width: 767px) {
+  .ac-nos { grid-template-columns: 1fr; }
+  .ac-item { padding: 30px 20px; }
+  .ac-item + .ac-item::before { left: 18%; right: 18%; top: 0; bottom: auto; width: auto; height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent); }
+  .ac-inversa .ac-titulo, .ac-inversa .ac-texto { order: 0; margin: 0; }
+  .ac-inversa .ac-titulo { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-grande, .ac-nos::after { animation: none; }
+  .ac-item:hover .ac-grande { transform: none; }
+}
