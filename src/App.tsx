@@ -53,6 +53,7 @@ const ConsultaAfiliado = perezoso(() => import('./sitio/ConsultaAfiliado'))
 const IngresoAfiliado = perezoso(() => import('./sitio/portal/IngresoAfiliado'))
 const PortalAfiliado = perezoso(() => import('./sitio/portal/PortalAfiliado'))
 const PaginaNosotros = perezoso(() => import('./sitio/conocenos/PaginaNosotros'))
+const PaginaComunidad = perezoso(() => import('./sitio/comunidad/PaginaComunidad'))
 const FichaAfiliacion = perezoso(() => import('./sitio/ficha/FichaAfiliacion'))
 const RenunciaSindicato = perezoso(() => import('./sitio/ficha/RenunciaSindicato'))
 const ListaComunicados = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.ListaComunicados })))
@@ -89,6 +90,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Portada /> },
       { path: 'nosotros', element: <PaginaNosotros /> },
+      { path: 'comunidad', element: <PaginaComunidad /> },
       { path: 'comunicados', element: <ListaComunicados /> },
       { path: 'comunicados/:id', element: <DetalleComunicado /> },
       { path: 'consulta', element: <ConsultaAfiliado /> },

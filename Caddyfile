@@ -33,7 +33,8 @@
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
-		X-Frame-Options DENY
+		# SAMEORIGIN: la «Zona de comunidad» se muestra en un marco del propio sitio; ningún otro sitio puede enmarcarlo
+		X-Frame-Options SAMEORIGIN
 		Strict-Transport-Security "max-age=31536000"
 		-Server
 	}

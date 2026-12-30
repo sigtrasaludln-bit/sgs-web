@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zona de comunidad · SIGTRASALUD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700;1,9..144,900&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#061E54;--panel:#0B2563;--panel2:#0E2F78;--tinta:#F4F7FD;--suave:#B9C8E6;--oro:#F7D154;--oro2:#E6A817;--rojo:#FF6B6B;--verde:#5FD39A;--azul:#5FB0FF;--lila:#C38BFF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:900;line-height:1.02;margin:0;color:var(--oro)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.cab-web{padding:16px 16px 4px!important}.cab-web .opciones{margin-top:0}
+.cab{position:relative;overflow:hidden;padding:42px 18px 26px;text-align:center;background:radial-gradient(60% 90% at 15% 0%,rgba(247,209,84,.22),transparent 70%),radial-gradient(50% 80% at 90% 10%,rgba(95,176,255,.25),transparent 70%),var(--fondo)}
+.cab h1{font-size:clamp(34px,6vw,58px)}
+.cab p{margin:10px auto 0;max-width:60ch;color:var(--suave)}
+.opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1100px;margin:26px auto 0}
+.op{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 18px;border-radius:20px;border:0;background:var(--panel);color:var(--tinta);text-align:left;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background-color .25s,box-shadow .25s}
+.op:hover{background:var(--panel2)}
+.op[aria-current=true]{box-shadow:inset 0 0 0 2px var(--oro);background:var(--panel2)}
+.op b{font-size:13px;font-weight:900;color:var(--oro)}
+.op strong{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:22px;line-height:1.1}
+.op span{font-size:14px;color:var(--suave)}
+@media (max-width:760px){.opciones{grid-template-columns:1fr}.op{padding:12px 16px}}
+</style>
+<header class="cab cab-web">
+  <nav class="opciones" aria-label="Zona de comunidad">
+    <button class="op" data-ir="luces"><b>Memoria musical</b><strong>Luces del establecimiento</strong><span>Seis áreas de salud, tres modos y premios del himno.</span></button>
+    <button class="op" data-ir="ritmo"><b>Ritmo</b><strong>Ritmo sindical</strong><span>Cinco colores, acordes y notas largas con nuestras canciones.</span></button>
+    <button class="op" data-ir="tornamesa"><b>Música</b><strong>Tornamesa · DJ Edition</strong><span>Tres discos con etiqueta propia y scratch con el audio real.</span></button>
+  </nav>
+</header>
+
+<style>
+.caja{max-width:1180px;margin:16px auto 20px;padding:0 16px}
+.marco{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:center;padding:22px;border-radius:30px;background:linear-gradient(160deg,#0E2F78,#0A1F57);box-shadow:inset 0 0 0 1px rgba(247,209,84,.25),0 30px 60px -30px #000}
+.lado{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.eti{display:flex;width:100%;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;color:var(--oro);letter-spacing:.04em}
+.lado h2{font-size:clamp(34px,5vw,54px)}
+.msj{min-height:3.2em;margin:0;color:var(--suave)}
+.msj b{display:block;color:var(--tinta);font-size:18px}
+.btn{min-height:48px;padding:10px 26px;border:0;border-radius:999px;background:var(--oro);color:#0B1D4A;font-weight:900;font-size:17px;box-shadow:0 5px 0 var(--oro2);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--oro2)}
+.btn.sec{background:transparent;color:var(--oro);box-shadow:inset 0 0 0 2px rgba(247,209,84,.6)}
+.chico{min-height:36px;padding:6px 14px;border-radius:999px;border:0;background:rgba(255,255,255,.08);color:var(--tinta);font-weight:800;font-size:13px}
+.chico[aria-pressed=true]{background:var(--oro);color:#0B1D4A}
+.ayuda{font-size:13px;color:var(--suave);margin:0}
+.ayuda kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.12);font:800 12px Nunito,sans-serif;color:var(--tinta)}
+[hidden]{display:none!important}
+@media (max-width:860px){.marco{grid-template-columns:1fr;padding:14px;border-radius:24px;gap:16px}}
+</style>
+
+<!-- ===================== A · LUCES DEL ESTABLECIMIENTO ===================== -->
+<style>
+#luces .marco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,2.4vw,30px);align-items:stretch;padding:clamp(12px,2vw,22px);background:linear-gradient(165deg,#0E2F78,#081a4a 60%,#06143a)}
+.lz-cuadro{display:flex;align-items:flex-end;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px rgba(255,255,255,.06);background:radial-gradient(1.2px 1.2px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 38% 8%,#fff6,transparent),radial-gradient(1.4px 1.4px at 66% 22%,#fff7,transparent),radial-gradient(1px 1px at 84% 12%,#fff5,transparent),radial-gradient(1px 1px at 22% 34%,#fff5,transparent),#040c2c}
+.lz-escena{width:100%;height:auto;display:block;touch-action:manipulation}
+.lz-titila{animation:lz-tit 3.2s ease-in-out infinite}
+@keyframes lz-tit{50%{opacity:.15}}
+.lz-ventana{cursor:pointer;outline:none}
+.lz-ventana .lz-luz,.lz-ventana .lz-persona,.lz-ventana .lz-derrame,.lz-ventana .lz-marco-luz{opacity:0;transition:opacity .14s ease-out}
+.lz-ventana .lz-persona{transition:opacity .14s,transform .25s}
+.lz-ventana.on .lz-luz{opacity:1}
+.lz-ventana.on .lz-persona{opacity:1}
+.lz-ventana.on .lz-derrame{opacity:.55}
+.lz-ventana.on .lz-marco-luz{opacity:1}
+.lz-ventana.on .lz-persianas{opacity:.3}
+.lz-ventana.mal .lz-marco-luz{opacity:1;stroke:#FF4D5E;animation:lz-mal .14s 4 alternate}
+@keyframes lz-mal{to{opacity:.2}}
+.lz-escena:not(.mostrando) .lz-ventana:hover .lz-marco-luz{opacity:.45}
+.lz-cartel{animation:lz-neon 4s ease-in-out infinite}
+@keyframes lz-neon{0%,100%{opacity:1}92%{opacity:1}94%{opacity:.6}96%{opacity:1}}
+.lz-panel{display:flex;flex-direction:column;gap:14px;padding:clamp(14px,2vw,22px);border-radius:22px;background:rgba(6,18,52,.55);box-shadow:inset 0 0 0 1px rgba(247,209,84,.18)}
+.lz-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;font:900 13px Nunito,sans-serif;letter-spacing:.06em;color:var(--oro)}
+.lz-vidas{display:flex;gap:5px}
+.lz-vidas svg{width:18px;height:18px;fill:#FF4D5E;filter:drop-shadow(0 0 6px rgba(255,77,94,.55))}
+.lz-vidas svg.off{fill:rgba(255,255,255,.14);filter:none}
+.lz-panel h2{font-size:clamp(30px,4vw,46px)}
+.lz-marca{font:800 12px Nunito,sans-serif;color:var(--suave);min-height:1em}
+.lz-msj{min-height:3.6em;margin:0;color:var(--suave);font-size:15px}
+.lz-msj b{display:block;color:var(--tinta);font-size:19px;line-height:1.25}
+.lz-fichas{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+.lz-ficha{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font:900 13px Nunito,sans-serif;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);color:transparent}
+.lz-ficha.ok{background:var(--c);color:#0B1D4A;box-shadow:0 0 12px -2px var(--c)}
+.lz-ficha.mal{background:#FF4D5E;color:#fff}
+.lz-teclas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:18px;background:linear-gradient(180deg,#0c1a40,#06102c);box-shadow:inset 0 2px 8px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.06)}
+.lz-tecla{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:72px;border:0;border-radius:16px;background:linear-gradient(180deg,#24366b,#16244f);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent),0 5px 0 #050d27;transition:transform .07s,box-shadow .07s,background .12s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lz-tecla b{font:italic 900 26px/1 Fraunces,Georgia,serif;color:var(--c)}
+.lz-tecla small{font:800 11px Nunito,sans-serif;color:#b9c8e6}
+.lz-tecla.on,.lz-tecla:active{transform:translateY(4px);background:radial-gradient(circle at 50% 35%,#fff8e0,var(--c) 70%);box-shadow:inset 0 0 0 2px #fff,0 1px 0 #050d27,0 0 26px -4px var(--c)}
+.lz-tecla.on b,.lz-tecla:active b,.lz-tecla.on small,.lz-tecla:active small{color:#0B1D4A}
+.lz-acciones{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lz-acciones .btn{flex:1 1 200px}
+.lz-ajustes{display:grid;gap:10px}
+.lz-ajustes h3{margin:0;font:900 11px Nunito,sans-serif;letter-spacing:.18em;color:#9fb3d9}
+.lz-modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lz-seg{display:flex;flex-direction:column;gap:2px;min-height:64px;padding:10px;border:0;border-radius:14px;text-align:left;background:rgba(255,255,255,.05);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lz-seg b{font-size:15px}.lz-seg small{font-size:11.5px;color:#9fb3d9;line-height:1.3}
+.lz-seg[aria-pressed=true]{background:rgba(247,209,84,.13);box-shadow:inset 0 0 0 2px var(--oro)}
+.lz-vels{display:flex;gap:8px;flex-wrap:wrap}
+.lz-chip{min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:rgba(255,255,255,.07);color:#dbe4f5;font:800 13px Nunito,sans-serif}
+.lz-chip[aria-pressed=true]{background:var(--oro);color:#0B1D4A}
+.lz-sec{min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:transparent;color:var(--oro);font:900 14px Nunito,sans-serif;box-shadow:inset 0 0 0 2px rgba(247,209,84,.5)}
+@media (max-width:900px){#luces .marco{grid-template-columns:1fr}.lz-escena{aspect-ratio:1/1}.lz-modos{grid-template-columns:1fr}.lz-seg{min-height:auto;flex-direction:row;align-items:baseline;gap:8px}}
+</style>
+<section class="caja" id="luces" aria-labelledby="t-luces">
+  <div class="marco">
+    <div class="lz-cuadro">
+    <svg class="lz-escena" id="lz-escena" viewBox="0 -240 800 880" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Un centro de salud de noche con seis ventanas: Medicina, Enfermería, Laboratorio, Obstetricia, Administración y Farmacia">
+      <defs id="lz-defs">
+        <linearGradient id="lz-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040c2c"/><stop offset=".55" stop-color="#132f72"/><stop offset="1" stop-color="#2a4f9a"/></linearGradient>
+        <radialGradient id="lz-luna"><stop offset="0" stop-color="#fff6d2" stop-opacity=".9"/><stop offset=".35" stop-color="#F7D154" stop-opacity=".35"/><stop offset="1" stop-color="#F7D154" stop-opacity="0"/></radialGradient>
+        <linearGradient id="lz-fachada" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef8"/><stop offset="1" stop-color="#b9c6de"/></linearGradient>
+        <linearGradient id="lz-cono" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a6" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a6" stop-opacity="0"/></linearGradient>
+        <linearGradient id="lz-puerta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c9"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
+        <filter id="lz-difuso" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+        <filter id="lz-brillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+      </defs>
+      <rect y="-240" width="800" height="880" fill="url(#lz-cielo)"/>
+      <g transform="translate(0 80)">
+      <g id="lz-estrellas" fill="#fff"></g>
+      <circle cx="660" cy="92" r="110" fill="url(#lz-luna)"/>
+      <circle cx="660" cy="92" r="34" fill="#fff3c4"/>
+      <circle cx="648" cy="84" r="6" fill="#f2e2a8" opacity=".7"/><circle cx="672" cy="104" r="4" fill="#f2e2a8" opacity=".6"/>
+      <!-- cerros de Lima Norte con sus casitas iluminadas -->
+      <path d="M0 300 C70 250 130 262 190 236 C250 210 300 250 360 232 C420 214 470 236 530 222 C600 206 660 248 720 232 C760 222 785 236 800 230 L800 560 L0 560Z" fill="#1c3f86"/>
+      <path d="M0 330 C90 300 170 312 250 296 C340 280 430 312 520 300 C620 288 700 310 800 296 L800 560 L0 560Z" fill="#163576"/>
+      <g id="lz-casitas"></g>
+      <!-- calle y vereda -->
+      <rect y="470" width="800" height="90" fill="#0a173d"/>
+      <rect y="462" width="800" height="12" fill="#5a6b8f"/>
+      <g fill="#f7d154" opacity=".55"><rect x="40" y="516" width="60" height="5" rx="2"/><rect x="180" y="516" width="60" height="5" rx="2"/><rect x="320" y="516" width="60" height="5" rx="2"/><rect x="460" y="516" width="60" height="5" rx="2"/><rect x="600" y="516" width="60" height="5" rx="2"/><rect x="740" y="516" width="60" height="5" rx="2"/></g>
+      <!-- faroles con su cono de luz -->
+      <g transform="translate(52 0)"><path d="M78 300 L40 462 L116 462Z" fill="url(#lz-cono)"/><rect x="75" y="296" width="6" height="168" fill="#0a173d"/><path d="M66 292 h24 l-4 -10 h-16z" fill="#0a173d"/><circle cx="78" cy="298" r="7" fill="#ffe9a6" filter="url(#lz-brillo)"/><circle cx="78" cy="298" r="4" fill="#fff"/></g>
+      <g transform="translate(-52 0)"><path d="M722 300 L684 462 L760 462Z" fill="url(#lz-cono)"/><rect x="719" y="296" width="6" height="168" fill="#0a173d"/><path d="M710 292 h24 l-4 -10 h-16z" fill="#0a173d"/><circle cx="722" cy="298" r="7" fill="#ffe9a6" filter="url(#lz-brillo)"/><circle cx="722" cy="298" r="4" fill="#fff"/></g>
+      <!-- edificio -->
+      <rect x="168" y="200" width="464" height="268" rx="6" fill="url(#lz-fachada)"/>
+      <rect x="168" y="200" width="464" height="268" rx="6" fill="none" stroke="#8796b5" stroke-width="2"/>
+      <rect x="158" y="186" width="484" height="20" rx="5" fill="#0B4DA2"/>
+      <rect x="158" y="318" width="484" height="8" fill="#a3b1cb"/>
+      <!-- letrero luminoso y cruz -->
+      <rect x="292" y="146" width="216" height="38" rx="8" fill="#082a72" stroke="#1d7ad6" stroke-width="2"/>
+      <text class="lz-cartel" x="400" y="171" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="17" letter-spacing="3.5" fill="#fff">CENTRO DE SALUD</text>
+      <g transform="translate(400 112)"><rect x="-26" y="-26" width="52" height="52" rx="10" fill="#fff" stroke="#d6deec" stroke-width="2"/><path d="M-8 -18 h16 v10 h10 v16 h-10 v10 h-16 v-10 h-10 v-16 h10z" fill="#E53935"/><path d="M-8 -18 h16 v10 h10 v16 h-10 v10 h-16 v-10 h-10 v-16 h10z" fill="#ff5a52" filter="url(#lz-brillo)" opacity=".6"/></g>
+      <!-- equipos en la azotea -->
+      <rect x="196" y="168" width="34" height="18" rx="3" fill="#5a6b8f"/><rect x="570" y="166" width="40" height="20" rx="3" fill="#5a6b8f"/>
+      <g id="lz-ventanas"></g>
+      <!-- entrada -->
+      <rect x="352" y="418" width="96" height="10" rx="3" fill="#0B4DA2"/>
+      <rect x="360" y="428" width="80" height="40" fill="url(#lz-puerta)"/>
+      <rect x="398" y="428" width="4" height="40" fill="#cdd6e6"/>
+      <rect x="352" y="466" width="96" height="6" fill="#aab6cc"/>
+      <g fill="#2e7d32"><ellipse cx="338" cy="456" rx="12" ry="14"/><ellipse cx="462" cy="456" rx="12" ry="14"/></g>
+      <g fill="#6b4a2b"><rect x="330" y="462" width="16" height="10" rx="2"/><rect x="454" y="462" width="16" height="10" rx="2"/></g>
+      </g>
+    </svg>
+    </div>
+    <div class="lz-panel">
+      <div class="lz-hud"><span id="lz-ronda">RONDA 1 DE 8</span><span class="lz-vidas" id="lz-vidas" role="img"></span></div>
+      <div>
+        <h2 id="t-luces">Luces del establecimiento</h2>
+        <div class="lz-marca" id="lz-marca"></div>
+      </div>
+      <p class="lz-msj" id="lz-msj" aria-live="polite"></p>
+      <div class="lz-fichas" id="lz-fichas" aria-hidden="true"></div>
+      <div class="lz-teclas" id="lz-teclas" role="group" aria-label="Panel de llamado"></div>
+      <div class="lz-acciones">
+        <button class="btn" id="lz-btn">Empezar</button>
+        <button class="lz-sec" id="lz-escuchar" hidden>Escuchar otra vez</button>
+        <button class="lz-sec" id="lz-salir" hidden>Salir</button>
+      </div>
+      <div class="lz-ajustes" id="lz-ajustes">
+        <h3>MODO</h3>
+        <div class="lz-modos" id="lz-modos"></div>
+        <h3>VELOCIDAD</h3>
+        <div class="lz-vels" id="lz-vels"></div>
+      </div>
+      <p class="ayuda">Teclado: <kbd>1</kbd>–<kbd>6</kbd> para las ventanas · <kbd>Enter</kbd> empezar · <kbd>R</kbd> escuchar otra vez (una vez por ronda). En el celular, toca el panel o las ventanas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== B · RITMO SINDICAL ===================== -->
+<style>
+#ritmo .marco{display:block;padding:14px}
+.rs-escenario{position:relative;width:100%;height:min(calc(var(--vh,1vh)*80),760px);min-height:520px;border-radius:22px;overflow:hidden;background:#040a24;touch-action:none;user-select:none;-webkit-user-select:none}
+.rs-escenario canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rs-hud{position:absolute;inset:0;pointer-events:none;font-family:Nunito,sans-serif}
+.rs-avance{position:absolute;left:0;right:0;top:0;height:5px;background:rgba(255,255,255,.1)}
+.rs-avance i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E6A817,#FFD23F)}
+.rs-arriba{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rs-pts b{display:block;font:italic 900 clamp(26px,4vw,40px)/1 Fraunces,Georgia,serif;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.rs-pts small,.rs-dato small{font-size:12px;font-weight:800;color:#9fb3d9;letter-spacing:.04em}
+.rs-tit{font-size:12px;font-weight:800;color:#9fb3d9;text-align:center;flex:1}
+.rs-pausa{pointer-events:auto;min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:rgba(255,255,255,.12);color:#fff;font-weight:900}
+.rs-izq{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;align-items:center}
+.rs-anillo{--k:0;--c:#9fb3d9;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--k)*360deg),rgba(255,255,255,.1) 0);box-shadow:0 0 20px rgba(0,0,0,.4)}
+.rs-anillo span{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#071338;font:italic 900 26px Fraunces,Georgia,serif}
+.rs-dato{text-align:center}
+.rs-dato b{display:block;font:900 22px Nunito,sans-serif;color:#fff}
+.rs-der{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.rs-energia{--e:.5;width:16px;height:min(calc(var(--vh,1vh)*42),300px);border-radius:10px;background:rgba(255,255,255,.1);position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.rs-energia::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--e)*100%);background:linear-gradient(0deg,#FF4D5E,#FFD23F 45%,#3DDC84);background-size:100% calc(100%/max(var(--e),.01));background-position:bottom;transition:height .15s}
+.rs-energia[data-nivel=bajo]{animation:rs-alerta .6s infinite alternate}
+@keyframes rs-alerta{to{box-shadow:inset 0 0 0 2px #FF4D5E,0 0 18px #FF4D5E}}
+.rs-menu{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(4,10,36,.72);backdrop-filter:blur(3px);overflow:auto}
+.rs-panel{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:22px;border-radius:24px;background:rgba(11,29,74,.92);box-shadow:inset 0 0 0 1px rgba(247,209,84,.3),0 30px 60px -20px #000}
+.rs-ceja{margin:0;font-size:12px;font-weight:900;letter-spacing:.1em;color:#9fb3d9}
+.rs-logo{margin:0;font:italic 900 clamp(38px,7vw,64px)/1 Fraunces,Georgia,serif;background:linear-gradient(100deg,#E6A817,#FFD23F 40%,#FFF6D2 50%,#FFD23F 60%,#E6A817);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rs-panel h4{margin:0;font:italic 900 28px Fraunces,Georgia,serif;color:#FFD23F}
+.rs-resumen{margin:0;font-size:14px;color:#cfd9ee}
+.rs-resumen span{color:var(--c);font-weight:900}
+.rs-botones{display:grid;gap:8px;width:min(340px,100%)}
+.rs-dos{grid-template-columns:1fr 1fr;width:100%}
+.rs-b{min-height:46px;padding:10px 18px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:background-color .2s}
+.rs-b:hover{background:rgba(255,255,255,.14)}
+.rs-jugar{background:#FFD23F;color:#0B1D4A;font-weight:900;font-size:19px;letter-spacing:.06em;box-shadow:0 5px 0 #C99A00}
+.rs-jugar:hover{background:#ffe070}
+.rs-chico{min-height:40px;font-size:14px;display:inline-grid;place-items:center}
+.rs-sec{background:transparent;box-shadow:inset 0 0 0 1px rgba(247,209,84,.5);color:#FFD23F}
+.rs-volver{align-self:flex-start;border:0;background:none;color:#9fb3d9;font:800 14px Nunito,sans-serif;cursor:pointer;padding:6px 0}
+.rs-lista{display:grid;gap:8px;width:100%}
+.rs-op{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 14px;border:0;border-radius:16px;background:rgba(255,255,255,.06);color:#fff;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.rs-op[aria-pressed=true]{background:rgba(255,210,63,.14);box-shadow:inset 0 0 0 2px #FFD23F}
+.rs-op span:last-child{display:flex;flex-direction:column;line-height:1.25}
+.rs-op small{color:#9fb3d9;font-size:12px;font-weight:700}
+.rs-disco{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#111 26%,var(--c) 28%,var(--c) 44%,#111 46%)}
+.rs-nivel{flex:none;width:56px;color:#FFD23F;font-size:12px;letter-spacing:2px}
+.rs-ico{flex:none;width:30px;height:30px;fill:none;stroke:#FFD23F;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rs-nota{margin:0;font-size:13px;color:#b9c8e6}
+.rs-teclas{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin:4px 0 0;font-size:12px;font-weight:800;color:#cfd9ee}
+.rs-teclas span{display:inline-flex;align-items:center;gap:5px}
+.rs-teclas kbd,.rs-nota kbd{padding:2px 7px;border-radius:6px;background:var(--c,rgba(255,255,255,.15));color:#071338;font:900 12px Nunito,sans-serif}
+.rs-agregar{display:flex;flex-direction:column;gap:8px;align-items:center;width:100%;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.rs-agregar p{margin:0;font-size:13px;color:#b9c8e6}.rs-agregar p b{display:block;color:#fff;font-size:15px}
+.rs-estado{min-height:1.4em}
+.rs-ajustes{display:grid;gap:8px;width:100%;text-align:left;font-size:14px;font-weight:800}
+.rs-ajustes output{float:right;color:#FFD23F}
+.rs-ajustes input[type=range]{width:100%;accent-color:#FFD23F}
+.rs-fila{display:flex;gap:10px;align-items:center}.rs-fila input{flex:1}.rs-fila .rs-b{flex:none}
+.rs-check{display:flex;gap:10px;align-items:flex-start;font-weight:700;color:#dbe4f5}
+.rs-check input{width:20px;height:20px;accent-color:#FFD23F;flex:none;margin-top:1px}
+.rs-tabla{width:100%;overflow-x:auto}
+.rs-tabla table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.rs-tabla th,.rs-tabla td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.rs-tabla th{color:#9fb3d9;font-size:12px}
+.rs-tabla b{color:#FFD23F}
+.rs-barra{width:100%;height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.rs-barra i{display:block;height:100%;background:linear-gradient(90deg,#E6A817,#FFD23F);transition:width .2s}
+.rs-estrellas{margin:0;font-size:38px;color:#FFD23F;letter-spacing:4px}.rs-estrellas span{color:rgba(255,255,255,.15)}
+.rs-total{margin:0;font:italic 900 46px/1 Fraunces,Georgia,serif;color:#fff}.rs-total small{display:block;font:800 13px Nunito,sans-serif;color:#9fb3d9;margin-top:4px}
+.rs-cuadro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.rs-cuadro div{padding:10px;border-radius:14px;background:rgba(255,255,255,.06)}
+.rs-cuadro b{display:block;font:900 22px Nunito,sans-serif;color:#FFD23F}.rs-cuadro small{font-size:12px;color:#9fb3d9}
+.rs-juicios{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:12px;font-weight:900}
+.rs-juicios span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06)}
+.rs-juicios b{margin-right:6px;font-size:16px}
+.j-PERFECT{color:#FFE066}.j-GREAT{color:#3FA9FF}.j-GOOD{color:#3DDC84}.j-MISS{color:#FF4D5E}
+@media (max-width:700px){.rs-escenario{height:calc(var(--vh,1vh)*78);min-height:480px}.rs-izq{left:12px;top:70px;bottom:auto;transform:none;flex-direction:row;gap:10px}.rs-dato small{font-size:10px}.rs-anillo{width:56px;height:56px}.rs-anillo span{width:44px;height:44px;font-size:20px}.rs-der{right:8px}.rs-energia{height:calc(var(--vh,1vh)*30);width:12px}.rs-tit{display:none}.rs-dato b{font-size:18px}}
+</style>
+<section class="caja" id="ritmo" aria-labelledby="t-ritmo" hidden>
+  <h2 id="t-ritmo" class="sr">Ritmo sindical</h2>
+  <div class="marco">
+    <div class="rs-escenario" id="rs-escenario">
+      <canvas id="rs-lienzo" aria-label="Pista: cinco carriles de colores con notas que bajan hacia los trastes"></canvas>
+      <div class="rs-hud" id="rs-hud" hidden>
+        <div class="rs-avance"><i id="rs-avance"></i></div>
+        <div class="rs-arriba">
+          <div class="rs-pts"><b id="rs-puntos">0</b><small>PUNTOS</small></div>
+          <div class="rs-tit" id="rs-hud-titulo"></div>
+          <button class="rs-pausa" id="rs-pausa" aria-label="Pausar">❚❚ Pausa</button>
+        </div>
+        <div class="rs-izq">
+          <div class="rs-anillo" id="rs-anillo" aria-label="Multiplicador"><span id="rs-mult">x1</span></div>
+          <div class="rs-dato"><b id="rs-combo">0</b><small>COMBO</small></div>
+          <div class="rs-dato"><b id="rs-prec">–</b><small>PRECISIÓN</small></div>
+        </div>
+        <div class="rs-der"><div class="rs-energia" id="rs-energia" aria-label="Energía"></div><small style="font-size:11px;font-weight:900;color:#9fb3d9">ENERGÍA</small></div>
+      </div>
+      <div class="rs-menu" id="rs-menu"><div class="rs-panel"><h3 class="rs-logo">Ritmo sindical</h3><p class="rs-nota">Cargando…</p></div></div>
+    </div>
+    <p class="ayuda" style="text-align:center;margin-top:10px">Teclas: <kbd>D</kbd> verde · <kbd>F</kbd> rojo · <kbd>Espacio</kbd> amarillo · <kbd>J</kbd> azul · <kbd>K</kbd> naranja · mantén pulsado en las notas largas · <kbd>Esc</kbd> pausa. En el celular, toca y mantén con varios dedos sobre los trastes.</p>
+  </div>
+</section>
+
+<!-- ===================== C · TORNAMESA SIGTRASALUD · DJ EDITION ===================== -->
+<style>
+#tornamesa .marco{display:block;padding:clamp(12px,2vw,22px);background:linear-gradient(160deg,#14161c,#0a0b0f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 40px 80px -40px #000}
+.dj{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(14px,2.2vw,28px);align-items:start}
+.dj-cab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.dj-cab h2{font-size:clamp(28px,4.2vw,46px);background:linear-gradient(180deg,#ffffff 20%,#b9bfca 70%,#8d939e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dj-cab h2 span{display:block;font:900 clamp(12px,1.4vw,15px)/1.6 Nunito,sans-serif;letter-spacing:.42em;color:#F7D154;-webkit-text-fill-color:#F7D154}
+.dj-cab p{margin:0;max-width:44ch;font-size:14px;color:#9aa3b4}
+/* --- Tornamesa --- */
+.dj-lado{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dj-deck{--acento:#F7D154;--nivel:0;position:relative;width:100%;aspect-ratio:100/70;border-radius:2.6%/3.7%;isolation:isolate;user-select:none;-webkit-user-select:none}
+.dj-deck::before{content:'';position:absolute;inset:6% 4% -5%;z-index:-1;border-radius:40%;background:var(--acento);filter:blur(38px);opacity:calc(.12 + var(--nivel)*.9);transition:background .6s}
+.dj-placa,.dj-brazo{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dj-brazo{pointer-events:none;z-index:4}
+.dj-plato{position:absolute;left:9%;top:7.143%;width:62%;height:88.571%;border-radius:50%;background:conic-gradient(from 30deg,#5d626c,#e8ebf0,#6a6f79,#c9cdd5,#555a63,#eef0f3,#5d626c);box-shadow:0 1.2vw 2.4vw rgba(0,0,0,.7),0 0 0 1px #000}
+.dj-puntos{position:absolute;inset:.6%;border-radius:50%;background:repeating-conic-gradient(#1a1c21 0 1.4deg,#9aa0aa 1.4deg 2.6deg,#1a1c21 2.6deg 3.6deg);-webkit-mask:radial-gradient(circle,transparent 0 94%,#000 94.5% 98%,transparent 98.5%);mask:radial-gradient(circle,transparent 0 94%,#000 94.5% 98%,transparent 98.5%)}
+.dj-plato::after{content:'';position:absolute;inset:3%;border-radius:50%;background:#101114;box-shadow:inset 0 0 0 1px #000}
+.dj-disco{position:absolute;left:10.55%;top:9.36%;width:58.9%;height:84.14%;border-radius:50%;z-index:2;cursor:grab;touch-action:none;transition:transform .45s cubic-bezier(.4,.1,.3,1),opacity .45s,filter .45s}
+.dj-deck.rascando .dj-disco{cursor:grabbing}
+.dj-disco.sale{transform:translate(70%,-6%) scale(1.06);opacity:0;filter:drop-shadow(0 30px 30px #000)}
+.dj-disco.entra{transform:translate(-70%,-6%) scale(1.06);opacity:0;transition:none}
+.dj-giro{position:absolute;inset:0;border-radius:50%;will-change:transform}
+.dj-vinilo{position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(circle,transparent 0 37%,#060607 37.4% 39%,transparent 39.4%),
+    radial-gradient(circle,transparent 0 58%,rgba(255,255,255,.05) 58.3% 59.2%,transparent 59.6% 74%,rgba(255,255,255,.05) 74.3% 75.1%,transparent 75.5% 86%,rgba(255,255,255,.045) 86.3% 87%,transparent 87.4%),
+    repeating-radial-gradient(circle,#0b0b0d 0 .38%,#18181c .5% .82%,#0b0b0d .95%),
+    #0b0b0d;
+  box-shadow:0 0 0 .25vw #050505,inset 0 0 0 .5% #1d1d22,0 .6vw 1.6vw rgba(0,0,0,.7)}
+.dj-etiqueta{position:absolute;inset:32%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 .18vw rgba(0,0,0,.6),inset 0 0 1.4vw rgba(0,0,0,.35)}
+.dj-etiqueta svg{display:block;width:100%;height:100%}
+.dj-brillo{position:absolute;left:10.55%;top:9.36%;width:58.9%;height:84.14%;border-radius:50%;z-index:3;pointer-events:none;
+  background:conic-gradient(from 300deg,transparent 0 4%,rgba(255,255,255,.13) 9%,rgba(255,255,255,.02) 14%,transparent 18% 50%,rgba(255,255,255,.10) 58%,rgba(255,255,255,.015) 63%,transparent 67%);mix-blend-mode:screen;transition:opacity .45s}
+.dj-eje{position:absolute;left:39.1%;top:50.1%;width:1.8%;height:2.57%;border-radius:50%;z-index:3;pointer-events:none;background:radial-gradient(circle at 35% 35%,#fff,#9aa0aa 55%,#3a3e46);box-shadow:0 .1vw .3vw #000}
+.dj-start{position:absolute;left:3.4%;bottom:5.4%;width:13.4%;height:11.5%;z-index:5;border:0;border-radius:6%/10%;font:900 clamp(8px,1vw,12px)/1.05 Nunito,sans-serif;letter-spacing:.06em;color:#d8dce4;background:linear-gradient(180deg,#3a3d45,#1d1f25);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 .35vw 0 #07080a,0 .6vw 1vw rgba(0,0,0,.6);transition:transform .08s,box-shadow .08s,color .2s}
+.dj-start:active{transform:translateY(.3vw);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 .05vw 0 #07080a}
+.dj-start[aria-pressed=true]{color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -.25vw 0 var(--acento),0 .35vw 0 #07080a,0 0 1.4vw -0.2vw var(--acento)}
+.dj-rpm-p{position:absolute;left:17.6%;bottom:5.4%;display:flex;gap:1.1%;width:13.5%;z-index:5}
+.dj-rpm-p button,.dj-rpm-c button{flex:1;border:0;border-radius:.6vw;min-height:clamp(22px,4.2vw,40px);font:900 clamp(9px,1vw,13px) Nunito,sans-serif;color:#aab1be;background:linear-gradient(180deg,#30333a,#1a1c21);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 .25vw 0 #07080a;position:relative;transition:transform .08s,color .2s}
+.dj-rpm-p button:active,.dj-rpm-c button:active{transform:translateY(.2vw)}
+.dj-rpm-p button[aria-pressed=true],.dj-rpm-c button[aria-pressed=true]{color:#fff}
+.dj-rpm-p button::after,.dj-rpm-c button::after{content:'';position:absolute;top:14%;right:10%;width:clamp(4px,.55vw,7px);aspect-ratio:1;border-radius:50%;background:#3b2f10}
+.dj-rpm-p button[aria-pressed=true]::after,.dj-rpm-c button[aria-pressed=true]::after{background:#FFB020;box-shadow:0 0 .7vw #FFB020}
+.dj-led-on{transition:fill .3s}
+.dj-deck[data-estado=play] .dj-led-on,.dj-deck[data-estado=rasca] .dj-led-on{fill:#3DFF8A;filter:drop-shadow(0 0 .6px #3DFF8A)}
+.dj-deck[data-estado=error] .dj-led-on{fill:#FF4D5E}
+.dj-tira{opacity:calc(.35 + var(--nivel)*1.4)}
+.dj-pista-luz{opacity:.25;transition:opacity .4s}
+.dj-deck[data-estado=play] .dj-pista-luz,.dj-deck[data-estado=rasca] .dj-pista-luz{opacity:.9}
+.dj-pista-ayuda{position:absolute;left:9%;width:62%;bottom:-.4%;text-align:center;font:800 clamp(9px,1vw,12px) Nunito,sans-serif;color:#6f7787;z-index:5;pointer-events:none;transition:opacity .4s}
+.dj-deck[data-estado=play] .dj-pista-ayuda,.dj-deck[data-estado=rasca] .dj-pista-ayuda{opacity:0}
+.dj-nombre{margin:0;text-align:center;font:italic 900 clamp(22px,3vw,34px)/1.1 Fraunces,Georgia,serif;color:var(--oro)}
+/* --- Consola --- */
+.dj-consola{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:20px;background:linear-gradient(180deg,#1b1d23,#121318);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(0,0,0,.6),0 20px 40px -20px #000}
+.dj-lcd{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 14px;border-radius:12px;background:#06120c;box-shadow:inset 0 0 0 1px #0d2a1b,inset 0 0 22px rgba(61,255,138,.06);font:800 12px/1.35 Nunito,sans-serif;color:#7CF5B0;font-variant-numeric:tabular-nums}
+.dj-lcd b{grid-column:1/-1;font-size:clamp(15px,1.6vw,18px);color:#C8FFE0;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dj-lcd .dj-marca{color:#4fae7b;letter-spacing:.2em}
+.dj-lcd #dj-estado{grid-column:1/-1;display:flex;align-items:center;gap:7px;color:#C8FFE0}
+.dj-lcd #dj-estado::before{content:'';width:8px;height:8px;border-radius:50%;background:#2c5a41}
+#dj-estado[data-t=play]::before{background:#3DFF8A;box-shadow:0 0 8px #3DFF8A;animation:dj-late 1s infinite}
+#dj-estado[data-t=rasca]::before{background:#FFB020;box-shadow:0 0 8px #FFB020}
+#dj-estado[data-t=error]{color:#FF8A95}#dj-estado[data-t=error]::before{background:#FF4D5E}
+#dj-estado[data-t=carga]::before{background:#7CF5B0;animation:dj-late .5s infinite}
+@keyframes dj-late{50%{opacity:.35}}
+.dj-tiempo{display:flex;justify-content:space-between;font:800 13px Nunito,sans-serif;color:#9aa3b4;font-variant-numeric:tabular-nums}
+.dj-avance{--p:0%;width:100%;height:28px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.dj-avance::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--oro) var(--p),#2a2d35 var(--p))}
+.dj-avance::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--oro) var(--p),#2a2d35 var(--p))}
+.dj-avance::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#aeb4be);box-shadow:0 2px 6px #000}
+.dj-avance::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#aeb4be)}
+.dj-transporte{display:flex;justify-content:center;align-items:center;gap:14px}
+.dj-tb{display:grid;place-items:center;width:54px;height:54px;border:0;border-radius:14px;color:#d8dce4;background:linear-gradient(180deg,#33363e,#1c1e24);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 0 #07080a,0 8px 14px rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s}
+.dj-tb:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 #07080a}
+.dj-tb svg{width:22px;height:22px}
+.dj-tb.dj-grande{width:76px;height:76px;border-radius:50%;color:#0B1D4A;background:radial-gradient(circle at 40% 30%,#ffe9a0,#F7D154 45%,#C99A00);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 5px 0 #7a5d00,0 0 0 5px #23262d,0 0 0 6px #000}
+.dj-tb.dj-grande[aria-pressed=true]{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 5px 0 #7a5d00,0 0 0 5px #23262d,0 0 22px 4px rgba(247,209,84,.55)}
+.dj-tb.dj-grande svg{width:30px;height:30px}
+.dj-grupo{display:grid;gap:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.dj-grupo h3{margin:0;font:900 11px Nunito,sans-serif;letter-spacing:.2em;color:#7f8899}
+.dj-fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dj-fila label{font-size:13px;font-weight:800;color:#c4cad6}
+.dj-fila output{margin-left:auto;font-size:13px;font-weight:900;color:var(--oro);font-variant-numeric:tabular-nums}
+.dj-fader{flex:1 1 140px;height:30px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.dj-fader::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#05060a;box-shadow:inset 0 0 0 1px #2d3038}
+.dj-fader::-moz-range-track{height:6px;border-radius:3px;background:#05060a}
+.dj-fader::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:30px;margin-top:-12px;border-radius:4px;background:linear-gradient(180deg,#e9ecf1,#8f96a2 48%,#2a2d33 50%,#8f96a2 52%,#e9ecf1);box-shadow:0 3px 6px #000}
+.dj-fader::-moz-range-thumb{width:16px;height:30px;border:0;border-radius:4px;background:linear-gradient(180deg,#e9ecf1,#8f96a2 48%,#2a2d33 50%,#8f96a2 52%,#e9ecf1)}
+.dj-tecla{min-height:44px;padding:8px 14px;border:0;border-radius:10px;font:900 13px Nunito,sans-serif;letter-spacing:.06em;color:#aab1be;background:linear-gradient(180deg,#30333a,#1a1c21);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #07080a;transition:transform .08s,color .2s,box-shadow .2s}
+.dj-tecla:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 #07080a}
+.dj-tecla[aria-pressed=true]{color:#0B1D4A;background:linear-gradient(180deg,#FFD86B,#E6A817);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #7a5d00,0 0 14px rgba(247,209,84,.35)}
+.dj-rpm-c{display:none;gap:8px}
+.dj-vu{display:flex;gap:3px;align-items:flex-end;height:14px}
+.dj-vu i{width:6px;height:100%;border-radius:2px;background:#1c2a22}
+.dj-vu i.on{background:#3DFF8A;box-shadow:0 0 6px #3DFF8A}.dj-vu i:nth-child(n+8).on{background:#FFB020;box-shadow:0 0 6px #FFB020}.dj-vu i:nth-child(n+11).on{background:#FF4D5E;box-shadow:0 0 6px #FF4D5E}
+/* --- Fundas de los discos --- */
+.dj-cajon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dj-funda{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;border:0;border-radius:14px;background:linear-gradient(180deg,#1f2229,#14161b);color:#d8dce4;font:900 13px/1.15 Nunito,sans-serif;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 8px 16px -8px #000;transition:transform .2s,box-shadow .2s}
+.dj-funda:hover{transform:translateY(-3px)}
+.dj-funda svg{width:72%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 4px #0b0b0d,0 0 0 5px #26282e,0 6px 14px #000}
+.dj-funda small{display:block;font-size:10px;letter-spacing:.14em;color:#7f8899}
+.dj-funda[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acento),0 0 22px -6px var(--acento)}
+.dj-error{margin:0;font-size:13px;color:#FF8A95}
+@media (max-width:900px){.dj{grid-template-columns:1fr}.dj-rpm-p{display:none}.dj-rpm-c{display:flex}.dj-start{width:15%;height:13%}}
+.dj-rpm-c button{min-height:44px;font-size:13px}
+@media (max-width:560px){.dj-pista-ayuda{display:none}.dj-start{left:2.5%;bottom:3%;width:17%;height:14%;font-size:10px}.dj-consola{padding:12px}.dj-tb{width:58px;height:58px}}
+</style>
+<section class="caja" id="tornamesa" aria-labelledby="t-torn" hidden>
+  <!-- Etiquetas de los tres discos (se usan en el vinilo y en las fundas) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <path id="arco-sup" d="M -80 0 A 80 80 0 1 1 80 0"/>
+      <path id="arco-inf" d="M -88 0 A 88 88 0 0 0 88 0"/>
+      <radialGradient id="g-oro" cx="40%" cy="35%"><stop offset="0" stop-color="#FFE38A"/><stop offset=".55" stop-color="#FFB300"/><stop offset="1" stop-color="#E65100"/></radialGradient>
+      <radialGradient id="g-azul" cx="45%" cy="40%"><stop offset="0" stop-color="#1D4FA8"/><stop offset="1" stop-color="#071A4A"/></radialGradient>
+      <symbol id="hoja" viewBox="-6 -3 12 6" overflow="visible"><path d="M-6 0 Q0 -4 6 0 Q0 4 -6 0Z"/></symbol>
+      <!-- DISCO 01 · Himno: azul institucional y oro, cruz de la salud, laureles y estrellas -->
+      <symbol id="etq-himno" viewBox="-100 -100 200 200">
+        <circle r="100" fill="url(#g-azul)"/>
+        <circle r="95" fill="none" stroke="#F7D154" stroke-width="2.5"/>
+        <circle r="69" fill="none" stroke="#F7D154" stroke-opacity=".45" stroke-width="1"/>
+        <text font-family="Nunito,sans-serif" font-weight="900" font-size="12.5" letter-spacing="2.2" fill="#F7D154"><textPath href="#arco-sup" startOffset="50%" text-anchor="middle">HIMNO DE SIGTRASALUD</textPath></text>
+        <text font-family="Nunito,sans-serif" font-weight="800" font-size="8" letter-spacing="2" fill="#cfdcf5"><textPath href="#arco-inf" startOffset="50%" text-anchor="middle">UNIDAD · SALUD · SOLIDARIDAD</textPath></text>
+        <g fill="#F7D154">
+          <g id="laurel-izq"><use href="#hoja" width="12" height="6" x="-6" y="-3" transform="rotate(-60) translate(-52 0) rotate(-20)"/><use href="#hoja" width="12" height="6" x="-6" y="-3" transform="rotate(-80) translate(-52 0) rotate(-20)"/><use href="#hoja" width="12" height="6" x="-6" y="-3" transform="rotate(-100) translate(-52 0) rotate(-20)"/><use href="#hoja" width="12" height="6" x="-6" y="-3" transform="rotate(-120) translate(-52 0) rotate(-20)"/><use href="#hoja" width="12" height="6" x="-6" y="-3" transform="rotate(-140) translate(-52 0) rotate(-20)"/><use href="#hoja" width="12" height="6" x="-6" y="-3" transform="rotate(-160) translate(-52 0) rotate(-20)"/></g>
+          <use href="#laurel-izq" transform="scale(-1 1)"/>
+        </g>
+        <g fill="#F7D154">
+          <path d="M0 -62 l2 4.6 5 .4 -3.8 3.2 1.2 4.9 -4.4 -2.7 -4.4 2.7 1.2 -4.9 -3.8 -3.2 5 -.4z"/>
+          <path d="M-20 -58 l1.4 3.2 3.4 .3 -2.6 2.2 .8 3.4 -3 -1.9 -3 1.9 .8 -3.4 -2.6 -2.2 3.4 -.3z"/>
+          <path d="M20 -58 l1.4 3.2 3.4 .3 -2.6 2.2 .8 3.4 -3 -1.9 -3 1.9 .8 -3.4 -2.6 -2.2 3.4 -.3z"/>
+        </g>
+        <circle r="36" fill="#0B2563" stroke="#F7D154" stroke-width="2.5"/>
+        <path d="M-8 -27h16v19h19v16h-19v19h-16v-19h-19v-16h19z" fill="#fff" stroke="#F7D154" stroke-width="1.5"/>
+        <path d="M-15 16 q15 -10 30 0" fill="none" stroke="#F7D154" stroke-width="2" stroke-linecap="round"/>
+        <text y="49" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="7" letter-spacing="1.6" fill="#F7D154">PISTA 01 · 33⅓</text>
+      </symbol>
+      <!-- DISCO 02 · Marcha: rojo enérgico, rayos, flechas hacia arriba y franja central -->
+      <symbol id="etq-marcha" viewBox="-100 -100 200 200">
+        <circle r="100" fill="#A81616"/>
+                <path d="M0 0 L-12 -100 L12 -100Z M0 0 L-12 100 L12 100Z" fill="#C62828"/>
+        <g fill="#C62828">
+          <path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(30)"/><path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(60)"/><path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(90)"/><path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(120)"/><path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(150)"/><path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(210)"/><path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(240)"/><path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(270)"/><path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(300)"/><path d="M0 0 L-12 -100 L12 -100Z" transform="rotate(330)"/>
+        </g>
+        <circle r="95" fill="none" stroke="#fff" stroke-width="3"/>
+        <circle r="91" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1"/>
+        <text font-family="Nunito,sans-serif" font-weight="900" font-size="13" letter-spacing="2.4" fill="#fff"><textPath href="#arco-sup" startOffset="50%" text-anchor="middle">MARCHA SIGTRASALUD</textPath></text>
+        <text font-family="Nunito,sans-serif" font-weight="800" font-size="7.6" letter-spacing="1.8" fill="#FFE1E1"><textPath href="#arco-inf" startOffset="50%" text-anchor="middle">FUERZA · UNIDAD · ORGANIZACIÓN · COMPROMISO</textPath></text>
+        <g fill="#F7D154" stroke="#7a0f0f" stroke-width="1.5" stroke-linejoin="round">
+          <path d="M-26 -14 L0 -36 L26 -14 L26 -4 L0 -26 L-26 -4Z"/>
+          <path d="M-26 -36 L0 -58 L26 -36 L26 -26 L0 -48 L-26 -26Z" opacity=".85"/>
+        </g>
+        <rect x="-74" y="16" width="148" height="30" fill="#fff"/>
+        <rect x="-74" y="16" width="148" height="30" fill="none" stroke="#0B2563" stroke-width="2"/>
+        <text y="39" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-weight="900" font-size="25" letter-spacing="3" fill="#0B2563">MARCHA</text>
+        <path d="M-70 25 l1.5 3.2 3.5 .3 -2.7 2.3 .8 3.4 -3.1 -1.9 -3.1 1.9 .8 -3.4 -2.7 -2.3 3.5 -.3z" fill="#C62828" transform="translate(2 0)"/>
+        <path d="M70 25 l1.5 3.2 3.5 .3 -2.7 2.3 .8 3.4 -3.1 -1.9 -3.1 1.9 .8 -3.4 -2.7 -2.3 3.5 -.3z" fill="#C62828" transform="translate(-2 0)"/>
+        <text y="60" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="7" letter-spacing="1.6" fill="#fff">PISTA 02 · 33⅓</text>
+      </symbol>
+      <!-- DISCO 03 · Gallo de Oro: dorado intenso con un gallo ilustrado -->
+      <symbol id="etq-gallo" viewBox="-100 -100 200 200">
+        <circle r="100" fill="url(#g-oro)"/>
+        <g fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.2"><circle r="60"/><circle r="50"/></g>
+        <circle r="95" fill="none" stroke="#7F1D1D" stroke-width="3.5"/>
+        <text font-family="Fraunces,Georgia,serif" font-style="italic" font-weight="900" font-size="16" letter-spacing="2" fill="#7F1D1D"><textPath href="#arco-sup" startOffset="50%" text-anchor="middle">GALLO DE ORO</textPath></text>
+        <text font-family="Nunito,sans-serif" font-weight="900" font-size="8.5" letter-spacing="3" fill="#7F1D1D"><textPath href="#arco-inf" startOffset="50%" text-anchor="middle">SIGTRASALUD · PISTA 03</textPath></text>
+        <g transform="translate(4 6) scale(1.05)" stroke-linecap="round" stroke-linejoin="round">
+          <!-- cola -->
+          <path d="M18 2 C34 -38 62 -38 60 -6" fill="none" stroke="#1B5E20" stroke-width="7"/>
+          <path d="M20 6 C40 -26 70 -20 64 10" fill="none" stroke="#7F1D1D" stroke-width="7"/>
+          <path d="M20 10 C42 -10 66 0 58 24" fill="none" stroke="#0D3B66" stroke-width="6"/>
+          <path d="M18 14 C38 6 54 18 46 34" fill="none" stroke="#B71C1C" stroke-width="5"/>
+          <!-- patas -->
+          <path d="M-6 36 L-9 56 M-9 56 l-7 3 M-9 56 l3 4 M-9 56 l6 1 M10 36 L11 56 M11 56 l-6 3 M11 56 l4 4 M11 56 l7 0" fill="none" stroke="#5D1A0B" stroke-width="3"/>
+          <!-- cuerpo -->
+          <path d="M-30 -14 C-40 14 -20 42 6 40 C30 38 38 18 28 0 C22 -10 4 -8 -10 -18 Z" fill="#8E2412" stroke="#5D1A0B" stroke-width="2"/>
+          <!-- ala -->
+          <path d="M-8 6 C2 -4 22 0 26 12 C18 26 -2 28 -10 18 Z" fill="#F7D154" stroke="#7F1D1D" stroke-width="2"/>
+          <path d="M0 12 C8 10 16 12 20 16 M-2 18 C6 18 12 20 16 22" fill="none" stroke="#B8860B" stroke-width="1.5"/>
+          <!-- cuello y cabeza -->
+          <path d="M-30 -14 C-34 -30 -34 -42 -28 -50 C-18 -52 -12 -42 -12 -28 C-12 -20 -14 -16 -10 -18 Z" fill="#E65100" stroke="#5D1A0B" stroke-width="2"/>
+          <path d="M-26 -34 l4 6 M-20 -36 l3 8 M-28 -26 l5 5" stroke="#FFB300" stroke-width="1.6" fill="none"/>
+          <circle cx="-27" cy="-49" r="9.5" fill="#8E2412" stroke="#5D1A0B" stroke-width="2"/>
+          <path d="M-36 -56 C-36 -64 -30 -64 -30 -58 C-30 -66 -23 -66 -24 -58 C-22 -64 -16 -62 -19 -55 Z" fill="#D50000" stroke="#7F1D1D" stroke-width="1.5"/>
+          <path d="M-36 -50 L-46 -46 L-36 -43 Z" fill="#FFD54F" stroke="#7F1D1D" stroke-width="1.5"/>
+          <path d="M-35 -42 C-37 -34 -31 -34 -31 -41 Z" fill="#D50000" stroke="#7F1D1D" stroke-width="1.2"/>
+          <circle cx="-29" cy="-51" r="2.6" fill="#fff"/><circle cx="-29.6" cy="-51" r="1.3" fill="#111"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+  <div class="marco">
+    <div class="dj">
+      <div class="dj-cab">
+        <h2 id="t-torn">Tornamesa SIGTRASALUD<span>DJ EDITION</span></h2>
+        <p>Elige un disco, dale play y ponle la mano: arrastra el vinilo hacia adelante y hacia atrás para rascarlo con el audio real.</p>
+      </div>
+      <div class="dj-lado">
+        <div class="dj-deck" id="dj-deck" data-estado="listo">
+          <svg class="dj-placa" viewBox="0 0 100 70" aria-hidden="true">
+            <defs>
+              <linearGradient id="dj-mate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2c33"/><stop offset=".08" stop-color="#1b1d22"/><stop offset="1" stop-color="#0c0d10"/></linearGradient>
+              <pattern id="dj-cepillado" width="1.2" height="70" patternUnits="userSpaceOnUse"><rect width="1.2" height="70" fill="transparent"/><rect width=".12" height="70" fill="#fff" opacity=".018"/></pattern>
+              <linearGradient id="dj-cromo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f9"/><stop offset=".45" stop-color="#8d939e"/><stop offset=".55" stop-color="#d9dde3"/><stop offset="1" stop-color="#5f646e"/></linearGradient>
+              <filter id="dj-difuso" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".6"/></filter>
+            </defs>
+            <rect x="0" y="0" width="100" height="70" rx="2.6" fill="url(#dj-mate)"/>
+            <rect x="0" y="0" width="100" height="70" rx="2.6" fill="url(#dj-cepillado)"/>
+            <rect x=".35" y=".35" width="99.3" height="69.3" rx="2.4" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width=".35"/>
+            <!-- logo -->
+            <text x="2.8" y="4.6" font-family="Nunito,sans-serif" font-weight="900" font-size="1.75" letter-spacing=".25" fill="#c9ced8">TORNAMESA SIGTRASALUD</text>
+            <text x="2.8" y="7.1" font-family="Nunito,sans-serif" font-weight="900" font-size="1.5" letter-spacing=".9" fill="#F7D154">DJ EDITION</text>
+            <!-- luz de pista (ilumina el disco) -->
+            <g class="dj-pista-luz"><circle cx="5.6" cy="48" r="1.6" fill="#1a1c21" stroke="url(#dj-cromo)" stroke-width=".4"/><circle cx="5.6" cy="48" r=".8" fill="var(--acento)"/></g>
+            <!-- led de encendido -->
+            <circle class="dj-led-on" cx="5.6" cy="54" r=".85" fill="#2b3a31"/>
+            <text x="7.4" y="54.7" font-family="Nunito,sans-serif" font-weight="800" font-size="1.6" fill="#6f7787">ON</text>
+            <!-- base del brazo, soporte y perilla -->
+            <circle cx="84" cy="14" r="7.4" fill="#0d0e11" stroke="#2c2f36" stroke-width=".5"/>
+            <circle cx="84" cy="14" r="6" fill="url(#dj-cromo)" opacity=".35"/>
+            <rect x="82.6" y="55" width="2.8" height="4.4" rx=".6" fill="#0d0e11" stroke="#3a3d45" stroke-width=".35"/>
+            <path d="M82.2 56.4 h3.6" stroke="url(#dj-cromo)" stroke-width=".6"/>
+            <circle cx="93" cy="62" r="3.2" fill="#121317" stroke="url(#dj-cromo)" stroke-width=".5"/>
+            <path d="M93 59.4 v1.6" stroke="#F7D154" stroke-width=".5" stroke-linecap="round"/>
+            <!-- tira LED inferior -->
+            <rect class="dj-tira" x="22" y="68.4" width="56" height=".5" rx=".25" fill="var(--acento)" filter="url(#dj-difuso)"/>
+            <rect class="dj-tira" x="22" y="68.45" width="56" height=".35" rx=".2" fill="var(--acento)"/>
+          </svg>
+          <div class="dj-plato" aria-hidden="true"><div class="dj-puntos" id="dj-puntos"></div></div>
+          <div class="dj-disco" id="dj-disco" role="img" aria-label="Disco. Arrástralo para rascarlo.">
+            <div class="dj-giro" id="dj-giro">
+              <div class="dj-vinilo"></div>
+              <div class="dj-etiqueta"><svg viewBox="-100 -100 200 200"><use id="dj-etq-use" href="#etq-himno" x="-100" y="-100" width="200" height="200"/></svg></div>
+            </div>
+          </div>
+          <div class="dj-brillo" aria-hidden="true"></div>
+          <div class="dj-eje" aria-hidden="true"></div>
+          <svg class="dj-brazo" viewBox="0 0 100 70" aria-hidden="true">
+            <g id="dj-brazo-sombra" filter="url(#dj-difuso)" fill="#000" stroke="#000">
+              <rect x="80.6" y="3.4" width="6.8" height="7.2" rx="1.2" stroke="none"/>
+              <line x1="84" y1="14" x2="84" y2="54.6" stroke-width="1.5"/>
+              <rect x="82.1" y="54.3" width="3.8" height="6.4" rx=".6" stroke="none"/>
+            </g>
+            <g id="dj-brazo">
+              <rect x="80.6" y="3.4" width="6.8" height="7.2" rx="1.2" fill="#202227" stroke="url(#dj-cromo)" stroke-width=".35"/>
+              <path d="M80.8 5.2 h6.4 M80.8 7 h6.4 M80.8 8.8 h6.4" stroke="#3a3d45" stroke-width=".25"/>
+              <line x1="84" y1="10.6" x2="84" y2="14" stroke="url(#dj-cromo)" stroke-width="1"/>
+              <circle cx="84" cy="14" r="4.4" fill="url(#dj-cromo)" stroke="#2a2c31" stroke-width=".3"/>
+              <circle cx="84" cy="14" r="2.1" fill="#16171b"/>
+              <line x1="84" y1="16" x2="84" y2="54.6" stroke="#6d727c" stroke-width="1.9" stroke-linecap="round"/><line x1="84" y1="16" x2="84" y2="54.6" stroke="url(#dj-cromo)" stroke-width="1.45" stroke-linecap="round"/>
+              <line x1="84.25" y1="17" x2="84.25" y2="54" stroke="#fff" stroke-opacity=".55" stroke-width=".25"/>
+              <rect x="82.1" y="54.3" width="3.8" height="6.4" rx=".6" fill="#16171b" stroke="url(#dj-cromo)" stroke-width=".3"/>
+              <rect x="82.8" y="56.6" width="2.4" height="2.8" rx=".3" fill="var(--acento)"/>
+              <path d="M85.9 55.6 l2.6 -.8" stroke="url(#dj-cromo)" stroke-width=".55" stroke-linecap="round"/>
+              <path d="M84 60.6 v.6" stroke="#d9dde3" stroke-width=".35"/>
+              <circle cx="84" cy="61.2" r=".32" fill="#FF4D5E"/>
+            </g>
+          </svg>
+          <button class="dj-start" id="dj-start" aria-pressed="false" aria-label="Reproducir">START<br>STOP</button>
+          <div class="dj-rpm-p" role="group" aria-label="Velocidad"><button data-dj-rpm="33" aria-pressed="true">33</button><button data-dj-rpm="45" aria-pressed="false">45</button></div>
+          <p class="dj-pista-ayuda">↻ Arrastra el vinilo para rascarlo</p>
+        </div>
+        <p class="dj-nombre" id="dj-nombre" aria-live="polite">Himno de SIGTRASALUD</p>
+        <div class="dj-cajon" id="dj-cajon" role="group" aria-label="Elegir disco"></div>
+      </div>
+      <div class="dj-consola">
+        <div class="dj-lcd" aria-live="polite">
+          <span id="dj-pista">PISTA 01/03</span><span id="dj-rpm-lcd">33⅓ RPM</span>
+          <b id="dj-titulo">HIMNO DE SIGTRASALUD</b>
+          <span class="dj-marca">SIGTRASALUD</span><span class="dj-vu" id="dj-vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span id="dj-estado" data-t="listo">DETENIDO</span>
+        </div>
+        <p class="dj-error" id="dj-reintentar-txt" hidden></p>
+        <button class="dj-tecla" id="dj-reintentar" hidden>Reintentar la carga del audio</button>
+        <div>
+          <input type="range" class="dj-avance" id="dj-avance" min="0" max="1000" value="0" aria-label="Avance de la canción">
+          <div class="dj-tiempo"><span id="dj-ya">0:00</span><span id="dj-total">–:––</span></div>
+        </div>
+        <div class="dj-transporte">
+          <button class="dj-tb" id="dj-ant" aria-label="Pista anterior"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+          <button class="dj-tb dj-grande" id="dj-play" aria-pressed="false" aria-label="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor" id="dj-play-ico"><path d="M7 4v16l13-8z"/></svg></button>
+          <button class="dj-tb" id="dj-sig" aria-label="Pista siguiente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        </div>
+        <div class="dj-grupo">
+          <h3>MEZCLA</h3>
+          <div class="dj-fila"><label for="dj-vol">Volumen</label><output id="dj-vol-v">90%</output></div>
+          <input type="range" class="dj-fader" id="dj-vol" min="0" max="1" step="0.01" value="0.9">
+          <div class="dj-rpm-c" role="group" aria-label="Velocidad"><button data-dj-rpm="33" aria-pressed="true">33⅓ RPM</button><button data-dj-rpm="45" aria-pressed="false">45 RPM</button></div>
+          <div class="dj-fila"><button class="dj-tecla" id="dj-continuo" aria-pressed="false">Reproducción continua</button></div>
+        </div>
+        <div class="dj-grupo">
+          <h3>SCRATCH</h3>
+          <div class="dj-fila"><label for="dj-sens">Sensibilidad de la mano</label><output id="dj-sens-v">1.0x</output></div>
+          <input type="range" class="dj-fader" id="dj-sens" min="0.5" max="2" step="0.1" value="1">
+          <div class="dj-fila">
+            <button class="dj-tecla" id="dj-slip" aria-pressed="false" title="Al soltar, la canción sigue donde habría estado sin rascar">SLIP</button>
+            <button class="dj-tecla" id="dj-baby">Baby scratch</button>
+          </div>
+          <p class="ayuda">SLIP: al soltar el disco, la canción sigue como si no lo hubieras tocado. Teclado: <kbd>Espacio</kbd> play · <kbd>←</kbd> <kbd>→</kbd> pistas · <kbd>↑</kbd> <kbd>↓</kbd> volumen.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.pie{padding:18px 16px 30px;text-align:center;color:var(--suave);font-size:13px}
+.confeti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;pointer-events:none;z-index:50;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+
+<script src="luces.js"></script>
+<script src="ritmo.js"></script>
+<script src="tornamesa.js"></script>
+<script>
+{
+const CANCIONES = [
+  { id: 'himno', titulo: 'Himno de SIGTRASALUD', corto: 'Himno', color: '#F7D154', fondo: 'linear-gradient(150deg,#F7D154,#E6A817 60%,#9A6A00)', etq: '#0B1D4A' },
+  { id: 'marcha', titulo: 'Marcha por el aniversario', corto: 'Marcha', color: '#5FB0FF', fondo: 'linear-gradient(150deg,#5FB0FF,#1D5FBF 60%,#0B2563)', etq: '#fff' },
+  { id: 'gallo', titulo: 'Gallo de Oro', corto: 'Gallo de Oro', color: '#FF7A59', fondo: 'linear-gradient(150deg,#FF9A6B,#E5533B 60%,#8E2412)', etq: '#fff' },
+]
+const $ = (i) => document.getElementById(i)
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+let guardado = {}
+try { guardado = JSON.parse(localStorage.getItem('sgs-juegos') || '{}') } catch { guardado = {} }
+const guardar = () => { try { localStorage.setItem('sgs-juegos', JSON.stringify(guardado)) } catch { /* sin almacenamiento */ } }
+
+// ---------- Audio compartido ----------
+let ctx = null
+function audio() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)()
+  if (ctx.state === 'suspended') ctx.resume()
+  return ctx
+}
+const cache = {}
+function cargar(id) {
+  if (!cache[id]) cache[id] = fetch(`audio/${id}.mp3`).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, mal) => audio().decodeAudioData(b, ok, mal)))
+  return cache[id]
+}
+// Campanita tipo marimba para las teclas
+function tono(f, dur = 0.5, vol = 0.32) {
+  const c = audio(), t = c.currentTime, g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  g.connect(c.destination)
+  for (const [m, a, tipo] of [[1, 1, 'sine'], [4, 0.18, 'sine'], [2, 0.12, 'triangle']]) {
+    const o = c.createOscillator(), og = c.createGain(); o.type = tipo; o.frequency.value = f * m; og.gain.value = a
+    o.connect(og).connect(g); o.start(t); o.stop(t + dur + 0.05)
+  }
+}
+function zumbido() {
+  const c = audio(), t = c.currentTime, o = c.createOscillator(), g = c.createGain()
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.35)
+  g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4)
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.45)
+}
+// Fragmento de una canción con entrada y salida suaves
+let fragmento = null
+async function tocarFragmento(id, desde, dur) {
+  pararFragmento()
+  const b = await cargar(id), c = audio(), s = c.createBufferSource(), g = c.createGain(), t = c.currentTime
+  s.buffer = b; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.4)
+  g.gain.setValueAtTime(0.9, t + dur - 1); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  s.connect(g).connect(c.destination); s.start(t, desde, dur); fragmento = s
+}
+function pararFragmento() { try { fragmento?.stop() } catch { /* ya terminó */ } fragmento = null }
+function confeti() {
+  if (quieto) return
+  const colores = ['#F7D154', '#5FB0FF', '#FF6B6B', '#5FD39A', '#C38BFF', '#fff']
+  for (let i = 0; i < 90; i++) {
+    const e = document.createElement('i'); e.className = 'confeti'
+    e.style.left = Math.random() * 100 + 'vw'; e.style.background = colores[i % colores.length]
+    e.style.animationDuration = 2 + Math.random() * 2.5 + 's'; e.style.animationDelay = Math.random() * 0.8 + 's'
+    document.body.appendChild(e); setTimeout(() => e.remove(), 5500)
+  }
+}
+
+// ---------- Navegación entre propuestas ----------
+const SECCIONES = ['luces', 'ritmo', 'tornamesa']
+let activa = 'luces'
+function ir(id, empujar) {
+  if (!SECCIONES.includes(id)) id = 'luces'
+  activa = id
+  for (const s of SECCIONES) $(s).hidden = s !== id
+  document.querySelectorAll('.op').forEach((b) => b.setAttribute('aria-current', String(b.dataset.ir === id)))
+  pararFragmento(); Torna.pausar(true); if (id !== 'luces') window.LucesJuego?.parar()
+  window.RitmoSindical?.activar(id === 'ritmo')
+  if (empujar && location.hash !== '#' + id) history.replaceState(null, '', '#' + id)
+}
+document.querySelectorAll('.op').forEach((b) => b.addEventListener('click', () => { ir(b.dataset.ir, true); $(b.dataset.ir).scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }) }))
+addEventListener('hashchange', () => ir(location.hash.slice(1)))
+
+// A · Luces del establecimiento: vive en luces.js (window.LucesJuego)
+const Luces = { tecla: (e) => window.LucesJuego?.tecla(e) ?? false }
+
+// C · Tornamesa: vive en tornamesa.js (window.Tornamesa)
+const Torna = { pausar: (i) => window.Tornamesa?.pausar(i), tecla: (e) => window.Tornamesa?.tecla(e) ?? false }
+
+// Teclado: solo para la propuesta abierta
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.target.closest?.('input, textarea, select')) return
+  const enBoton = e.target.closest?.('button') && (e.code === 'Space' || e.key === 'Enter')
+  if (enBoton) return
+  if (activa === 'ritmo') return // el juego de ritmo maneja su propio teclado
+  const m = { luces: Luces, tornamesa: Torna }[activa]
+  if (m.tecla(e)) e.preventDefault()
+})
+
+window.addEventListener('sgs-sonido', (e) => { if (e.detail === 'ritmo') { pararFragmento(); Torna.pausar(true) } if (e.detail === 'tornamesa') pararFragmento() })
+ir(location.hash.slice(1) || 'luces')
+window.claude?.hot?.snapshot?.(() => ({ activa }))
+}
+</script>
+</body>
+</html>
