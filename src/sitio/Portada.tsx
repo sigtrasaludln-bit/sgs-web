@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as EventoPuntero } from 'react'
 import { Link } from 'react-router'
 import { useAlDesplazar, useRevelar } from './animaciones'
 import BotonBrillo from './BotonBrillo'
@@ -153,6 +153,21 @@ function TextoPortada({ destacado, animado = false, iniciar = true }: { destacad
   )
 }
 
+/** Accesos a «Nosotros»: [palabra grande, título, texto, botón, ancla en la página] */
+const ACCESOS: [string, string, string, string, string][] = [
+  [SITIO.nosotros.fundacion.slice(0, 4), 'Nuestra historia', 'Cómo nacimos, nuestra misión y por qué luchamos', 'Leer la historia', 'historia-origen'],
+  ['Junta', 'Junta Directiva', 'Quiénes te representan ante la DIRIS Lima Norte', 'Conócelos', 'equipo'],
+  ['¿Dudas?', 'Preguntas frecuentes', 'Afiliación, cambio de sindicato y descuentos', 'Ver respuestas', 'preguntas'],
+]
+/** La luz dorada de cada acceso sigue al mouse */
+function luzAccesos(e: EventoPuntero<HTMLElement>) {
+  const item = (e.target as HTMLElement).closest<HTMLElement>('.ac-item')
+  if (!item) return
+  const r = item.getBoundingClientRect()
+  item.style.setProperty('--x', `${e.clientX - r.left}px`)
+  item.style.setProperty('--y', `${e.clientY - r.top}px`)
+}
+
 export default function Portada() {
   const comunicados = useQuery({ queryKey: ['publico-comunicados'], queryFn: comunicadosPublicos })
   const documentos = useQuery({ queryKey: ['publico-documentos'], queryFn: documentosPublicos })
@@ -241,12 +256,18 @@ export default function Portada() {
           ))}
         </div>
         <SeccionNosotros quieto={quieto} />
-        {/* La historia completa y el equipo están en la página «Nosotros» */}
+        {/* Tres accesos a la página «Nosotros»: historia, Junta Directiva y preguntas frecuentes */}
         <div className="relative mx-auto max-w-6xl px-4 pb-16">
-          <Link to="/nosotros" className="conoce-mas revela">
-            <span><strong>Conoce nuestra historia completa</strong>Cómo nacimos, nuestra misión y el equipo de la Junta Directiva</span>
-            <span className="conoce-mas-flecha" aria-hidden>→</span>
-          </Link>
+          <nav className="ac-nos revela" aria-label="Conoce más del sindicato" onPointerMove={luzAccesos}>
+            {ACCESOS.map(([grande, titulo, texto, ir, a], i) => (
+              <Link key={a} to={`/nosotros#${a}`} className={`ac-item${i === 1 ? ' ac-inversa' : ''}`}>
+                <span className="ac-grande" aria-hidden>{grande}</span>
+                <span className="ac-titulo">{titulo}</span>
+                <span className="ac-texto">{texto}</span>
+                <span className="ac-ir" aria-hidden>{ir} <b>→</b></span>
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
 
