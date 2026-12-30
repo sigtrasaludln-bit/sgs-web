@@ -3,7 +3,7 @@
  * 1. Quiénes somos y a quiénes representamos (con la tarjeta del Presente Navideño al lado).
  * 2. Cifras que cuentan solas al aparecer: afiliados activos y establecimientos salen en vivo del sistema.
  * 3. Lo que nos mueve (valores) y nuestra historia (línea de tiempo que se dibuja al bajar).
- * 4. Franja con todos los establecimientos de la DIRIS Lima Norte, en movimiento.
+ * 4. Dos filas en movimiento (azul y dorada) con todos los establecimientos de la DIRIS Lima Norte, en movimiento.
  * Los textos se editan en contenido.ts (quienesSomos, registro y nosotros).
  */
 import { useQuery } from '@tanstack/react-query'
@@ -13,6 +13,7 @@ import { CONVENIOS } from './convenios/datos'
 import { estadisticasPublicas, establecimientosPublicos } from './publico'
 import { ESTABLECIMIENTOS_RESPALDO } from './requisitos/datos'
 import TarjetaPresente from './TarjetaPresente'
+import CintaEstablecimientos from './CintaEstablecimientos'
 
 const d = (n: number) => ({ '--d': n }) as CSSProperties
 const N = SITIO.nosotros
@@ -105,8 +106,6 @@ export default function SeccionNosotros({ quieto }: { quieto: boolean }) {
   }, [])
 
   const nombres = establecimientos.map(nombreBonito)
-  const mitad = Math.ceil(nombres.length / 2)
-  const filas = [nombres.slice(0, mitad), nombres.slice(mitad)]
 
   return (
     <>
@@ -190,18 +189,9 @@ export default function SeccionNosotros({ quieto }: { quieto: boolean }) {
           </p>
           {resumen.length > 1 && <p className="revela mt-1 text-sm text-slate-500 noche:text-[#A9BCD6]" style={d(1)}>{resumen.join(' · ')}</p>}
         </div>
-        <div className={`nos-marquesina revela mt-6 ${quieto ? 'quieta' : ''}`} style={d(2)}>
-          <p className="sr-only">Establecimientos: {nombres.join(', ')}</p>
-          {filas.map((fila, i) => (
-            <div key={i} className={`nos-marquesina-fila ${i ? 'inversa' : ''}`} aria-hidden>
-              {/* Dos copias seguidas para que el movimiento no tenga corte */}
-              {[0, 1].map((copia) => (
-                <ul key={copia} className="nos-marquesina-lista">
-                  {fila.map((nombre) => <li key={nombre} className="nos-eess">{nombre}</li>)}
-                </ul>
-              ))}
-            </div>
-          ))}
+        {/* Dos filas (azul y dorada) con todos los establecimientos; se actualizan con el catálogo */}
+        <div className="revela mt-6" style={d(2)}>
+          <CintaEstablecimientos nombres={nombres} enLinea quieto={quieto} />
         </div>
       </div>
     </>
