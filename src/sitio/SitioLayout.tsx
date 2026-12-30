@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { claseBrillo } from './brilloClases'
 import { SITIO } from './contenido'
@@ -37,7 +37,45 @@ export function Marca({ claro = false }: { claro?: boolean }) {
   )
 }
 
+/**
+ * Lleva a la sección del enlace («/#documentos», «/nosotros#equipo») aunque la página siga cargando:
+ * reintenta mientras el diseño se acomoda (imágenes y secciones que aparecen después) y se detiene
+ * en cuanto la persona desplaza por su cuenta. Antes, al venir de otra página, se quedaba arriba.
+ */
+function useIrAlAncla() {
+  const { pathname, hash, key } = useLocation()
+  useEffect(() => {
+    if (!hash) return
+    const id = decodeURIComponent(hash.slice(1))
+    let vueltas = 0, estable = 0, ultimo = Number.NaN, cancelado = false
+    const cancelar = () => { cancelado = true }
+    addEventListener('wheel', cancelar, { passive: true })
+    addEventListener('touchmove', cancelar, { passive: true })
+    addEventListener('keydown', cancelar)
+    const reloj = setInterval(() => {
+      if (cancelado || ++vueltas > 40) return terminar()
+      const el = document.getElementById(id)
+      // Aún no existe, o la pantalla de bienvenida tiene la página bloqueada
+      if (!el || document.documentElement.style.overflow === 'hidden') return
+      const margen = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+      const y = Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY - margen))
+      if (Math.abs(y - scrollY) > 2) scrollTo({ top: y, behavior: Number.isNaN(ultimo) && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' })
+      estable = y === ultimo ? estable + 1 : 0
+      ultimo = y
+      if (estable >= 5) terminar()
+    }, 160)
+    function terminar() {
+      clearInterval(reloj)
+      removeEventListener('wheel', cancelar)
+      removeEventListener('touchmove', cancelar)
+      removeEventListener('keydown', cancelar)
+    }
+    return terminar
+  }, [pathname, hash, key])
+}
+
 export default function SitioLayout() {
+  useIrAlAncla()
   const [modo, cambiarModo] = useModo()
   const { pathname } = useLocation()
   const enlace = ({ isActive }: { isActive: boolean }) =>
@@ -53,11 +91,10 @@ export default function SitioLayout() {
           <nav aria-label="Sitio" className="hidden items-center gap-1 md:flex">
             <NavLink to="/" end className={enlace}>Inicio</NavLink>
             <MenuNosotros clase="brl-boton brl-menu brl-menu-claro" activo={pathname === '/nosotros'} />
-            <a href="/#afiliate" className={enlace({ isActive: false })}>Afíliate</a>
+            <Link to="/#afiliate" className={enlace({ isActive: false })}>Afíliate</Link>
             <NavLink to="/comunicados" className={enlace}>Comunicados</NavLink>
-            <a href="/#documentos" className={enlace({ isActive: false })}>Documentos</a>
+            <Link to="/#documentos" className={enlace({ isActive: false })}>Documentos</Link>
             <NavLink to="/consulta" className={enlace}>Mi consulta</NavLink>
-            <NavLink to="/mi-cuenta" className={enlace}>Mi cuenta</NavLink>
           </nav>
           <div className="flex items-center gap-2">
             <InterruptorModo modo={modo} alCambiar={cambiarModo} />
@@ -99,11 +136,10 @@ export default function SitioLayout() {
             <p className="mb-2 font-semibold text-oro-300">Secciones</p>
             <ul className="space-y-1.5">
               <li><Link to="/nosotros" className="hover:text-white">Nosotros</Link></li>
-              <li><a href="/#afiliate" className="hover:text-white">Cómo afiliarse</a></li>
+              <li><Link to="/#afiliate" className="hover:text-white">Cómo afiliarse</Link></li>
               <li><Link to="/comunicados" className="hover:text-white">Comunicados</Link></li>
-              <li><a href="/#documentos" className="hover:text-white">Documentos</a></li>
+              <li><Link to="/#documentos" className="hover:text-white">Documentos</Link></li>
               <li><Link to="/consulta" className="hover:text-white">Consulta tu Presente Navideño</Link></li>
-              <li><Link to="/mi-cuenta" className="hover:text-white">Mi cuenta de afiliado</Link></li>
             </ul>
           </div>
           <div className="text-sm">

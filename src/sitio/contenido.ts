@@ -117,15 +117,16 @@ export const SITIO = {
       { iniciales: 'SO', cargo: 'Sec. de Organización', numero: '993911915' },
     ],
   },
-  // Redes sociales del sindicato (enlace completo). Se muestran al final de «Nuestra historia».
-  // PROVISIONAL: por ahora llevan a la página principal de cada red; reemplázalos por las páginas del sindicato.
-  // WhatsApp: si pones el número en «contacto.whatsapp», el ícono abre el chat con ese número.
+  // Redes sociales del sindicato (enlace completo a la página del sindicato, por ejemplo
+  // 'https://www.facebook.com/sigtrasaludlimanorte'). Se muestran al final de «Nuestra historia».
+  // Una red vacía ('') no se muestra: así nunca se enlaza a la portada general de la red.
+  // WhatsApp: el ícono abre el chat con el número de «contacto.whatsapp».
   redes: {
-    facebook: 'https://www.facebook.com/',
-    instagram: 'https://www.instagram.com/',
-    tiktok: 'https://www.tiktok.com/',
-    youtube: 'https://www.youtube.com/',
-    whatsapp: 'https://www.whatsapp.com/',
+    facebook: '',
+    instagram: '',
+    tiktok: '',
+    youtube: '',
+    whatsapp: '',
   },
   // Documentos institucionales (sección «Documentos» de la portada). En el título, lo que va entre *asteriscos*
   // se pinta en dorado. «numero» enlaza la tarjeta con el documento publicado en el panel (módulo Documentos):

@@ -306,9 +306,6 @@ export default function ConsultaAfiliado() {
             <li>• Si tu celular cambió, pide a tu delegado que lo actualice.</li>
             <li>• Por seguridad, tras varios intentos fallidos la consulta se bloquea unos minutos.</li>
           </ul>
-          <p className="mt-5 text-sm text-slate-600 noche:text-[#A9BCD6]">
-            ¿Tienes un correo registrado en el sindicato? <Link to="/mi-cuenta/ingresar" className="font-semibold text-marca-700 noche:text-[#7DB8F2] hover:underline">Ingresa a tu cuenta</Link> con un código.
-          </p>
           <Link to="/" className="mt-6 inline-block text-sm font-semibold text-marca-700 noche:text-[#7DB8F2] hover:underline"><span className="flecha-mov atras" aria-hidden>←</span> Volver al inicio</Link>
         </div>
 
