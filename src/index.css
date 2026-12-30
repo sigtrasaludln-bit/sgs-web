@@ -1731,6 +1731,17 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 .ce-enlinea .ce-cinta { position: relative; top: auto; left: 0; width: 100%; transform: none; }
 .ce-enlinea .ce-oro { box-shadow: 0 6px 18px rgba(11, 29, 74, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
 .ce-enlinea .ce-azul { box-shadow: 0 6px 18px rgba(11, 29, 74, 0.18); }
+/* Niebla: un velo azul y dorado, difuminado, que cae bajo las filas y se pierde casi en el recuadro siguiente */
+.ce-enlinea::after {
+  content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 55%; height: 140px; pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 30% 20%, rgba(29, 95, 191, 0.38), transparent 72%),
+    radial-gradient(55% 65% at 72% 30%, rgba(247, 209, 84, 0.55), transparent 72%);
+  filter: blur(22px);
+  -webkit-mask-image: radial-gradient(50% 100% at 50% 0, #000 45%, transparent 100%);
+  mask-image: radial-gradient(50% 100% at 50% 0, #000 45%, transparent 100%);
+}
+[data-modo="noche"] .ce-enlinea::after { opacity: 0.6; }
 .ce-quieta .ce-pista { animation-play-state: paused; }
 @media (min-width: 768px) { .ce-oro .ce-item { font-size: 15px; padding-block: 13px; } }
 @media (prefers-reduced-motion: reduce) { .ce-pista { animation: none; } }
