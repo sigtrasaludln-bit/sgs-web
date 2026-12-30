@@ -1355,11 +1355,32 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
   content: ""; position: absolute; left: 22px; bottom: 0; width: 3rem; height: 4px; border-radius: 2px 2px 0 0;
   background: var(--color-oro-500); box-shadow: 0 0 10px 1px rgba(230, 168, 23, 0.55);
 }
-.nos-cifra-num { margin: 0; font-size: clamp(2.4rem, 4.5vw, 3.2rem); font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--color-marca-700); font-variant-numeric: tabular-nums; }
+.nos-cifra-num { position: relative; margin: 0; font-size: clamp(2.4rem, 4.5vw, 3.2rem); font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: #B98309; font-variant-numeric: tabular-nums; }
+/* Odómetro: columnas 0–9 (dos vueltas) que ruedan hasta el dígito, una tras otra */
+.nos-od { display: inline-flex; height: 1em; overflow: hidden; vertical-align: top;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%); }
+.nos-od-col { display: flex; flex-direction: column; transition: transform 1.6s cubic-bezier(.2, .9, .2, 1); transition-delay: calc(var(--i) * 0.14s); }
+.nos-od-col i { display: block; height: 1em; font-style: normal; }
+.nos-od-col.quieta { transition: none; }
+/* Luz dorada que recorre el borde de la tarjeta al pasar el mouse */
+.nos-cifra-luz {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; padding: 2px; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0); -webkit-mask-clip: content-box, border-box; -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0); mask-clip: content-box, border-box; mask-composite: exclude;
+}
+.nos-cifra-luz::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 220%; aspect-ratio: 1;
+  background: conic-gradient(from 0deg, transparent 0 62%, rgba(247, 209, 84, 0.2) 72%, #F7D154 86%, #FFF3C4 90%, transparent 96%);
+  animation: nos-gira-luz 3.2s linear infinite; animation-play-state: paused;
+}
+.nos-cifra:hover .nos-cifra-luz { opacity: 1; }
+.nos-cifra:hover .nos-cifra-luz::before { animation-play-state: running; }
+@keyframes nos-gira-luz { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .nos-od-col { transition: none; } .nos-cifra-luz::before { animation: none; } }
 .nos-cifra-etq { margin: 8px 0 0; font-weight: 700; color: var(--color-marca-900); }
 .nos-cifra-nota { margin: 2px 0 0; font-size: 13px; color: #64748b; }
 [data-modo="noche"] .nos-cifra { background: #0a2560; box-shadow: inset 0 0 0 1px rgba(215, 231, 247, 0.12); }
-[data-modo="noche"] .nos-cifra-num { color: #7db8f2; }
+[data-modo="noche"] .nos-cifra-num { color: #F7D154; }
 [data-modo="noche"] .nos-cifra-etq { color: #e6eef8; }
 [data-modo="noche"] .nos-cifra-nota { color: #a9bcd6; }
 
