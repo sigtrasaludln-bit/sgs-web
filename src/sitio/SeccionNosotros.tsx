@@ -41,31 +41,29 @@ function tipoDe(n: string) {
   return 'otras sedes'
 }
 
-// ---------- Cifra que cuenta desde cero cuando aparece en pantalla ----------
-function useContador(valor: number, activo: boolean, quieto: boolean) {
-  const [v, setV] = useState(0)
-  useEffect(() => {
-    if (quieto || !activo) return
-    let raf = 0
-    const t0 = performance.now(), dura = 1400
-    const paso = (t: number) => {
-      const k = Math.min(1, (t - t0) / dura)
-      setV(Math.round(valor * (1 - (1 - k) ** 3)))
-      if (k < 1) raf = requestAnimationFrame(paso)
-    }
-    raf = requestAnimationFrame(paso)
-    return () => cancelAnimationFrame(raf)
-  }, [valor, activo, quieto])
-  return quieto ? valor : v
+// ---------- Cifra con odómetro: al aparecer, cada dígito rueda hasta su valor (uno tras otro) ----------
+function Odometro({ valor, activo, quieto }: { valor: number; activo: boolean; quieto: boolean }) {
+  const digitos = String(valor).split('')
+  return (
+    <span className="nos-od" aria-hidden>
+      {digitos.map((c, i) => (
+        <span key={`${digitos.length}-${i}`} className={`nos-od-col${quieto ? ' quieta' : ''}`}
+          style={{ '--i': i, transform: `translateY(${activo || quieto ? -(10 + Number(c)) : 0}em)` } as CSSProperties}>
+          {Array.from({ length: 20 }, (_, k) => <i key={k}>{k % 10}</i>)}
+        </span>
+      ))}
+    </span>
+  )
 }
 
-function Cifra({ valor, desde = 0, etiqueta, nota, activo, quieto, n }: {
-  valor: number; desde?: number; etiqueta: string; nota?: string; activo: boolean; quieto: boolean; n: number
+function Cifra({ valor, etiqueta, nota, activo, quieto, n }: {
+  valor: number; etiqueta: string; nota?: string; activo: boolean; quieto: boolean; n: number
 }) {
-  const v = useContador(valor - desde, activo, quieto) + desde
   return (
     <div className="nos-cifra revela" style={d(n)}>
-      <p className="nos-cifra-num">{v}</p>
+      {/* Luz dorada que recorre el borde al pasar el mouse */}
+      <span className="nos-cifra-luz" aria-hidden />
+      <p className="nos-cifra-num"><span className="sr-only">{valor}</span><Odometro valor={valor} activo={activo} quieto={quieto} /></p>
       <p className="nos-cifra-etq">{etiqueta}</p>
       {nota && <p className="nos-cifra-nota">{nota}</p>}
     </div>
@@ -146,7 +144,7 @@ export default function SeccionNosotros({ quieto }: { quieto: boolean }) {
           {afiliados > 0 && <Cifra n={0} valor={afiliados} etiqueta="afiliados activos" nota="Dato en vivo del sistema" activo={cifrasVisibles} quieto={quieto} />}
           <Cifra n={1} valor={establecimientos.length} etiqueta="establecimientos y sedes" nota="de la DIRIS Lima Norte" activo={cifrasVisibles} quieto={quieto} />
           <Cifra n={2} valor={aliados} etiqueta="confederaciones y convenios" nota="FENTRASSALUD, CTE Perú, CTP y aliados" activo={cifrasVisibles} quieto={quieto} />
-          <Cifra n={3} valor={anioFundacion} desde={anioFundacion - 24} etiqueta="año de fundación" nota="23 de febrero" activo={cifrasVisibles} quieto={quieto} />
+          <Cifra n={3} valor={anioFundacion} etiqueta="año de fundación" nota="23 de febrero" activo={cifrasVisibles} quieto={quieto} />
         </div>
 
         {/* 3. Lo que nos mueve + Nuestra historia */}
