@@ -39,11 +39,11 @@
   font-size: clamp(44px, 5.4vw, 68px); font-weight: 900; font-style: italic; letter-spacing: -0.045em; line-height: 1; padding: 0 0.08em 0.06em;
   background: linear-gradient(100deg, #E9B730 0%, #F7D154 35%, #FFF6D2 50%, #F7D154 65%, #E9B730 100%) 0 0 / 250% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: ac-reflejo 5s ease-in-out infinite; transition: transform 0.35s cubic-bezier(.3, 1.5, .5, 1);
+  animation: ac-reflejo 5s ease-in-out infinite; transition: transform 0.35s ease-out;
 }
 .ac-item:nth-child(2) .ac-grande { animation-delay: 1.2s; }
 .ac-item:nth-child(3) .ac-grande { animation-delay: 2.4s; }
-.ac-item:hover .ac-grande { transform: scale(1.06) rotate(-2deg); }
+.ac-item:hover .ac-grande { transform: scale(1.04); }
 .ac-titulo { margin-top: 8px; font-size: 17px; font-weight: 800; }
 .ac-texto { max-width: 26ch; font-size: 14px; line-height: 1.5; color: #C9D6EC; }
 .ac-ir {
