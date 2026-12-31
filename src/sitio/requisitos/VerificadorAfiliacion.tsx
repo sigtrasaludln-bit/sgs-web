@@ -170,7 +170,12 @@ export default function VerificadorAfiliacion({ total, quieto }: { total: number
           <div className="va-final" aria-live="polite">
             {apto ? (
               <>
+                <span className="va-apto" aria-hidden><i>✓</i> Puedes afiliarte</span>
                 <h4>¡Cumples los tres requisitos!</h4>
+                {/* Resumen de lo que respondió: confirma que el carnet quedó con sus datos */}
+                <ul className="va-resumen" aria-label="Tus respuestas">
+                  {[condicion, eess, documento].map((r) => <li key={r}><span aria-hidden>✓</span>{r}</li>)}
+                </ul>
                 <p>Llena tu hoja de afiliación y autoriza tu cuota: toma unos 5 minutos.</p>
                 <div className="va-acciones">
                   {hoja ? <a className="va-btn oro" href={hoja} target="_blank" rel="noopener noreferrer">Abrir la hoja de afiliación →</a>
@@ -192,7 +197,17 @@ export default function VerificadorAfiliacion({ total, quieto }: { total: number
             ) : (
               <>
                 <h4>{respondidos ? `Vas ${respondidos} de 3` : 'Completa los tres requisitos'}</h4>
-                <p>Toma menos de un minuto. No guardamos ni enviamos tus respuestas.</p>
+                <p>Toma menos de un minuto: tu carnet se va armando con cada respuesta.</p>
+                {/* Avance de cada requisito: llena el recuadro mientras la persona responde */}
+                <ol className="va-avance">
+                  {([['Condición laboral', 'Nombrado o CAS', condicion], ['Establecimiento', 'De la DIRIS Lima Norte', eess], ['Documento', 'DNI o Carnet de Extranjería', documento]] as const).map(([titulo, pista, r], i) => (
+                    <li key={titulo} className={r ? 'si' : r === '' ? 'no' : ''}>
+                      <span className="va-avance-n" aria-hidden>{r ? '✓' : r === '' ? '!' : i + 1}</span>
+                      <span><b>{titulo}</b><small>{r || (r === '' ? 'Revisa este punto' : pista)}</small></span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="va-privado"><span aria-hidden>🔒</span> No guardamos ni enviamos tus respuestas.</p>
               </>
             )}
           </div>
