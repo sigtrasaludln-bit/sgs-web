@@ -21,7 +21,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   { a: '/panel/web-transmisiones', texto: 'En vivo', desc: 'Transmisiones en YouTube', grupo: GRUPOS[2], icono: 'envivo', color: '#C62828', fondo: '#FDE7E7', palabras: 'live transmision youtube video vivo web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-junta', texto: 'Junta Directiva', desc: 'Constancia ROSSP y cargos', grupo: GRUPOS[2], icono: 'junta', color: '#0B2A6B', fondo: '#E3E8F3', palabras: 'junta directiva rossp constancia cargos secretarias personal web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-documentos', texto: 'Doc. institucionales', desc: 'Tarjetas de Transparencia', grupo: GRUPOS[2], icono: 'documentos', color: '#0E7490', fondo: '#CFFAFE', palabras: 'documentos institucionales transparencia ruc rossp resolucion constitucion portada web tarjetas', permiso: 'COMUNICADOS:VER' },
-  { a: '/panel/mi-ficha', texto: 'Mi ficha web', desc: 'Mi foto y datos en Nosotros', grupo: GRUPOS[2], icono: 'junta', color: '#0F766E', fondo: '#DDF4F1', palabras: 'mi ficha perfil foto profesion whatsapp celular nuestro equipo nosotros privacidad' },
+  { a: '/panel/mi-ficha', texto: 'Mi ficha web', desc: 'Mi foto y datos en Nosotros', grupo: GRUPOS[2], icono: 'ficha', color: '#0F766E', fondo: '#DDF4F1', palabras: 'mi ficha perfil foto profesion whatsapp celular nuestro equipo nosotros privacidad' },
   { a: '/panel/catalogos', texto: 'Catálogos', desc: 'Establecimientos y cargos', grupo: GRUPOS[3], icono: 'catalogos', color: '#4D7C0F', fondo: '#ECFCCB', palabras: 'establecimientos eess cargos ocupaciones ris', permiso: 'CATALOGOS:VER' },
   { a: '/panel/usuarios', texto: 'Usuarios', desc: 'Cuentas y permisos', grupo: GRUPOS[3], icono: 'usuarios', color: '#475569', fondo: '#E2E8F0', palabras: 'cuentas permisos roles directiva claves contrasenas', permiso: 'USUARIOS:VER' },
 ]
@@ -47,6 +47,8 @@ export const ICONOS = {
   envivo: <g className="ico-anim"><rect className="ico-d" x="2" y="6" width="14" height="12" rx="2.2" /><path d="m16 10.2 5.2-3a.5.5 0 0 1 .8.4v8.8a.5.5 0 0 1-.8.4l-5.2-3z" /><circle className="ico-vivo" cx="6.5" cy="10" r="1.7" stroke="none" /></g>,
   // organigrama: cargos de la Junta
   junta: <g className="ico-anim"><rect className="ico-d" x="9" y="2.5" width="6" height="5" rx="1.2" /><rect x="2.5" y="16.5" width="6" height="5" rx="1.2" /><rect x="15.5" y="16.5" width="6" height="5" rx="1.2" /><path className="ico-rama" d="M12 7.5V12M5.5 16.5V12h13v4.5" /></g>,
+  // carnet con foto y datos: mi ficha en «Nuestro equipo»
+  ficha: <g className="ico-anim"><rect className="ico-d" x="2.5" y="5" width="19" height="14" rx="2.2" /><circle cx="8.5" cy="10.4" r="2.3" /><path d="M5.2 16.2a3.4 3.4 0 0 1 6.6 0" /><path className="ico-hoja" d="M14.5 10h4.5M14.5 13.5h3" /><path d="M10 5V3.5h4V5" /></g>,
   // establecimiento de salud
   catalogos: <g className="ico-anim"><path className="ico-d" d="M4.5 21V9a1 1 0 0 1 1-1H9V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4h3.5a1 1 0 0 1 1 1v12z" /><path className="ico-cruz" d="M12 5v4m-2-2h4" /><path d="M2.5 21h19M10 21v-4h4v4M7.5 12h1m7 0h1m-9 3h1m7 0h1" /></g>,
   // persona con llave: cuentas y permisos

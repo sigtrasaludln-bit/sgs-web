@@ -3,7 +3,7 @@
  * 1. Quiénes somos y a quiénes representamos (con la tarjeta del Presente Navideño al lado).
  * 2. Cifras que cuentan solas al aparecer: afiliados activos y establecimientos salen en vivo del sistema.
  * 3. Lo que nos mueve (valores) y nuestra historia (línea de tiempo que se dibuja al bajar).
- * 4. Dos filas en movimiento (azul y dorada) con todos los establecimientos de la DIRIS Lima Norte, en movimiento.
+ * La franja de establecimientos (FranjaEstablecimientos) se exporta aparte: en la portada va encima de Documentos.
  * Los textos se editan en contenido.ts (quienesSomos, registro y nosotros).
  */
 import { useQuery } from '@tanstack/react-query'
@@ -86,12 +86,6 @@ export default function SeccionNosotros({ quieto }: { quieto: boolean }) {
   const anioFundacion = Number(N.fundacion.slice(0, 4))
   const aliados = CONVENIOS.filter((c) => c.title !== 'SIGTRASALUD').length
 
-  // Resumen por tipo: «16 centros de salud · 8 materno infantiles…»
-  const porTipo = new Map<string, number>()
-  establecimientos.forEach((e) => porTipo.set(tipoDe(e), (porTipo.get(tipoDe(e)) ?? 0) + 1))
-  const resumen = ['centros de salud', 'materno infantiles', 'de salud mental comunitaria', 'puestos de salud', 'otras sedes']
-    .filter((t) => porTipo.get(t)).map((t) => `${porTipo.get(t)} ${t}`)
-
   // Las cifras cuentan cuando su fila entra en pantalla
   const filaCifras = useRef<HTMLDivElement>(null)
   const [cifrasVisibles, setCifrasVisibles] = useState(false)
@@ -102,8 +96,6 @@ export default function SeccionNosotros({ quieto }: { quieto: boolean }) {
     io.observe(el)
     return () => io.disconnect()
   }, [])
-
-  const nombres = establecimientos.map(nombreBonito)
 
   return (
     <>
@@ -178,20 +170,35 @@ export default function SeccionNosotros({ quieto }: { quieto: boolean }) {
           </div>
         </div>
       </div>
-
-      {/* 4. Franja de establecimientos */}
-      <div className="relative mt-20 pb-20">
-        <div className="mx-auto max-w-6xl px-4 text-center">
-          <p className="revela text-xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8] md:text-2xl">
-            Presentes en {establecimientos.length} establecimientos y sedes de Lima Norte
-          </p>
-          {resumen.length > 1 && <p className="revela mt-1 text-sm text-slate-500 noche:text-[#A9BCD6]" style={d(1)}>{resumen.join(' · ')}</p>}
-        </div>
-        {/* Dos filas (azul y dorada) con todos los establecimientos; se actualizan con el catálogo */}
-        <div className="revela mt-6" style={d(2)}>
-          <CintaEstablecimientos nombres={nombres} enLinea quieto={quieto} />
-        </div>
-      </div>
     </>
+  )
+}
+
+/**
+ * Franja «Presentes en N establecimientos y sedes de Lima Norte»: resumen por tipo y dos cintas (azul y dorada)
+ * con todos los establecimientos del catálogo. En la portada va encima de «Transparencia · Documentos institucionales».
+ */
+export function FranjaEstablecimientos({ quieto }: { quieto: boolean }) {
+  const catalogo = useQuery({ queryKey: ['publico-establecimientos'], queryFn: establecimientosPublicos, retry: false, staleTime: 3_600_000 })
+  const establecimientos = catalogo.data?.length ? catalogo.data : ESTABLECIMIENTOS_RESPALDO
+  // Resumen por tipo: «16 centros de salud · 8 materno infantiles…»
+  const porTipo = new Map<string, number>()
+  establecimientos.forEach((e) => porTipo.set(tipoDe(e), (porTipo.get(tipoDe(e)) ?? 0) + 1))
+  const resumen = ['centros de salud', 'materno infantiles', 'de salud mental comunitaria', 'puestos de salud', 'otras sedes']
+    .filter((t) => porTipo.get(t)).map((t) => `${porTipo.get(t)} ${t}`)
+  const nombres = establecimientos.map(nombreBonito)
+  return (
+    <div className="relative pb-12 pt-16">
+      <div className="mx-auto max-w-6xl px-4 text-center">
+        <p className="revela text-xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8] md:text-2xl">
+          Presentes en {establecimientos.length} establecimientos y sedes de Lima Norte
+        </p>
+        {resumen.length > 1 && <p className="revela mt-1 text-sm text-slate-500 noche:text-[#A9BCD6]" style={d(1)}>{resumen.join(' · ')}</p>}
+      </div>
+      {/* Dos filas (azul y dorada) con todos los establecimientos; se actualizan con el catálogo */}
+      <div className="revela mt-6" style={d(2)}>
+        <CintaEstablecimientos nombres={nombres} enLinea quieto={quieto} />
+      </div>
+    </div>
   )
 }
