@@ -144,9 +144,12 @@ html {
 .tc-resumen p { padding-top: 12px; font-size: 15px; line-height: 1.6; opacity: 0.9; }
 .tc-img { margin-top: 18px; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10; box-shadow: 0 8px 20px rgba(6, 30, 84, 0.18); }
 .tc-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s ease; }
-.tc-adjuntos { margin-top: 12px; display: flex; gap: 6px; }
-.tc-adjuntos span { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--color-marca-50); color: var(--color-marca-700); border: 1px solid rgb(11 77 162 / 0.15); }
-.tarjeta-com.activa .tc-adjuntos span, [data-modo="noche"] .tc-adjuntos span { background: rgb(255 255 255 / 0.1); color: #fff; border-color: rgb(255 255 255 / 0.2); }
+.tc-adjuntos { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 11.5px; font-weight: 600; color: rgb(11 77 162 / 0.75); }
+.tc-adjuntos small { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+.tc-adjuntos span { display: inline-flex; align-items: center; gap: 4px; }
+.tc-adjuntos svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tc-adjuntos svg .lleno { fill: currentColor; stroke: none; }
+.tarjeta-com.activa .tc-adjuntos, [data-modo="noche"] .tc-adjuntos { color: rgb(255 255 255 / 0.72); }
 .tc-enlace { color: inherit; }
 .tc-enlace::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 16px; }
 .tc-enlace:focus-visible { outline: none; }
