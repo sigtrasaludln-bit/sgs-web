@@ -45,6 +45,7 @@ const TransmisionesWeb = perezoso(() => import('./pages/TransmisionesWeb'))
 const JuntaWeb = perezoso(() => import('./pages/JuntaWeb'))
 const DocumentosWeb = perezoso(() => import('./pages/DocumentosWeb'))
 const MiFicha = perezoso(() => import('./pages/MiFicha'))
+const Fichas = perezoso(() => import('./pages/Fichas'))
 const Catalogos = perezoso(() => import('./pages/Catalogos'))
 const Usuarios = perezoso(() => import('./pages/Usuarios'))
 const Login = perezoso(() => import('./pages/Login'))
@@ -115,6 +116,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Inicio /> },
       { path: 'afiliados', element: <Protegida permiso="AFILIADOS_FICHA:VER"><Afiliados /></Protegida> },
+      { path: 'fichas', element: <Protegida permiso="FICHAS:VER"><Fichas /></Protegida> },
       { path: 'aportes', element: <Protegida permiso="APORTES:VER"><Aportes /></Protegida> },
       { path: 'presente', element: <Protegida permiso="APORTES:VER"><Presente /></Protegida> },
       { path: 'tesoreria', element: <Protegida permiso={['TESORERIA:VER', 'GASTOS:EDITAR']}><Tesoreria /></Protegida> },

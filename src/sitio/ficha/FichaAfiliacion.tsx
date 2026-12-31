@@ -1,12 +1,15 @@
 /*
  * Ficha de afiliación en línea (/afiliacion/ficha). Se llena en pantalla y se imprime o guarda en PDF con el mismo
- * formato A4 de la hoja en papel; también sirve para imprimirla en blanco. Los datos NO se envían a ningún servidor:
- * se quedan en el navegador hasta que la persona imprime (Ley 29733: la afiliación sindical es un dato sensible).
+ * formato A4 de la hoja en papel; también sirve para imprimirla en blanco. Por defecto los datos NO salen del navegador
+ * (Ley 29733: la afiliación sindical es un dato sensible). Solo si la persona marca «Guardar una copia en el sindicato»
+ * (consentimiento aparte, opcional) se envía la ficha al imprimir: llega al panel (Fichas de afiliación), donde la
+ * Junta Directiva adjunta el escaneo firmado y la registra en el padrón.
  * Con los mismos datos se llena la segunda hoja: la autorización de descuento por planilla dirigida a la DIRIS
  * (texto del modelo oficial «Autorización de descuento por aporte sindical 2026 V3»).
  */
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { api, mensajeDeError } from '../../lib/api'
 import './ficha.css'
 import ctePeru from './img/cte-peru.webp'
 import cideps from './img/cideps.webp'
@@ -52,8 +55,15 @@ function fecha(ddmmaaaa: string): Date | null {
 
 const LARGO_DOC = { DNI: 8, CE: 9, '': 9 } as const
 
-function errores(d: Datos, anio: number): Partial<Record<keyof Datos, string>> {
+function errores(d: Datos, anio: number, guardar = false): Partial<Record<keyof Datos, string>> {
   const e: Partial<Record<keyof Datos, string>> = {}
+  // Para guardar la copia en el sindicato hacen falta al menos nombre completo y documento
+  if (guardar) {
+    if (!d.paterno.trim()) e.paterno = 'Para guardar tu ficha, escribe tu apellido paterno.'
+    if (!d.materno.trim()) e.materno = 'Para guardar tu ficha, escribe tu apellido materno.'
+    if (!d.nombres.trim()) e.nombres = 'Para guardar tu ficha, escribe tus nombres.'
+    if (!d.documento) e.documento = 'Para guardar tu ficha, escribe tu número de documento.'
+  }
   if (d.documento && d.tipoDoc === 'DNI' && !/^\d{8}$/.test(d.documento)) e.documento = 'El DNI tiene 8 dígitos.'
   if (d.documento && d.tipoDoc === 'CE' && !/^[A-Z0-9]{9}$/.test(d.documento)) e.documento = 'El carné de extranjería tiene 9 caracteres.'
   if (d.documento && !d.tipoDoc) e.tipoDoc = 'Marca si es DNI o CE.'
@@ -91,7 +101,10 @@ export default function FichaAfiliacion() {
   const [d, setD] = useState<Datos>(VACIO)
   const [verErrores, setVerErrores] = useState(false)
   const hoy = hoyLima()
-  const err = errores(d, hoy.anio)
+  // Copia en el sindicato: solo con este consentimiento aparte (no se imprime)
+  const [guardar, setGuardar] = useState(false)
+  const [envio, setEnvio] = useState<{ estado: 'enviando' | 'ok' | 'error'; texto?: string; datos?: string } | null>(null)
+  const err = errores(d, hoy.anio, guardar)
   const lista = Object.values(err)
   const usado = Object.entries(d).some(([k, v]) => k !== 'consiente' && v !== '')
 
@@ -113,8 +126,34 @@ export default function FichaAfiliacion() {
 
   /** Quita el foco (para que no se imprima el cursor) y abre el diálogo de impresión. */
   const imprimirYa = () => { (document.activeElement as HTMLElement | null)?.blur(); print() }
-  const imprimir = () => {
+
+  /** Envía la ficha al sindicato (una vez por versión de los datos); si falla, igual se imprime. */
+  async function guardarCopia(): Promise<void> {
+    const cuerpo = {
+      tipoDocumento: d.tipoDoc, documento: d.documento, apellidoPaterno: d.paterno.trim(), apellidoMaterno: d.materno.trim(), nombres: d.nombres.trim(),
+      nacimiento: (() => { const f = fecha(d.nacimiento); return f ? f.toISOString().slice(0, 10) : null })(),
+      sexo: d.sexo || null, celular: /^9\d{8}$/.test(d.celular) ? d.celular : null, correo: err.correo ? null : d.correo || null,
+      direccion: d.direccion.trim() || null, distrito: d.distrito.trim() || null, establecimiento: d.establecimiento.trim() || null,
+      ris: d.ris.trim() || null, cargo: d.cargo.trim() || null, condicion: d.condicion || null, condicionOtro: d.otro.trim() || null, consentimiento: true,
+    }
+    const firma = JSON.stringify(cuerpo)
+    if (envio?.estado === 'ok' && envio.datos === firma) return
+    setEnvio({ estado: 'enviando' })
+    try {
+      await Promise.race([
+        api('/api/publico/fichas', { method: 'POST', body: cuerpo, token: '' }),
+        new Promise((_, no) => setTimeout(() => no(new Error('El servidor tardó demasiado. Tu ficha se imprimirá igual.')), 8000)),
+      ])
+      setEnvio({ estado: 'ok', datos: firma })
+    } catch (e) {
+      setEnvio({ estado: 'error', texto: mensajeDeError(e) })
+    }
+  }
+
+  const imprimir = async () => {
     if (lista.length && !verErrores) { setVerErrores(true); scrollTo({ top: 0, behavior: 'smooth' }); return }
+    // Sin datos obligatorios no se guarda (pero sí se puede imprimir de todos modos)
+    if (guardar && usado && !err.paterno && !err.materno && !err.nombres && !err.documento && !err.tipoDoc) await guardarCopia()
     imprimirYa()
   }
 
@@ -138,11 +177,36 @@ export default function FichaAfiliacion() {
         </div>
       ) : (
         <p className="fa-aviso">
-          🔒 <b>Tus datos no se envían por internet:</b> se quedan en tu equipo y solo sirven para imprimir.
+          🔒 {guardar
+            ? <><b>Guardaremos una copia de tu ficha en el sindicato</b> al imprimir, para agilizar tu afiliación.</>
+            : <><b>Tus datos no se envían por internet:</b> se quedan en tu equipo y solo sirven para imprimir.</>}{' '}
           Se imprimen <b>2 hojas</b>: la ficha de afiliación (para el sindicato) y la <b>autorización de descuento</b> (para la DIRIS), ya llenada con tus datos.
           Firma y pon tu huella en las dos, y entrégalas a tu delegado o a la Junta Directiva con copia de tu documento.
           <br />¿Estás afiliado a <b>otro sindicato</b>? Primero presenta tu <Link to="/afiliacion/renuncia" className="font-semibold underline">carta de renuncia y desautorización del descuento</Link>.
         </p>
+      )}
+
+      {/* Consentimiento aparte para guardar una copia: no se imprime */}
+      {usado && (
+        <div className={`fa-aviso fa-guardar ${guardar ? 'on' : ''}`}>
+          <label>
+            <input type="checkbox" checked={guardar} onChange={(e) => { setGuardar(e.target.checked); setEnvio(null) }} />
+            <span>
+              <b>Guardar una copia en el sindicato</b> (opcional)
+              <small>
+                Acepto que SIGTRASALUD Lima Norte guarde esta ficha solo para tramitar mi afiliación y registrarme en el padrón.
+                La verán únicamente la Secretaría General y la Secretaría de Organización. Puedo pedir que se borre escribiendo a sigtrasaludln@gmail.com.
+              </small>
+            </span>
+          </label>
+          {envio && (
+            <p className={`fa-envio ${envio.estado}`} role="status">
+              {envio.estado === 'enviando' ? 'Guardando tu ficha…'
+                : envio.estado === 'ok' ? '✓ Tu ficha quedó guardada en el sindicato. Igual entrega la versión impresa con tu firma y huella.'
+                : `No se pudo guardar la copia (${envio.texto}). Tu ficha impresa sigue siendo válida.`}
+            </p>
+          )}
+        </div>
       )}
 
       <form className="fa-hoja" style={{ '--fa-agua': `url(${sello})` } as CSSProperties} onSubmit={(e) => e.preventDefault()}>
