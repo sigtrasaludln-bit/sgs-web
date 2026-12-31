@@ -70,10 +70,11 @@ const cliente = new QueryClient({
   },
 })
 
-function Protegida({ permiso, children }: { permiso?: string; children: ReactNode }) {
+/** permiso: uno o varios (basta con tener alguno) */
+function Protegida({ permiso, children }: { permiso?: string | string[]; children: ReactNode }) {
   const { sesion, tiene } = useAuth()
   if (!sesion) return <Navigate to="/ingresar" replace />
-  if (permiso && !tiene(permiso)) return <Aviso>No tienes permiso para ver esta sección.</Aviso>
+  if (permiso && ![permiso].flat().some(tiene)) return <Aviso>No tienes permiso para ver esta sección.</Aviso>
   return <>{children}</>
 }
 
@@ -116,7 +117,7 @@ const router = createBrowserRouter([
       { path: 'afiliados', element: <Protegida permiso="AFILIADOS_FICHA:VER"><Afiliados /></Protegida> },
       { path: 'aportes', element: <Protegida permiso="APORTES:VER"><Aportes /></Protegida> },
       { path: 'presente', element: <Protegida permiso="APORTES:VER"><Presente /></Protegida> },
-      { path: 'tesoreria', element: <Protegida permiso="TESORERIA:VER"><Tesoreria /></Protegida> },
+      { path: 'tesoreria', element: <Protegida permiso={['TESORERIA:VER', 'GASTOS:EDITAR']}><Tesoreria /></Protegida> },
       { path: 'documentos', element: <Protegida permiso="DOCUMENTOS:VER"><Documentos /></Protegida> },
       { path: 'comunicados', element: <Protegida permiso="COMUNICADOS:VER"><Comunicados /></Protegida> },
       { path: 'web-beneficios', element: <Protegida permiso="COMUNICADOS:VER"><BeneficiosWeb /></Protegida> },

@@ -3,7 +3,9 @@ import { useCallback, useState } from 'react'
 
 export type Herramienta = {
   a: string; texto: string; desc: string; grupo: string; icono: keyof typeof ICONOS
-  color: string; fondo: string; palabras: string; permiso?: string
+  color: string; fondo: string; palabras: string
+  /** uno o varios (basta con tener alguno) */
+  permiso?: string | string[]
 }
 
 export const GRUPOS = ['Afiliados y aportes', 'Finanzas y documentos', 'Sitio web', 'Configuración'] as const
@@ -12,7 +14,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   { a: '/panel/afiliados', texto: 'Afiliados', desc: 'Padrón, fichas y altas', grupo: GRUPOS[0], icono: 'afiliados', color: '#0B4DA2', fondo: '#E3EEFB', palabras: 'padron socios fichas nomina dni altas bajas importar', permiso: 'AFILIADOS_FICHA:VER' },
   { a: '/panel/aportes', texto: 'Aportes', desc: 'Descuentos por planilla', grupo: GRUPOS[0], icono: 'aportes', color: '#0E7C66', fondo: '#E0F4EF', palabras: 'cuotas pagos planilla descuentos plata dinero', permiso: 'APORTES:VER' },
   { a: '/panel/presente', texto: 'Presente Navideño', desc: 'Entregas y regularización', grupo: GRUPOS[0], icono: 'presente', color: '#B7791F', fondo: '#FCF1DC', palabras: 'regalo navidad canasta entrega', permiso: 'APORTES:VER' },
-  { a: '/panel/tesoreria', texto: 'Tesorería', desc: 'Ingresos, gastos y saldos', grupo: GRUPOS[1], icono: 'tesoreria', color: '#5B3FB8', fondo: '#ECE7FA', palabras: 'caja dinero plata gastos ingresos saldo banco', permiso: 'TESORERIA:VER' },
+  { a: '/panel/tesoreria', texto: 'Tesorería', desc: 'Ingresos, gastos y saldos', grupo: GRUPOS[1], icono: 'tesoreria', color: '#5B3FB8', fondo: '#ECE7FA', palabras: 'caja dinero plata gastos ingresos saldo banco movilidad alimentacion pasajes', permiso: ['TESORERIA:VER', 'GASTOS:EDITAR'] },
   { a: '/panel/documentos', texto: 'Documentos', desc: 'Actas, oficios y archivos', grupo: GRUPOS[1], icono: 'documentos', color: '#0369A1', fondo: '#E0F2FE', palabras: 'actas oficios archivos pdf resoluciones', permiso: 'DOCUMENTOS:VER' },
   { a: '/panel/comunicados', texto: 'Comunicados', desc: 'Noticias de la portada', grupo: GRUPOS[2], icono: 'comunicados', color: '#C2410C', fondo: '#FDEBDF', palabras: 'noticias anuncios avisos portada web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-beneficios', texto: 'Beneficios', desc: 'Tarjetas de convenios', grupo: GRUPOS[2], icono: 'beneficios', color: '#BE185D', fondo: '#FCE7F3', palabras: 'convenios descuentos beneficios web', permiso: 'COMUNICADOS:VER' },

@@ -25,9 +25,18 @@ type Accion = { tipo: 'observar' | 'anular'; movimiento: Movimiento }
 
 export default function Tesoreria() {
   const { tiene } = useAuth()
+  // Quien no ve toda la Tesorería pero puede registrar gastos del personal (GASTOS:EDITAR): solo «Mis gastos»
+  if (!tiene('TESORERIA:VER')) return <MisGastos />
+  return <TesoreriaCompleta />
+}
+
+function TesoreriaCompleta() {
+  const { tiene } = useAuth()
   const qc = useQueryClient()
   const puedeEditar = tiene('TESORERIA:EDITAR')
   const puedeAprobar = tiene('TESORERIA:APROBAR')
+  // Ve la Tesorería sin poder registrar todo: registra y corrige solo sus gastos operativos (movilidad, alimentación…)
+  const soloGastos = !puedeEditar && tiene('GASTOS:EDITAR')
   const [params, setParams] = useSearchParams()
   const estado = params.get('estado') ?? ''
   const tipo = params.get('tipo') ?? ''
@@ -151,7 +160,7 @@ export default function Tesoreria() {
           <>
             {puedeAprobar && <Boton variante="secundario" onClick={() => setVerCategorias(true)}>🏷️ Categorías</Boton>}
             {tiene('EXPORTAR_REPORTES:VER') && <Boton variante="secundario" cargando={bajandoReporte} onClick={bajarReporte}>Reporte {desde.slice(0, 4)} (Excel)</Boton>}
-            {puedeEditar && <Boton onClick={() => setFormulario('nuevo')}>+ Nuevo movimiento</Boton>}
+            {(puedeEditar || soloGastos) && <Boton onClick={() => setFormulario('nuevo')}>{puedeEditar ? '+ Nuevo movimiento' : '+ Registrar gasto'}</Boton>}
           </>
         }
       />
@@ -302,7 +311,7 @@ export default function Tesoreria() {
                         {m.tieneComprobante
                           ? <button onClick={() => setViendo(m)} className="text-sm font-medium text-marca-700 hover:underline" title="Ver la boleta o el recibo adjunto">👁 Ver</button>
                           : <span className={`text-xs ${m.tipo === 'EGRESO' ? 'text-red-600' : 'text-slate-400'}`}>{m.tipo === 'EGRESO' ? 'Falta' : 'Opcional'}</span>}
-                        {puedeEditar && enRevision && (
+                        {(puedeEditar || (soloGastos && m.propio)) && enRevision && (
                           <button
                             onClick={() => elegirArchivo(m)}
                             disabled={subir.isPending}
@@ -314,7 +323,7 @@ export default function Tesoreria() {
                       </td>
                       <td className="whitespace-nowrap px-5 py-3 text-right align-top">
                         <div className="flex justify-end gap-1">
-                          {puedeEditar && enRevision && <Boton variante="fantasma" onClick={() => setFormulario(m)}>Corregir</Boton>}
+                          {(puedeEditar || (soloGastos && m.propio)) && enRevision && <Boton variante="fantasma" onClick={() => setFormulario(m)}>Corregir</Boton>}
                           {puedeAprobar && !cerrado && m.estado === 'REGISTRADO' && !m.propio && (
                             <>
                               <span title={faltaComprobante(m) ? 'Falta el comprobante: Economía debe adjuntarlo antes de aprobar.' : undefined}>
@@ -362,6 +371,7 @@ export default function Tesoreria() {
 
       <FormularioMovimiento
         movimiento={formulario}
+        soloGastos={soloGastos}
         alCerrar={() => setFormulario(null)}
         alGuardar={(m, nuevo) => {
           setMensaje({ tipo: 'exito', texto: nuevo ? `Movimiento #${m.id} registrado. Queda en revisión de la Secretaría General.` : `Movimiento #${m.id} corregido y enviado otra vez a revisión.` })
@@ -391,6 +401,132 @@ export default function Tesoreria() {
 }
 
 const faltaComprobante = (m: Movimiento) => m.tipo === 'EGRESO' && !m.tieneComprobante
+
+/**
+ * «Mis gastos operativos»: para quien no ve toda la Tesorería (GASTOS:EDITAR sin TESORERIA:VER).
+ * Registra egresos de movilidad, alimentación y similares, adjunta el comprobante y corrige lo observado.
+ * No ve saldos ni movimientos de otros; la Secretaría General aprueba.
+ */
+function MisGastos() {
+  const qc = useQueryClient()
+  const setMensaje = useMensaje()
+  const archivoRef = useRef<HTMLInputElement>(null)
+  const [paraComprobante, setParaComprobante] = useState<Movimiento | null>(null)
+  const [formulario, setFormulario] = useState<Movimiento | 'nuevo' | null>(null)
+  const [viendo, setViendo] = useState<Movimiento | null>(null)
+  const mios = useQuery({ queryKey: ['movimientos', 'mios'], queryFn: () => api<Movimiento[]>('/api/tesoreria/movimientos/mios') })
+  const refrescar = () => qc.invalidateQueries({ queryKey: ['movimientos'] })
+  const subir = useMutation({
+    mutationFn: ({ m, archivo }: { m: Movimiento; archivo: File }) => {
+      const datos = new FormData()
+      datos.append('archivo', archivo)
+      return api<Movimiento>(`/api/tesoreria/movimientos/${m.id}/comprobante`, { method: 'POST', body: datos })
+    },
+    onSuccess: (m) => { setMensaje({ tipo: 'exito', texto: `Comprobante adjuntado al gasto #${m.id}.` }); refrescar() },
+    onError: (e) => setMensaje({ tipo: 'error', texto: mensajeDeError(e) }),
+  })
+
+  const lista = mios.data ?? []
+  const anio = String(anioActual())
+  const suma = (l: Movimiento[]) => l.reduce((t, m) => t + Number(m.monto), 0)
+  const enRevision = lista.filter((m) => m.estado === 'REGISTRADO')
+  const observados = lista.filter((m) => m.estado === 'OBSERVADO')
+  const aprobados = lista.filter((m) => m.estado === 'APROBADO' && m.fecha.startsWith(anio))
+  const sinComprobante = lista.filter((m) => (m.estado === 'REGISTRADO' || m.estado === 'OBSERVADO') && faltaComprobante(m))
+
+  return (
+    <>
+      <Encabezado
+        titulo="Mis gastos operativos"
+        descripcion="Registra tus gastos de movilidad, alimentación y similares. La Secretaría General los revisa y los aprueba con su comprobante."
+        acciones={<Boton onClick={() => setFormulario('nuevo')}>+ Registrar gasto</Boton>}
+      />
+      {observados.length > 0 && <div className="mb-4"><Aviso>Tienes {observados.length} gasto{observados.length === 1 ? '' : 's'} observado{observados.length === 1 ? '' : 's'}: lee la observación, corrígelo y vuelve a enviarlo.</Aviso></div>}
+      {sinComprobante.length > 0 && <div className="mb-4"><Aviso tipo="info">Falta el comprobante en {sinComprobante.length} gasto{sinComprobante.length === 1 ? '' : 's'}: sin él la Secretaría General no puede aprobarlo.</Aviso></div>}
+
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <Cifra etiqueta="En revisión" valor={mios.data ? enSoles(suma(enRevision)) : '…'} detalle={`${enRevision.length} por aprobar`} tono={enRevision.length ? 'alerta' : 'neutro'} />
+        <Cifra etiqueta="Observados" valor={mios.data ? observados.length : '…'} detalle="Corrígelos y reenvíalos" tono={observados.length ? 'mal' : 'neutro'} />
+        <Cifra etiqueta={`Aprobados en ${anio}`} valor={mios.data ? enSoles(suma(aprobados)) : '…'} detalle={`${aprobados.length} gasto${aprobados.length === 1 ? '' : 's'}`} tono="bien" />
+      </div>
+
+      <Tarjeta titulo="Mis registros">
+        {mios.isLoading && <Cargando />}
+        {mios.error && <Aviso>{mensajeDeError(mios.error)}</Aviso>}
+        {mios.data?.length === 0 && <Vacio>Aún no registras gastos. Usa «+ Registrar gasto» y luego adjunta la boleta o recibo.</Vacio>}
+        {!!lista.length && (
+          <div className="-mx-5 overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-5 py-2">Fecha</th>
+                  <th className="px-2 py-2">Detalle</th>
+                  <th className="px-2 py-2 text-right">Monto</th>
+                  <th className="px-2 py-2">Estado</th>
+                  <th className="px-2 py-2">Comprobante</th>
+                  <th className="px-5 py-2 text-right"><span className="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {lista.map((m) => {
+                  const enRev = m.estado === 'REGISTRADO' || m.estado === 'OBSERVADO'
+                  return (
+                    <tr key={m.id} className={m.estado === 'ANULADO' ? 'text-slate-400' : ''}>
+                      <td className="tabular whitespace-nowrap px-5 py-3 align-top">{fecha(m.fecha)}<span className="block text-xs text-slate-400">#{m.id}</span></td>
+                      <td className="px-2 py-3 align-top">
+                        <span className="font-medium text-slate-800">{m.categoria}</span>
+                        <p className="mt-1 text-slate-600">{m.descripcion}</p>
+                        {m.numeroComprobante && <p className="text-xs text-slate-400">N.° {m.numeroComprobante}</p>}
+                      </td>
+                      <td className={`tabular whitespace-nowrap px-2 py-3 text-right align-top font-medium ${m.tipo === 'EGRESO' ? 'text-rose-700' : 'text-emerald-700'}`}>{m.tipo === 'EGRESO' ? '−' : '+'} {enSoles(m.monto)}</td>
+                      <td className="px-2 py-3 align-top"><Insignia valor={m.estado} /><NotaEstado m={m} /></td>
+                      <td className="whitespace-nowrap px-2 py-3 align-top">
+                        {m.tieneComprobante
+                          ? <button onClick={() => setViendo(m)} className="text-sm font-medium text-marca-700 hover:underline">👁 Ver</button>
+                          : <span className={`text-xs ${m.tipo === 'EGRESO' ? 'text-red-600' : 'text-slate-400'}`}>{m.tipo === 'EGRESO' ? 'Falta' : 'Opcional'}</span>}
+                        {enRev && (
+                          <button onClick={() => { setParaComprobante(m); archivoRef.current?.click() }} disabled={subir.isPending}
+                            className="ml-3 text-sm font-medium text-marca-700 hover:underline disabled:opacity-50">
+                            {m.tieneComprobante ? 'Cambiar' : 'Adjuntar'}
+                          </button>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3 text-right align-top">
+                        {enRev && m.tipo === 'EGRESO' && <Boton variante="fantasma" onClick={() => setFormulario(m)}>Corregir</Boton>}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Tarjeta>
+
+      <input
+        ref={archivoRef}
+        type="file"
+        accept="application/pdf,image/jpeg,image/png"
+        className="hidden"
+        onChange={(e) => {
+          const archivo = e.target.files?.[0]
+          if (archivo && paraComprobante) subir.mutate({ m: paraComprobante, archivo })
+          e.target.value = ''
+        }}
+      />
+      <FormularioMovimiento
+        movimiento={formulario}
+        soloGastos
+        alCerrar={() => setFormulario(null)}
+        alGuardar={(m, nuevo) => {
+          setMensaje({ tipo: 'exito', texto: nuevo ? `Gasto #${m.id} registrado. Adjunta el comprobante para que la Secretaría General pueda aprobarlo.` : `Gasto #${m.id} corregido y enviado otra vez a revisión.` })
+          refrescar()
+        }}
+      />
+      <VistaComprobante movimiento={viendo} alCerrar={() => setViendo(null)} />
+    </>
+  )
+}
 
 /** El campo observacion guarda el motivo de la última observación o de la anulación; se rotula según el estado. */
 function NotaEstado({ m }: { m: Movimiento }) {
@@ -466,9 +602,11 @@ function FormularioSaldoInicial({ actual, alCerrar, alGuardar }: { actual: Saldo
   )
 }
 
-function FormularioMovimiento({ movimiento, alCerrar, alGuardar }: {
+function FormularioMovimiento({ movimiento, soloGastos = false, alCerrar, alGuardar }: {
   /** 'nuevo', un movimiento a corregir, o un depósito de la DIRIS ya escrito desde el control mensual */
   movimiento: Movimiento | 'nuevo' | DepositoPrecarga | null
+  /** Solo las categorías de gastos operativos del personal (quien no tiene TESORERIA:EDITAR) */
+  soloGastos?: boolean
   alCerrar: () => void
   alGuardar: (m: Movimiento, nuevo: boolean) => void
 }) {
@@ -476,16 +614,17 @@ function FormularioMovimiento({ movimiento, alCerrar, alGuardar }: {
   const existente = movimiento && movimiento !== 'nuevo' && 'id' in movimiento ? movimiento : null
   const precarga = movimiento && movimiento !== 'nuevo' && !('id' in movimiento) ? movimiento : null
   return (
-    <Dialogo abierto={abierto} titulo={existente ? `Corregir movimiento #${existente.id}` : precarga ? 'Registrar depósito de la DIRIS' : 'Nuevo movimiento'} alCerrar={alCerrar}>
+    <Dialogo abierto={abierto} titulo={existente ? `Corregir ${soloGastos ? 'gasto' : 'movimiento'} #${existente.id}` : precarga ? 'Registrar depósito de la DIRIS' : soloGastos ? 'Registrar gasto operativo' : 'Nuevo movimiento'} alCerrar={alCerrar}>
       <ContenidoFormulario key={existente?.id ?? (precarga ? `${precarga.periodoAnio}-${precarga.periodoMes}-${precarga.regimen}` : 'nuevo')}
-        existente={existente} precarga={precarga} alCerrar={alCerrar} alGuardar={alGuardar} />
+        existente={existente} precarga={precarga} soloGastos={soloGastos} alCerrar={alCerrar} alGuardar={alGuardar} />
     </Dialogo>
   )
 }
 
-function ContenidoFormulario({ existente, precarga, alCerrar, alGuardar }: {
+function ContenidoFormulario({ existente, precarga, soloGastos, alCerrar, alGuardar }: {
   existente: Movimiento | null
   precarga: DepositoPrecarga | null
+  soloGastos: boolean
   alCerrar: () => void
   alGuardar: (m: Movimiento, nuevo: boolean) => void
 }) {
@@ -504,7 +643,8 @@ function ContenidoFormulario({ existente, precarga, alCerrar, alGuardar }: {
   const [error, setError] = useState<string | null>(null)
 
   const categoria = categorias.data?.find((c) => c.id === categoriaId)
-  const visibles = (categorias.data ?? []).filter((c) => c.activo || c.id === existente?.categoriaId)
+  const visibles = (categorias.data ?? []).filter((c) => (c.activo || c.id === existente?.categoriaId)
+    && (!soloGastos || (c.tipo === 'EGRESO' && c.gastoPersonal)))
 
   const guardar = useMutation({
     mutationFn: (datos: MovimientoRequest) =>
@@ -544,14 +684,17 @@ function ContenidoFormulario({ existente, precarga, alCerrar, alGuardar }: {
   return (
     <form onSubmit={enviar} className="space-y-4">
       {existente?.observacion && existente.estado === 'OBSERVADO' && <Aviso tipo="info">Observación de la SG: {existente.observacion}</Aviso>}
+      {soloGastos && !existente && <Aviso tipo="info">Registra tus gastos de <b>movilidad, alimentación</b> y similares. Quedan en revisión: la Secretaría General los aprueba cuando adjuntas el comprobante (boleta, recibo o foto).</Aviso>}
       {precarga && <Aviso tipo="info">Datos tomados del control mensual. Revisa el monto con la boleta, pon la <b>fecha del depósito</b> y el <b>N.° de operación</b>. Queda en revisión de la Secretaría General.</Aviso>}
       {error && <Aviso>{error}</Aviso>}
       <Selector etiqueta="Categoría" name="categoria" value={categoriaId} onChange={(e) => setCategoriaId(e.target.value ? Number(e.target.value) : '')} required>
         <option value="">Elige…</option>
-        <optgroup label="Ingresos">
-          {visibles.filter((c) => c.tipo === 'INGRESO').map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-        </optgroup>
-        <optgroup label="Egresos">
+        {!soloGastos && (
+          <optgroup label="Ingresos">
+            {visibles.filter((c) => c.tipo === 'INGRESO').map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          </optgroup>
+        )}
+        <optgroup label={soloGastos ? 'Gastos operativos' : 'Egresos'}>
           {visibles.filter((c) => c.tipo === 'EGRESO').map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </optgroup>
       </Selector>

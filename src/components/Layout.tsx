@@ -12,7 +12,7 @@ const claseMenu = ({ isActive }: { isActive: boolean }) => `brl-boton brl-menu $
 
 export default function Layout() {
   const { sesion, salir, tiene } = useAuth()
-  const lista = HERRAMIENTAS.filter((h) => !h.permiso || tiene(h.permiso))
+  const lista = HERRAMIENTAS.filter((h) => !h.permiso || [h.permiso].flat().some(tiene))
   const { fijadas, usos, alternarFijada, usar } = usePreferencias(sesion?.cargo)
   const enBarra = fijadas.map((a) => lista.find((h) => h.a === a)).filter((h) => h !== undefined)
   const [abierto, setAbierto] = useState(false)
