@@ -161,6 +161,11 @@ export default function VerificadorAfiliacion({ total, quieto }: { total: number
         <aside className="va-lado">
           <CarnetAfiliado condicion={condicion} eess={eess} documento={documento} />
           <div className="va-medidor"><div><i style={{ width: `${(cumplidos / 3) * 100}%` }} /></div><b>{cumplidos} de 3</b></div>
+          {/* Cifras compactas bajo la barra: así la columna cierra a la altura de «Ten esto a la mano» */}
+          <p className="va-cifras">
+            {total > 0 && <><span><Cifra total={total} quieto={quieto} /> afiliados</span><i aria-hidden>·</i></>}
+            <span><b>S/ 12</b> al mes por planilla <small>(incluye S/ 2 del Presente)</small></span>
+          </p>
 
           <div className="va-final" aria-live="polite">
             {apto ? (
@@ -192,10 +197,6 @@ export default function VerificadorAfiliacion({ total, quieto }: { total: number
             )}
           </div>
 
-          <div className="va-datos">
-            {total > 0 && <div><Cifra total={total} quieto={quieto} /><span>afiliados</span></div>}
-            <div><b>S/ 12</b><span>al mes por planilla<br />(incluye S/ 2 del Presente)</span></div>
-          </div>
         </aside>
       </div>
     </>
