@@ -17,7 +17,8 @@ const CABECERA = 84 // alto de la cabecera fija del sitio + un respiro
 export default function PaginaComunidad() {
   const { hash } = useLocation()
   const marco = useRef<HTMLIFrameElement>(null)
-  const inicial = useRef(SECCIONES.includes(hash.slice(1)) ? hash.slice(1) : 'luces')
+  // Propuesta con la que abre el marco (fija: luego cambia dentro del marco)
+  const [inicial] = useState(() => (SECCIONES.includes(hash.slice(1)) ? hash.slice(1) : 'luces'))
   const caja = useRef<HTMLDivElement>(null)
   // escala 1 y ancho 0 = tamaño real (celular); en computadora el marco mide DISENO px y se reduce entero con «escala»
   const [tam, setTam] = useState({ escala: 1, ancho: 0, alto: 900 })
@@ -108,7 +109,7 @@ export default function PaginaComunidad() {
       >
         <iframe
           ref={marco}
-          src={`/zona-comunidad/index.html#${inicial.current}`}
+          src={`/zona-comunidad/index.html#${inicial}`}
           title="Zona de comunidad: Luces del establecimiento, Ritmo sindical y Tornamesa"
           allow="autoplay; fullscreen"
           scrolling="no"

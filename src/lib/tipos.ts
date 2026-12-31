@@ -171,6 +171,8 @@ export type EstadoMovimiento = 'REGISTRADO' | 'APROBADO' | 'OBSERVADO' | 'ANULAD
 
 export type Categoria = {
   id: number; tipo: TipoMovimiento; nombre: string; esCuotaPlanilla: boolean; activo: boolean
+  /** Egreso que toda la directiva puede registrar como gasto operativo (movilidad, alimentación…) */
+  gastoPersonal: boolean
   /** «¿Para qué sirve?» */
   descripcion: string | null
   /** Cuántos movimientos la usan (con alguno, su nombre ya no se cambia) */

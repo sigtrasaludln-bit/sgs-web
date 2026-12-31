@@ -70,6 +70,12 @@ function Contenido() {
     onSuccess: (c) => { setMensaje({ tipo: 'exito', texto: `«${c.nombre}» ${c.activo ? 'reactivada' : 'desactivada'}.` }); setConfirmar(null); setError(null); refrescar() },
     onError: alFallar,
   })
+  // Egresos que toda la directiva puede registrar como gasto operativo (movilidad, alimentación…)
+  const marcarGasto = useMutation({
+    mutationFn: (c: Categoria) => api<Categoria>(`/api/tesoreria/categorias/${c.id}/gasto-personal`, { method: 'PATCH', body: { gastoPersonal: !c.gastoPersonal } }),
+    onSuccess: (c) => { setMensaje({ tipo: 'exito', texto: c.gastoPersonal ? `«${c.nombre}»: toda la directiva puede registrarla como gasto operativo.` : `«${c.nombre}» ya no es gasto del personal: solo Economía la registra.` }); setError(null); refrescar() },
+    onError: alFallar,
+  })
   const editar = useMutation({
     mutationFn: (e: { c: Categoria; nombre: string; descripcion: string }) =>
       api<Categoria>(`/api/tesoreria/categorias/${e.c.id}`, { method: 'PUT', body: { nombre: e.nombre.trim(), descripcion: e.descripcion.trim() || null } }),
@@ -157,7 +163,10 @@ function Contenido() {
                         <Edicion c={c} guardando={editar.isPending} alCancelar={() => setEditando(null)}
                           alGuardar={(n, d) => editar.mutate({ c, nombre: n, descripcion: d })} />
                       ) : <>
-                        <p className={`text-sm font-medium ${c.activo ? 'text-slate-900' : 'text-slate-400 line-through'}`}>{c.nombre}</p>
+                        <p className={`text-sm font-medium ${c.activo ? 'text-slate-900' : 'text-slate-400 line-through'}`}>
+                          {c.nombre}
+                          {c.gastoPersonal && <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 align-middle text-[10px] font-bold text-amber-800 ring-1 ring-amber-200" title="Toda la directiva puede registrarla en «Mis gastos»">GASTO DEL PERSONAL</span>}
+                        </p>
                         {c.descripcion && <p className="mt-0.5 text-xs text-slate-600">{c.descripcion}</p>}
                         <p className="mt-0.5 text-[11px] text-slate-500">
                           {c.movimientos ? `${c.movimientos} movimiento${c.movimientos === 1 ? '' : 's'} · el nombre ya no se cambia` : 'Sin movimientos aún'}
@@ -180,6 +189,13 @@ function Contenido() {
                           <button type="button" onClick={() => setEditando(c)} className="rounded-md px-1.5 py-1 text-xs font-semibold text-marca-700 hover:bg-marca-50">
                             {c.movimientos ? (c.descripcion ? 'Editar descripción' : '+ Para qué sirve') : 'Editar'}
                           </button>
+                          {c.tipo === 'EGRESO' && (
+                            <button type="button" disabled={marcarGasto.isPending} onClick={() => marcarGasto.mutate(c)}
+                              title={c.gastoPersonal ? 'Solo Economía podrá registrarla' : 'Toda la directiva podrá registrarla como gasto operativo'}
+                              className="rounded-md px-1.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50">
+                              {c.gastoPersonal ? 'Quitar de gastos del personal' : 'Gasto del personal'}
+                            </button>
+                          )}
                           <button type="button" onClick={() => setConfirmar(c.id)} className="rounded-md px-1.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">Desactivar</button>
                         </> : <>
                           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">INACTIVA</span>
