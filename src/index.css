@@ -1338,7 +1338,16 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 [data-modo=noche] .va-final h4 { color: #E6EEF8; }
 [data-modo=noche] .va-final p { color: #A9BCD6; }
 .va-acciones { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-.va-antes { margin-top: auto; margin-block-start: max(14px, auto); padding-top: 10px; border-top: 1px dashed #CBD5E1; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.5; color: #64748B; list-style: none; }
+.va-antes { margin-top: auto; padding-top: 10px; border-top: 1px dashed #CBD5E1; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.5; color: #64748B; list-style: none; }
+.va-acciones:has(+ .va-antes) { margin-bottom: 16px; }
+.va-apto { align-self: flex-start; margin-bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 99px; font-size: 12px; font-weight: 800; color: #065F46; background: #D1FAE5; }
+.va-apto i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 99px; font-style: normal; font-size: 11px; color: #fff; background: #059669; }
+.va-resumen { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.va-resumen li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #061E54; background: #fff; border: 1px solid rgba(5, 150, 105, .3); }
+.va-resumen li span { color: #059669; font-weight: 800; }
+[data-modo=noche] .va-apto { color: #BBF7D0; background: rgba(74, 222, 128, .14); }
+[data-modo=noche] .va-resumen li { color: #E6EEF8; background: rgba(255, 255, 255, .05); border-color: rgba(74, 222, 128, .3); }
+[data-modo=noche] .va-resumen li span { color: #4ADE80; }
 .va-antes li { display: flex; gap: 6px; align-items: baseline; }
 .va-antes-ico { flex: none; width: 14px; text-align: center; font-weight: 700; color: #B7791F; }
 .va-antes-ico.ok { color: #15803D; }
