@@ -157,15 +157,15 @@ function Contenido() {
               </h3>
               <ul className="mt-2 divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
                 {delTipo(t).map((c) => (
-                  <li key={c.id} className={`flex items-start gap-3 px-3 py-2.5 ${c.id === recien ? 'bg-emerald-50' : ''}`}>
-                    <div className="min-w-0 flex-1">
+                  <li key={c.id} className={`px-3 py-2.5 ${c.id === recien ? 'bg-emerald-50' : ''}`}>
+                    <div className="min-w-0">
                       {editando?.id === c.id ? (
                         <Edicion c={c} guardando={editar.isPending} alCancelar={() => setEditando(null)}
                           alGuardar={(n, d) => editar.mutate({ c, nombre: n, descripcion: d })} />
                       ) : <>
-                        <p className={`text-sm font-medium ${c.activo ? 'text-slate-900' : 'text-slate-400 line-through'}`}>
-                          {c.nombre}
-                          {c.gastoPersonal && <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 align-middle text-[10px] font-bold text-amber-800 ring-1 ring-amber-200" title="Toda la directiva puede registrarla en «Mis gastos»">GASTO DEL PERSONAL</span>}
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className={`text-sm font-medium ${c.activo ? 'text-slate-900' : 'text-slate-400 line-through'}`}>{c.nombre}</span>
+                          {c.gastoPersonal && <span className="whitespace-nowrap rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200" title="Toda la directiva puede registrarla en «Mis gastos»">GASTO DEL PERSONAL</span>}
                         </p>
                         {c.descripcion && <p className="mt-0.5 text-xs text-slate-600">{c.descripcion}</p>}
                         <p className="mt-0.5 text-[11px] text-slate-500">
@@ -181,7 +181,7 @@ function Contenido() {
                       </>}
                     </div>
                     {editando?.id !== c.id && confirmar !== c.id && (
-                      <div className="flex flex-none flex-wrap items-center justify-end gap-1">
+                      <div className="-ml-1.5 mt-1.5 flex flex-wrap items-center gap-1">
                         {c.id === recien && <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">NUEVA</span>}
                         {c.esCuotaPlanilla ? (
                           <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700" title="La conciliación DIRIS depende de ella">🔒 PROTEGIDA</span>

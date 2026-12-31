@@ -11,7 +11,7 @@ import SeccionConvenios from './SeccionConvenios'
 import SeccionContacto from './contacto/SeccionContacto'
 import SeccionCierre from './cierre/SeccionCierre'
 import './conocenos/conoce-mas.css'
-import SeccionNosotros from './SeccionNosotros'
+import SeccionNosotros, { FranjaEstablecimientos } from './SeccionNosotros'
 import SeccionEnVivo from './envivo/SeccionEnVivo'
 import { SITIO } from './contenido'
 import { comunicadosPublicos, documentosPublicos, tarjetasDocumentos, type ComunicadoPublico } from './publico'
@@ -249,7 +249,7 @@ export default function Portada() {
       </section>
 
       {/* Nosotros, con figuras del abrazo flotando */}
-      <section id="nosotros" ref={nosotros} className="relative scroll-mt-20 overflow-hidden bg-marca-50 noche:bg-marca-900">
+      <section id="nosotros" ref={nosotros} className="relative scroll-mt-20 overflow-hidden bg-marca-50 pb-20 noche:bg-marca-900">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {FLOTANTES.map(([src, lado, y, v, w]) => (
             <img key={src} src={src} alt="" loading="lazy" decoding="async" data-v={v} className="nos-flotante absolute hidden will-change-transform min-[1400px]:block"
@@ -257,6 +257,14 @@ export default function Portada() {
           ))}
         </div>
         <SeccionNosotros quieto={quieto} />
+      </section>
+
+      {/* Afiliación: beneficios, requisitos y los pasos con la imagen que se revela */}
+      <SeccionAfiliacion quieto={quieto} />
+
+      {/* Presencia en Lima Norte (cintas de establecimientos) y accesos a «Nosotros», encima de Transparencia */}
+      <section className="relative overflow-hidden bg-marca-50 noche:bg-marca-900">
+        <FranjaEstablecimientos quieto={quieto} />
         {/* Tres accesos a la página «Nosotros»: historia, Junta Directiva y preguntas frecuentes */}
         <div className="relative mx-auto max-w-6xl px-4 pb-16">
           <nav className="ac-nos revela" aria-label="Conoce más del sindicato" onPointerMove={luzAccesos}>
@@ -271,9 +279,6 @@ export default function Portada() {
           </nav>
         </div>
       </section>
-
-      {/* Afiliación: beneficios, requisitos y los pasos con la imagen que se revela */}
-      <SeccionAfiliacion quieto={quieto} />
 
       {/* Documentos institucionales */}
       <SeccionDocumentos documentos={documentos.data} tarjetas={tarjetasDoc.data} d={d} />
