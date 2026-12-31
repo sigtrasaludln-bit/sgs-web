@@ -1312,6 +1312,16 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 [data-modo=noche] .va-final h4 { color: #E6EEF8; }
 [data-modo=noche] .va-final p { color: #A9BCD6; }
 .va-acciones { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.va-antes { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #CBD5E1; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.5; color: #64748B; list-style: none; }
+.va-antes li { display: flex; gap: 6px; align-items: baseline; }
+.va-antes-ico { flex: none; width: 14px; text-align: center; font-weight: 700; color: #B7791F; }
+.va-antes-ico.ok { color: #15803D; }
+.va-antes a { font-weight: 700; color: #0B4EA2; text-underline-offset: 2px; }
+.va-antes a:hover { text-decoration: underline; }
+[data-modo=noche] .va-antes { border-top-color: rgba(169,188,214,.3); color: #A9BCD6; }
+[data-modo=noche] .va-antes a { color: #7DB8F2; }
+[data-modo=noche] .va-antes-ico { color: #F2C14E; }
+[data-modo=noche] .va-antes-ico.ok { color: #4ADE80; }
 .va-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; }
 .va-btn.oro { background: #E6A817; color: #061E54; }
 .va-btn.oro[aria-disabled] { opacity: .6; cursor: default; }

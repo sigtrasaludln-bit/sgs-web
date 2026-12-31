@@ -172,6 +172,11 @@ export default function VerificadorAfiliacion({ total, quieto }: { total: number
                     : <span className="va-btn oro" aria-disabled>Hoja de afiliación: muy pronto</span>}
                   <a className="va-btn sec" href="#pasos">Ver los 4 pasos</a>
                 </div>
+                {/* Antes de enviar: recordatorio sutil de los pasos y de la renuncia si viene de otro sindicato */}
+                <ul className="va-antes">
+                  <li><span className="va-antes-ico ok" aria-hidden>✓</span><span>Revisa los <a href="#pasos">4 pasos</a> para no olvidar ningún documento.</span></li>
+                  <li><span className="va-antes-ico" aria-hidden>⇄</span><span>Si vienes de otro sindicato, <Link to="/afiliacion/renuncia">renuncia primero</Link> para evitar el doble descuento.</span></li>
+                </ul>
               </>
             ) : respondidos === 3 ? (
               <>
