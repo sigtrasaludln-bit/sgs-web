@@ -11,8 +11,8 @@ import { NuevoAfiliado, type DatosFicha } from './Afiliados'
 /*
  * Fichas de afiliación recibidas por la web (solo las que la persona aceptó guardar).
  * Repositorio por año › mes › día. Flujo: LLENADA → (escaneo con firma y huella) FIRMADA → (alta) AFILIADA.
- * Acceso por cargo (módulo FICHAS, lo ajusta el SG en Usuarios › Cargos):
- *   VER: consultar · EDITAR: subir escaneo, observar y registrar en el padrón · APROBAR: además eliminar.
+ * Acceso por cargo (módulo FICHAS; desde V37 toda la Junta Directiva tiene EDITAR y la SG APROBAR; se ajusta en Usuarios › Cargos):
+ *   VER: consultar · EDITAR: subir escaneo y observar (registrar en el padrón pide además permisos de Afiliados) · APROBAR: además eliminar.
  */
 
 type Estado = 'LLENADA' | 'FIRMADA' | 'OBSERVADA' | 'AFILIADA'
@@ -112,7 +112,7 @@ export default function Fichas() {
       </Tarjeta>
 
       <p className="mt-3 text-xs text-slate-500">
-        🔒 Datos personales (Ley 29733): solo los ven los cargos con acceso a «Fichas de afiliación». En la lista el documento va oculto.
+        🔒 Datos personales (Ley 29733): solo los ve la Junta Directiva con acceso a «Fichas de afiliación». En la lista el documento va oculto.
       </p>
 
       <Dialogo abierto={abierta !== null} titulo="Ficha de afiliación" alCerrar={() => setAbierta(null)} ancho="amplio">

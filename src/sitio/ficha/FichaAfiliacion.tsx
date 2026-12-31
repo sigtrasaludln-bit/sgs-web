@@ -195,7 +195,7 @@ export default function FichaAfiliacion() {
               <b>Guardar una copia en el sindicato</b> (opcional)
               <small>
                 Acepto que SIGTRASALUD Lima Norte guarde esta ficha solo para tramitar mi afiliación y registrarme en el padrón.
-                La verán únicamente la Secretaría General y la Secretaría de Organización. Puedo pedir que se borre escribiendo a sigtrasaludln@gmail.com.
+                La verá únicamente la Junta Directiva del sindicato. Puedo pedir que se borre escribiendo a sigtrasaludln@gmail.com.
               </small>
             </span>
           </label>
