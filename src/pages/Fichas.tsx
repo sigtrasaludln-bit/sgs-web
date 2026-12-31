@@ -154,7 +154,8 @@ function DetalleFicha({ id, alCerrar }: { id: number; alCerrar: () => void }) {
   const eess = useQuery({ queryKey: ['establecimientos'], queryFn: () => api<Catalogo[]>('/api/establecimientos'), staleTime: 300_000, enabled: vista === 'registrar' })
   const ocupaciones = useQuery({ queryKey: ['ocupaciones'], queryFn: () => api<Catalogo[]>('/api/ocupaciones'), staleTime: 300_000, enabled: vista === 'registrar' })
 
-  const puedeEditar = tiene('FICHAS:EDITAR')
+  // El nivel A (SG) da VER y APROBAR, no EDITAR: la SG también sube escaneos, observa y registra
+  const puedeEditar = tiene('FICHAS:EDITAR') || tiene('FICHAS:APROBAR')
   const puedeRegistrar = puedeEditar && tiene('AFILIADOS_FICHA:EDITAR') && tiene('AFILIADOS_LABORAL:EDITAR')
   const puedeEliminar = tiene('FICHAS:APROBAR')
 
