@@ -124,6 +124,17 @@ export default function VerificadorAfiliacion({ total, quieto }: { total: number
   const respondidos = respuestas.filter((r) => r !== undefined).length
   const apto = cumplidos === 3
   const hoja = SITIO.afiliacion.formulario
+  // Avance por requisito (se usa mientras responde y cuando no cumple todo)
+  const avance = (
+    <ol className="va-avance">
+      {([['Condición laboral', 'Nombrado o CAS', condicion, 'Solo nombrados y CAS'], ['Establecimiento', 'De la DIRIS Lima Norte', eess, 'No está en la DIRIS Lima Norte'], ['Documento', 'DNI o Carnet de Extranjería', documento, 'Necesitas tu documento vigente']] as const).map(([titulo, pista, r, falta], i) => (
+        <li key={titulo} className={r ? 'si' : r === '' ? 'no' : ''}>
+          <span className="va-avance-n" aria-hidden>{r ? '✓' : r === '' ? '!' : i + 1}</span>
+          <span><b>{titulo}</b><small>{r || (r === '' ? falta : pista)}</small></span>
+        </li>
+      ))}
+    </ol>
+  )
 
   return (
     <>
@@ -190,23 +201,19 @@ export default function VerificadorAfiliacion({ total, quieto }: { total: number
               </>
             ) : respondidos === 3 ? (
               <>
+                <span className="va-apto va-revisar" aria-hidden><i>!</i> Revisemos tu caso</span>
                 <h4>Por ahora no cumples todo</h4>
-                <p>Revisa lo marcado en dorado. Si tienes dudas sobre tu caso, lo revisamos contigo.</p>
+                <p>Lo marcado en dorado no cumple. Si crees que tu caso es distinto, escríbenos y lo revisamos contigo.</p>
+                {avance}
                 <div className="va-acciones"><Contactar /></div>
+                <p className="va-privado">¿Te equivocaste? Cambia tu respuesta en la izquierda y se actualiza al instante.</p>
               </>
             ) : (
               <>
                 <h4>{respondidos ? `Vas ${respondidos} de 3` : 'Completa los tres requisitos'}</h4>
                 <p>Toma menos de un minuto: tu carnet se va armando con cada respuesta.</p>
                 {/* Avance de cada requisito: llena el recuadro mientras la persona responde */}
-                <ol className="va-avance">
-                  {([['Condición laboral', 'Nombrado o CAS', condicion], ['Establecimiento', 'De la DIRIS Lima Norte', eess], ['Documento', 'DNI o Carnet de Extranjería', documento]] as const).map(([titulo, pista, r], i) => (
-                    <li key={titulo} className={r ? 'si' : r === '' ? 'no' : ''}>
-                      <span className="va-avance-n" aria-hidden>{r ? '✓' : r === '' ? '!' : i + 1}</span>
-                      <span><b>{titulo}</b><small>{r || (r === '' ? 'Revisa este punto' : pista)}</small></span>
-                    </li>
-                  ))}
-                </ol>
+                {avance}
                 <p className="va-privado"><span aria-hidden>🔒</span> No guardamos ni enviamos tus respuestas.</p>
               </>
             )}

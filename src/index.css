@@ -1345,6 +1345,10 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 .va-resumen { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
 .va-resumen li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #061E54; background: #fff; border: 1px solid rgba(5, 150, 105, .3); }
 .va-resumen li span { color: #059669; font-weight: 800; }
+.va-apto.va-revisar { color: #6B4A00; background: #FDF0C7; }
+.va-apto.va-revisar i { color: #3D2A00; background: #F2C14E; }
+.va-final .va-avance + .va-acciones { margin-top: 16px; }
+[data-modo=noche] .va-apto.va-revisar { color: #FBE3A1; background: rgba(242, 193, 78, .14); }
 [data-modo=noche] .va-apto { color: #BBF7D0; background: rgba(74, 222, 128, .14); }
 [data-modo=noche] .va-resumen li { color: #E6EEF8; background: rgba(255, 255, 255, .05); border-color: rgba(74, 222, 128, .3); }
 [data-modo=noche] .va-resumen li span { color: #4ADE80; }
