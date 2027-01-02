@@ -6,23 +6,40 @@ export const INICIO_ENTREGA = new Date(e.inicio).getTime()
 export const FIN_ENTREGA = new Date(`${e.fin}T23:59:59-05:00`).getTime()
 export const LIMITE_REGULARIZACION = new Date(`${e.limiteRegularizacion}T23:59:59-05:00`).getTime()
 
-/** En qué momento de la campaña estamos: regularizar, esperar la entrega, entregando o terminada. */
-export type Fase = 'regulariza' | 'espera' | 'entrega' | 'terminada'
+const partesLima = (ahora: number) => {
+  const [anio, mes] = new Date(ahora).toLocaleDateString('en-CA', { timeZone: 'America/Lima' }).split('-').map(Number)
+  return { anio, mes }
+}
+
+/** Campaña que toca mostrar: al empezar un año nuevo pasa sola a la de ese año, aunque sus fechas aún no estén en contenido.ts. */
+export const anioCampania = (ahora: number) => Math.max(e.anio, partesLima(ahora).anio)
+/** Fechas de entrega y regularización de un año, o null si todavía no se publican. */
+export const fechasDe = (anio: number) => (anio === e.anio ? e : null)
+/** Mes en curso (1 a 12, hora de Lima). */
+export const mesActual = (ahora: number) => partesLima(ahora).mes
+
+/**
+ * En qué momento estamos. De enero a octubre se juntan los aportes; el 1 de noviembre se abre la campaña:
+ * «anuncio» si el año aún no tiene fechas aprobadas y, si las tiene, regularizar, esperar, entregar o terminada.
+ */
+export type Fase = 'aporta' | 'anuncio' | 'regulariza' | 'espera' | 'entrega' | 'terminada'
 export function faseDelPresente(ahora: number): Fase {
+  const { anio, mes } = partesLima(ahora)
+  if (anio >= e.anio && mes < 11) return 'aporta'
+  if (anio > e.anio) return 'anuncio'
   if (ahora <= LIMITE_REGULARIZACION) return 'regulariza'
   if (ahora < INICIO_ENTREGA) return 'espera'
   if (ahora <= FIN_ENTREGA) return 'entrega'
   return 'terminada'
 }
 
-/** Días, horas, minutos y segundos que faltan para un instante. */
-export function faltan(hasta: number, ahora: number) {
-  let r = Math.max(0, hasta - ahora)
-  const dias = Math.floor(r / 864e5); r -= dias * 864e5
-  const horas = Math.floor(r / 36e5); r -= horas * 36e5
-  const min = Math.floor(r / 6e4); r -= min * 6e4
-  return { dias, horas, min, seg: Math.floor(r / 1e3) }
-}
+/** Si el servidor aún no tiene la regla del año, explica qué pasa en lugar de mostrar el mensaje técnico. */
+export const avisoDeCampania = (mensaje: string) => (mensaje.startsWith('No hay regla del Presente')
+  ? 'La consulta de este año todavía no está abierta: la Junta Directiva está por aprobar la nueva campaña. Si necesitas revisar tus aportes, escríbenos por WhatsApp.'
+  : mensaje)
+
+/** Días que faltan para un instante (el último tramo cuenta como un día). */
+export const diasHasta = (hasta: number, ahora: number) => Math.max(0, Math.ceil((hasta - ahora) / 864e5))
 
 /** «15 al 19 de diciembre» a partir de las fechas de la campaña. */
 export function rangoEntrega(): string {
@@ -35,9 +52,3 @@ export function rangoEntrega(): string {
 export function diaYMes(iso: string): string {
   return new Date(`${iso.slice(0, 10)}T12:00:00-05:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', timeZone: 'America/Lima' })
 }
-
-/** Posiciones fijas de los puntitos dorados de la tarjeta (izquierda %, arriba %, retraso s). */
-export const PUNTOS_PRESENTE: [number, number, number][] = [
-  [62, 8, 0.2], [78, 14, 1.4], [91, 6, 2.6], [70, 30, 0.8], [86, 34, 2.1], [96, 22, 1.1], [58, 48, 2.9],
-  [74, 56, 0.5], [90, 62, 1.8], [64, 74, 2.4], [82, 80, 0.1], [95, 88, 1.6], [55, 92, 2.2], [68, 18, 3.0],
-]

@@ -5,7 +5,7 @@ import BotonBrillo from './BotonBrillo'
 import { ApiError, mensajeDeError } from '../lib/api'
 import { enSoles, MESES, MESES_LARGOS } from '../lib/formato'
 import { SITIO } from './contenido'
-import { diaYMes, rangoEntrega } from './presente'
+import { avisoDeCampania, diaYMes, fechasDe, rangoEntrega } from './presente'
 import { consultarAfiliado, fechaLarga, type ConsultaResponse, type MesConsulta } from './publico'
 
 /**
@@ -68,7 +68,8 @@ export function Resultado({ r, salir, enPortal = false }: { r: ConsultaResponse;
     ? `${nombresDebidos.slice(0, -1).join(', ')} y ${nombresDebidos.at(-1)}`
     : nombresDebidos[0] ?? ''
   const wa = SITIO.contacto.whatsapp
-  const entrega = SITIO.presente.entrega
+  // Las fechas solo valen para su año: si aún no se publican, no se muestran las del anterior
+  const entrega = fechasDe(r.anio)
   const recibido = r.estado === 'ACREDITA' && r.entregado
   const [verMeses, setVerMeses] = useState(r.estado === 'DEBE')
   const [celebrar] = useState(() => recibido && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -90,7 +91,7 @@ export function Resultado({ r, salir, enPortal = false }: { r: ConsultaResponse;
       clase: 'bg-amber-50 noche:bg-amber-400/10 ring-amber-600/30 text-amber-900 noche:text-amber-200',
       icono: '⏳',
       titulo: `Te falta regularizar ${enSoles(r.deuda)}`,
-      texto: `${debidos.length === 1 ? 'Tienes 1 mes pendiente' : `Tienes ${debidos.length} meses pendientes`}. Regulariza hasta el ${diaYMes(entrega.limiteRegularizacion)} para recibir tu presente. Los casos especiales los evalúa la Secretaría General.`,
+      texto: `${debidos.length === 1 ? 'Tienes 1 mes pendiente' : `Tienes ${debidos.length} meses pendientes`}. Regulariza ${entrega ? `hasta el ${diaYMes(entrega.limiteRegularizacion)}` : 'antes de la entrega de diciembre'} para recibir tu presente. Los casos especiales los evalúa la Secretaría General.`,
     },
     NO_RECIBE: {
       clase: 'bg-slate-50 noche:bg-white/5 ring-slate-300 noche:ring-white/20 text-slate-800 noche:text-[#E6EEF8]',
@@ -195,7 +196,7 @@ export function Resultado({ r, salir, enPortal = false }: { r: ConsultaResponse;
             <p className="text-sm text-slate-600 noche:text-[#A9BCD6]">
               Total a regularizar<br />
               <strong className="text-2xl text-amber-700 noche:text-amber-300">{enSoles(r.deuda)}</strong>
-              <span className="text-xs"> · plazo: {diaYMes(entrega.limiteRegularizacion)}</span>
+              {entrega && <span className="text-xs"> · plazo: {diaYMes(entrega.limiteRegularizacion)}</span>}
             </p>
             {wa && (
               <a href={`https://wa.me/${wa}?text=${encodeURIComponent(waPago)}`} target="_blank" rel="noopener noreferrer"
@@ -208,7 +209,7 @@ export function Resultado({ r, salir, enPortal = false }: { r: ConsultaResponse;
       {r.estado !== 'NO_RECIBE' && !r.entregado && (
         <div className="flex gap-3 rounded-xl bg-marca-50 p-4 text-sm text-slate-700 noche:bg-white/5 noche:text-[#E6EEF8]">
           <span aria-hidden>📍</span>
-          <p>Recoges en <strong>{r.establecimiento}</strong>, del {rangoEntrega()}. Lleva tu DNI o CE; si recoge otra persona, una carta simple firmada.</p>
+          <p>Recoges en <strong>{r.establecimiento}</strong>, {entrega ? `del ${rangoEntrega()}` : `en diciembre de ${r.anio} (anunciaremos las fechas)`}. Lleva tu DNI o CE; si recoge otra persona, una carta simple firmada.</p>
         </div>
       )}
 
@@ -286,7 +287,7 @@ export default function ConsultaAfiliado() {
       limpiar()
       setResultado(r)
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 0 ? 'No pudimos conectarnos. Intenta en unos minutos.' : mensajeDeError(err))
+      setError(err instanceof ApiError && err.status === 0 ? 'No pudimos conectarnos. Intenta en unos minutos.' : avisoDeCampania(mensajeDeError(err)))
     } finally {
       setEnviando(false)
     }

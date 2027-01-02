@@ -452,7 +452,7 @@ html[data-intro] .portada-texto [data-h] { opacity: 0; transform: translateY(18p
   }
 }
 
-/* ---------- Tarjeta del Presente Navideño (portada) ---------- */
+/* ---------- Consulta: fondo de «Ya recibiste tu Presente» ---------- */
 .tarjeta-presente { background: linear-gradient(135deg, #061E54, #083D82 60%, #0B4DA2); }
 .tarjeta-presente::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
@@ -460,44 +460,10 @@ html[data-intro] .portada-texto [data-h] { opacity: 0; transform: translateY(18p
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
 }
-.punto-presente {
-  position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #F7D154; opacity: 0;
-  animation: punto-presente 3.2s ease-in-out infinite; pointer-events: none;
-}
-@keyframes punto-presente { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .9; transform: scale(1); } }
-/* Caja del Presente: tiembla como si algo se moviera adentro; la nieve se junta en la tapa y cae detrás del texto. */
-.regalo-tiembla { transform-box: fill-box; transform-origin: 50% 100%; animation: regalo-tiembla 4s ease-in-out infinite; }
-@keyframes regalo-tiembla {
-  0%, 60%, 100% { transform: rotate(0); }
-  63% { transform: rotate(-7deg); } 66% { transform: rotate(6deg); } 69% { transform: rotate(-5deg); }
-  72% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } 78% { transform: rotate(0); }
-  84% { transform: rotate(-5deg) translateY(-3px); } 88% { transform: rotate(4deg); } 92% { transform: rotate(0); }
-}
-.monton-nieve { transform-box: fill-box; transform-origin: 50% 100%; animation: monton-nieve 8s ease-in-out both; }
-@keyframes monton-nieve { 0% { transform: scaleY(.2); opacity: .4; } 100% { transform: scaleY(1); opacity: 1; } }
-.copo-nieve {
-  position: absolute; top: -12px; left: var(--x); width: var(--t); height: var(--t); border-radius: 50%;
-  background: #fff; opacity: var(--o); animation: copo-cae var(--d) linear var(--r) infinite;
-}
-.copo-estrella { width: auto; height: auto; background: none; color: #fff; font-size: var(--t); font-style: normal; line-height: 1; }
-@keyframes copo-cae {
-  0% { transform: translate(0, 0) rotate(0); }
-  50% { transform: translate(var(--v), 240px) rotate(180deg); }
-  100% { transform: translate(0, 560px) rotate(360deg); }
-}
-@media (min-width: 640px) {
-  .linea-presente::before {
-    content: ""; position: absolute; top: 27px; left: 16%; right: 16%; height: 3px;
-    background: linear-gradient(90deg, #F7D154 0 var(--avance, 50%), rgba(255,255,255,.18) var(--avance, 50%));
-  }
-}
-
 /* ---------- Meses de la consulta ---------- */
 .mes-consulta { opacity: 0; transform: translateY(6px); animation: mes-entra .4s ease forwards; }
 @keyframes mes-entra { to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .punto-presente, .regalo-tiembla, .monton-nieve, .copo-nieve { animation: none; }
-  .copo-nieve { display: none; }
   .mes-consulta { animation: none; opacity: 1; transform: none; }
 }
 
@@ -855,22 +821,6 @@ a:hover .flecha-mov.atras, a:focus-visible .flecha-mov.atras { animation-name: f
 /* Mapa de señales de fondo en la portada de día: ver sitio/MapaDia.tsx */
 .mapa-dia { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; transition: opacity 0.8s; }
 [data-modo="noche"] .mapa-dia { opacity: 0; }
-
-/* Círculos de los pasos del Presente: mismo estilo que la foto de los comunicados
-   (borde dorado de 3 px, sombra suave y se encogen al 80 % al pasar el mouse). */
-.paso-presente {
-  width: 56px; height: 56px; border: 3px solid #e6a817;
-  box-shadow: 2px 2px 1px 0 rgba(0, 0, 0, 0.2);
-  transform-origin: center center; transform: translate(0, 0) scale(1, 1);
-  transition: transform 0.5s, box-shadow 0.5s, background-color 0.5s;
-}
-.paso-hecho { background: #f7d154; color: #061e54; }
-.paso-ahora { background: #d7e7f7; color: #061e54; animation: paso-respira 2.6s ease-in-out infinite; }
-.paso-luego { background: #0a2560; color: #a9bcd6; border-color: rgba(230, 168, 23, 0.45); }
-.paso-li:hover .paso-presente { transform: translate(0, 0) scale(0.8, 0.8); }
-.paso-li:hover .paso-ahora { animation: none; }
-@keyframes paso-respira { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(0.8); } }
-@media (prefers-reduced-motion: reduce) { .paso-presente { transition: none; animation: none; } }
 
 /* ===== Confederaciones y convenios (bucle de logos, arriba de Comunicados) ===== */
 .convenios { position: relative; padding: 26px 0 24px; background: #f2f7fc; color: #061e54; transition: background-color 0.5s, color 0.5s; }

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Aviso, Cargando } from '../../components/ui'
 import { ApiError, mensajeDeError } from '../../lib/api'
+import { avisoDeCampania } from '../presente'
 import BotonBrillo from '../BotonBrillo'
 import { Resultado } from '../ConsultaAfiliado'
 import { fechaLarga } from '../publico'
@@ -47,7 +48,7 @@ export default function PortalAfiliado() {
         </div>
 
         {datos.isLoading && <div className="mt-10"><Cargando /></div>}
-        {datos.error && !(datos.error instanceof ApiError && datos.error.status === 401) && <div className="mt-8"><Aviso>{mensajeDeError(datos.error)}</Aviso></div>}
+        {datos.error && !(datos.error instanceof ApiError && datos.error.status === 401) && <div className="mt-8"><Aviso>{avisoDeCampania(mensajeDeError(datos.error))}</Aviso></div>}
 
         {y && (
           <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-start">

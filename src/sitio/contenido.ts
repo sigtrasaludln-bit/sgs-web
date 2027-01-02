@@ -85,8 +85,9 @@ export const SITIO = {
   },
 
   presente: {
-    // Fechas de la campaña: actualízalas cada año (hora de Lima). La portada muestra la cuenta regresiva
-    // y la consulta muestra el plazo y los días de recojo.
+    // Cuando la Junta Directiva apruebe la campaña del año, actualiza aquí el año, las fechas (hora de Lima) y los montos.
+    // Desde el 1 de noviembre la portada muestra los plazos y los días que faltan. Mientras el año en curso no esté aquí,
+    // la web pasa sola a la campaña nueva y avisa que las fechas están por anunciarse.
     entrega: {
       anio: 2026,
       inicio: '2026-12-14T08:00:00-05:00', // inicio de la entrega (fecha y hora)

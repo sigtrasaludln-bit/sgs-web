@@ -1,0 +1,46 @@
+/* Tarjeta del Presente Navideño de la portada: ver TarjetaPresente.tsx */
+.tp { overflow: hidden; border-radius: 20px; color: var(--color-marca-900); background: #fff; box-shadow: 0 24px 48px -24px rgb(6 30 84 / 0.5), 0 0 0 1px rgb(11 77 162 / 0.12); }
+.tp-papel { display: block; width: 100%; height: auto; }
+.tp-papel text { font-family: inherit; }
+.tp-cuerpo { padding: 26px 28px 28px; }
+.tp-ceja { font-size: 14px; font-weight: 600; color: var(--color-marca-700); }
+.tp h3 { margin-top: 2px; font-size: clamp(24px, 5vw, 30px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.tp-texto { margin-top: 10px; font-size: 16px; line-height: 1.55; color: #46566b; text-wrap: pretty; }
+
+/* Los 12 meses: once de aporte y el regalo */
+.tp-meses { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.tp-meses li { display: flex; align-items: center; justify-content: center; gap: 4px; height: 42px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #46566b; background: #eef4fa; }
+.tp-meses .tp-pasado { background: #fbedc2; color: #6b4a00; }
+.tp-meses .tp-hoy { color: #fff; background: var(--color-marca-700); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-oro-500); }
+.tp-meses .tp-dic { color: var(--color-marca-900); background: var(--color-oro-500); }
+.tp-meses svg { width: 18px; height: 18px; flex: none; }
+.tp-nota { margin-top: 18px; font-size: 14px; line-height: 1.5; color: #46566b; }
+.tp-nota b { color: var(--color-marca-900); }
+
+/* Campaña con fechas */
+.tp-faltan { margin-top: 18px; font-size: 18px; font-weight: 600; }
+.tp-faltan b { display: inline-block; margin: 0 2px; font-size: 44px; font-weight: 800; line-height: 1; vertical-align: -5px; color: var(--color-marca-700); font-variant-numeric: tabular-nums; }
+.tp-datos { margin-top: 16px; border-top: 1px solid #d3e0ee; }
+.tp-datos div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid #d3e0ee; font-size: 15px; }
+.tp-datos dt { color: #46566b; }
+.tp-datos dd { font-weight: 700; text-align: right; }
+.tp-boton { margin-top: 22px; }
+
+/* La etiqueta se mece despacio, colgada del moño */
+.tp-etiqueta { transform-origin: 404px 112px; }
+.tp-viva .tp-etiqueta { animation: tp-mece 6s ease-in-out infinite; }
+@keyframes tp-mece { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1.5deg); } }
+@media (prefers-reduced-motion: reduce) { .tp-viva .tp-etiqueta { animation: none; } }
+
+@media (max-width: 420px) { .tp-cuerpo { padding: 22px 20px 24px; } .tp-meses { gap: 6px; } .tp-meses li { font-size: 13px; } .tp-meses svg { width: 15px; height: 15px; } }
+
+[data-modo=noche] .tp { color: #e6eef8; background: #0a2560; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); }
+[data-modo=noche] .tp-ceja { color: #7db8f2; }
+[data-modo=noche] :is(.tp-texto, .tp-nota, .tp-datos dt) { color: #b9c9df; }
+[data-modo=noche] .tp-nota b { color: #fff; }
+[data-modo=noche] .tp-meses li { color: #b9c9df; background: rgb(255 255 255 / 0.08); }
+[data-modo=noche] .tp-meses .tp-pasado { color: var(--color-oro-300); background: rgb(230 168 23 / 0.2); }
+[data-modo=noche] .tp-meses .tp-hoy { color: #fff; background: var(--color-marca-600); box-shadow: 0 0 0 2px #0a2560, 0 0 0 4px var(--color-oro-500); }
+[data-modo=noche] .tp-meses .tp-dic { color: var(--color-marca-900); background: var(--color-oro-500); }
+[data-modo=noche] .tp-faltan b { color: var(--color-oro-300); }
+[data-modo=noche] :is(.tp-datos, .tp-datos div) { border-color: rgb(255 255 255 / 0.16); }

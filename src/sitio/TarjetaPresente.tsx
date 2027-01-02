@@ -1,148 +1,123 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { MESES, MESES_LARGOS } from '../lib/formato'
 import { claseBrillo } from './brilloClases'
 import { SITIO } from './contenido'
-import { diaYMes, faltan, faseDelPresente, INICIO_ENTREGA, PUNTOS_PRESENTE, rangoEntrega } from './presente'
+import { anioCampania, diasHasta, diaYMes, faseDelPresente, fechasDe, INICIO_ENTREGA, mesActual, rangoEntrega, type Fase } from './presente'
+import './tarjeta-presente.css'
 
-/** Tarjeta del Presente Navideño en la portada: cuenta regresiva, los tres pasos del año y el acceso a la consulta. */
+/**
+ * Tarjeta del Presente Navideño en la portada: un regalo envuelto, con el año en la etiqueta.
+ * - De enero a octubre: el calendario de aportes, sin montos ni fechas (los aprueba la Junta Directiva cada año).
+ * - Desde el 1 de noviembre: la campaña. Si el año ya tiene fechas en contenido.ts, muestra plazos y días que faltan.
+ */
 export default function TarjetaPresente({ quieto }: { quieto: boolean }) {
-  const p = SITIO.presente
   const [ahora, setAhora] = useState(() => Date.now())
-  const fase = faseDelPresente(ahora)
-
   useEffect(() => {
-    if (fase === 'terminada') return
-    const id = window.setInterval(() => setAhora(Date.now()), 1000)
+    const id = window.setInterval(() => setAhora(Date.now()), 60_000)
     return () => window.clearInterval(id)
-  }, [fase])
+  }, [])
 
-  const t = faltan(INICIO_ENTREGA, ahora)
-  const dos = (n: number) => String(n).padStart(2, '0')
-  // Estado de cada paso: hecho, actual o pendiente.
-  const pasos: { titulo: string; detalle: string; estado: 'hecho' | 'ahora' | 'luego' }[] = [
-    { titulo: 'Aportas', detalle: `Enero a noviembre · S/ ${p.cuotaMensual} al mes`, estado: 'hecho' },
-    {
-      titulo: 'Regularizas',
-      detalle: `Hasta el ${diaYMes(p.entrega.limiteRegularizacion)} · S/ ${p.regularizacionMes.toFixed(2)} por mes`,
-      estado: fase === 'regulariza' ? 'ahora' : 'hecho',
-    },
-    { titulo: 'Recoges', detalle: rangoEntrega(), estado: fase === 'terminada' ? 'hecho' : fase === 'regulariza' ? 'luego' : 'ahora' },
-  ]
-  const avance = { regulariza: '50%', espera: '100%', entrega: '100%', terminada: '100%' }[fase]
+  const fase = faseDelPresente(ahora)
+  const anio = anioCampania(ahora)
+  const fechas = fechasDe(anio)
+  const conFechas = fechas && (fase === 'regulariza' || fase === 'espera' || fase === 'entrega')
+  const dias = diasHasta(INICIO_ENTREGA, ahora)
+
+  const texto: Record<Fase, string> = {
+    aporta: 'Tu regalo de diciembre se arma mes a mes. Mantén tus aportes al día y nosotros nos encargamos del resto.',
+    anuncio: 'La campaña ya está abierta. Muy pronto publicaremos aquí las fechas de entrega.',
+    regulariza: '¿Te falta algún mes? Todavía estás a tiempo de ponerte al día.',
+    espera: 'Ya casi es momento de recoger tu presente.',
+    entrega: 'La entrega está en curso. Acércate a recoger tu presente.',
+    terminada: `La entrega terminó. ¡Gracias por ser parte del sindicato! Nos vemos en diciembre de ${anio + 1}.`,
+  }
 
   return (
-    <div className="tarjeta-presente relative isolate overflow-hidden rounded-2xl p-7 text-[#E6EEF8] shadow-[0_20px_40px_-20px_rgba(6,30,84,.6)] sm:p-8">
-      {!quieto && PUNTOS_PRESENTE.map(([x, y, d]) => (
-        <i key={`${x}-${y}`} className="punto-presente" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} aria-hidden />
-      ))}
-      {!quieto && <Nieve />}
-      <Regalo quieto={quieto} />
+    <article className={`tp ${quieto ? '' : 'tp-viva'}`}>
+      <Envoltura anio={anio} />
+      <div className="tp-cuerpo">
+        <p className="tp-ceja">Beneficio para afiliados</p>
+        <h3>{SITIO.presente.titulo} {anio}</h3>
+        <p className="tp-texto">{texto[fase]}</p>
 
-      <p className="text-sm font-semibold uppercase tracking-wider text-oro-300">Beneficio para afiliados</p>
-      <h3 className="mt-1 max-w-[70%] text-2xl font-bold text-white sm:text-3xl">{p.titulo} {p.entrega.anio}</h3>
-      <p className="mt-3 max-w-[75%] text-sm text-marca-100">
-        {fase === 'terminada'
-          ? `La entrega ${p.entrega.anio} terminó. ¡Gracias! La próxima será en diciembre de ${p.entrega.anio + 1}.`
-          : <>Entrega del <strong className="text-white">{rangoEntrega()}</strong>, en tu establecimiento. Lleva tu DNI o CE.</>}
-      </p>
+        {conFechas ? (
+          <>
+            {fase !== 'entrega' && (
+              <p className="tp-faltan">{dias === 1 ? 'Falta' : 'Faltan'} <b>{dias}</b> {dias === 1 ? 'día' : 'días'} para la entrega</p>
+            )}
+            <dl className="tp-datos">
+              <div><dt>Ponte al día</dt><dd>Hasta el {diaYMes(fechas.limiteRegularizacion)}</dd></div>
+              <div><dt>Recoge</dt><dd>{rangoEntrega()}</dd></div>
+              <div><dt>Lleva</dt><dd>Tu DNI o CE</dd></div>
+            </dl>
+          </>
+        ) : fase !== 'terminada' && <Calendario mes={mesActual(ahora)} />}
 
-      {(fase === 'regulariza' || fase === 'espera') && (
-        <>
-          <div className="mt-5 grid grid-cols-4 gap-2" role="timer" aria-label={`Faltan ${t.dias} días y ${t.horas} horas para la entrega`}>
-            {[[t.dias, 'días'], [dos(t.horas), 'horas'], [dos(t.min), 'min'], [dos(t.seg), 'seg']].map(([v, l]) => (
-              <div key={l} className="rounded-xl border border-oro-300/35 bg-white/[.07] px-1 py-3 text-center">
-                <b className="tabular block text-3xl leading-none text-oro-300">{v}</b>
-                <span className="mt-1 block text-[12px] uppercase tracking-wider text-[#A9BCD6]">{l}</span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-[#A9BCD6]">para el inicio de la entrega</p>
-        </>
-      )}
-      {fase === 'entrega' && (
-        <p className="mt-5 rounded-xl border border-oro-300/40 bg-white/[.07] px-4 py-3 text-sm font-semibold text-oro-300">
-          🎁 La entrega está en curso hasta el {diaYMes(p.entrega.fin)}. Acércate a tu establecimiento.
-        </p>
-      )}
+        {fase === 'aporta' && (
+          <p className="tp-nota">La Junta Directiva definirá los montos y las fechas de este año. La campaña se abre el <b>1 de noviembre</b>.</p>
+        )}
 
-      <ol className="linea-presente relative mt-7 grid gap-4 sm:grid-cols-3 sm:gap-0" style={{ '--avance': avance } as CSSProperties}>
-        {pasos.map((x, i) => (
-          <li key={x.titulo} className="paso-li relative grid grid-cols-[56px_1fr] items-center gap-3 sm:block sm:px-1 sm:text-center">
-            <span className={`paso-presente paso-${x.estado} relative z-[1] grid place-items-center rounded-full text-lg font-extrabold sm:mx-auto sm:mb-2`}>
-              {x.estado === 'hecho' ? '✓' : i + 1}
-            </span>
-            <span>
-              <b className="block text-sm text-white">{x.titulo}</b>
-              <small className="text-xs text-[#A9BCD6]">{x.detalle}</small>
-            </span>
+        {fase === 'aporta'
+          ? <a href="#afiliate" className={claseBrillo('solido', false, 'tp-boton')}>Afíliate al sindicato <span className="flecha-mov" aria-hidden>→</span></a>
+          : <Link to="/consulta" className={claseBrillo('solido', false, 'tp-boton')}>Consulta si te corresponde <span className="flecha-mov" aria-hidden>→</span></Link>}
+      </div>
+    </article>
+  )
+}
+
+/** Los 11 meses de aporte y el regalo de diciembre. Muestra por qué mes vamos; no los aportes de la persona. */
+function Calendario({ mes }: { mes: number }) {
+  return (
+    <>
+      <p className="sr-only">Se aporta de enero a noviembre y se recibe en diciembre. Estamos en {MESES_LARGOS[mes - 1].toLowerCase()}.</p>
+      <ol className="tp-meses" aria-hidden>
+        {MESES.map((m, i) => (
+          <li key={m} className={i === 11 ? 'tp-dic' : i + 1 === mes ? 'tp-hoy' : i + 1 < mes ? 'tp-pasado' : ''}>
+            {i === 11 && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-5-7-4-5-1 .7 1 3 1 5 1Zm0 0c2-5 7-4 5-1-.7 1-3 1-5 1Z" /></svg>}
+            {m}
           </li>
         ))}
       </ol>
-
-      <Link to="/consulta" className={claseBrillo('oro', false, 'mt-7')}>
-        Consulta si te corresponde <span className="flecha-mov" aria-hidden>→</span>
-      </Link>
-      <p className="mt-3 text-xs text-[#A9BCD6]">Los casos especiales los evalúa la Secretaría General.</p>
-    </div>
+    </>
   )
 }
 
-// Copos de nieve en posiciones fijas (mismo resultado en cada carga): x %, tamaño px, opacidad, duración s, retraso s, vaivén px.
-let semilla = 7
-const azar = () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280
-const COPOS = Array.from({ length: 26 }, (_, i) => {
-  const estrella = i % 2 === 0
-  return {
-    estrella,
-    x: +(azar() * 100).toFixed(1),
-    t: +(estrella ? 9 + azar() * 9 : 2 + azar() * 4).toFixed(1),
-    o: +(0.45 + azar() * 0.5).toFixed(2),
-    d: +(7 + azar() * 7).toFixed(1),
-    r: +(azar() * 14).toFixed(1),
-    v: Math.round(azar() * 40 - 20),
-  }
-})
-
-/** Nieve que cae detrás del texto de la tarjeta. */
-function Nieve() {
+/** Papel dorado con lazo azul; el año va en la etiqueta que cuelga del moño. */
+function Envoltura({ anio }: { anio: number }) {
   return (
-    <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
-      {COPOS.map((c, i) => (
-        <i
-          key={i}
-          className={`copo-nieve ${c.estrella ? 'copo-estrella' : ''}`}
-          style={{ '--x': `${c.x}%`, '--t': `${c.t}px`, '--o': c.o, '--d': `${c.d}s`, '--r': `-${c.r}s`, '--v': `${c.v}px` } as CSSProperties}
-        >
-          {c.estrella ? '❄' : null}
-        </i>
-      ))}
-    </div>
-  )
-}
-
-/** Caja de regalo que tiembla cada pocos segundos, como si algo se moviera adentro, y junta nieve en la tapa. */
-function Regalo({ quieto }: { quieto: boolean }) {
-  return (
-    <svg viewBox="0 0 220 220" aria-hidden className="absolute right-4 top-4 w-24 overflow-visible drop-shadow-[0_14px_22px_rgba(0,0,0,.35)] sm:w-28">
+    <svg className="tp-papel" viewBox="0 0 540 210" role="img" aria-label={`Regalo del ${anio}`}>
       <defs>
-        <linearGradient id="rp-caja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1D7AD6" /><stop offset="1" stopColor="#0B4DA2" /></linearGradient>
-        <linearGradient id="rp-tapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3A93E8" /><stop offset="1" stopColor="#1D7AD6" /></linearGradient>
-        <linearGradient id="rp-cinta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F7D154" /><stop offset="1" stopColor="#E6A817" /></linearGradient>
+        <pattern id="tp-motivo" width="54" height="54" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+          <path d="M14 6l2.2 5.8L22 14l-5.8 2.2L14 22l-2.2-5.8L6 14l5.8-2.2z" fill="#fbe08a" />
+          <circle cx="41" cy="41" r="3" fill="#fff" opacity=".65" />
+        </pattern>
       </defs>
-      <g className={quieto ? '' : 'regalo-tiembla'}>
-        <rect x="40" y="98" width="140" height="102" rx="10" fill="url(#rp-caja)" />
-        <rect x="30" y="76" width="160" height="32" rx="8" fill="url(#rp-tapa)" />
-        <rect x="100" y="76" width="20" height="124" fill="url(#rp-cinta)" />
-        <path d="M110 76c-10-26-46-38-52-20-6 17 26 22 52 20Z" fill="url(#rp-cinta)" />
-        <path d="M110 76c10-26 46-38 52-20 6 17-26 22-52 20Z" fill="url(#rp-cinta)" />
-        <circle cx="110" cy="76" r="9" fill="#E6A817" />
-        <path
-          className={quieto ? '' : 'monton-nieve'}
-          d="M32 80c6-10 18-8 26-12 10-5 20 2 30-2 8-3 14-6 22-4 10 3 16 0 26-3 10-2 20 4 28 3 12-1 18 6 22 18H32z"
-          fill="#F4F8FF"
-        />
-        <circle cx="110" cy="152" r="22" fill="#061E54" stroke="#F7D154" strokeWidth="3" />
-        <text x="110" y="158" textAnchor="middle" fontSize="15" fontWeight="800" fill="#F7D154" fontFamily="system-ui">SGS</text>
+      <rect width="540" height="210" fill="#eab02c" />
+      <rect width="540" height="210" fill="url(#tp-motivo)" />
+      {/* Lazo: cinta vertical y horizontal */}
+      <path d="M394 0h46v210h-46z" fill="#0b4da2" />
+      <path d="M0 92h540v40H0z" fill="#0b4da2" />
+      <path d="M401 0v210M433 0v210M0 98h540M0 126h540" stroke="#7db8f2" strokeWidth="1.5" opacity=".7" />
+      {/* Etiqueta con el año */}
+      <g className="tp-etiqueta">
+        <path d="M404 112C360 84 330 82 292 92" fill="none" stroke="#061e54" strokeWidth="2.5" />
+        <g transform="rotate(-5 170 105)">
+          <path d="M52 50h212l42 34v42l-42 34H52a12 12 0 0 1-12-12V62a12 12 0 0 1 12-12Z" fill="#061e54" opacity=".22" transform="translate(4 6)" />
+          <path d="M52 50h212l42 34v42l-42 34H52a12 12 0 0 1-12-12V62a12 12 0 0 1 12-12Z" fill="#fff" />
+          <circle cx="282" cy="105" r="8" fill="#eab02c" stroke="#061e54" strokeWidth="2.5" />
+          <text x="62" y="84" fontSize="15" fontWeight="700" fill="#0b4da2">Para ti, en diciembre</text>
+          <text x="60" y="143" fontSize="64" fontWeight="800" letterSpacing="-2" fill="#061e54">{anio}</text>
+        </g>
+      </g>
+      {/* Moño */}
+      <g className="tp-mono">
+        <path d="M410 120l-34 74 22-6 12 18 20-72z" fill="#083d82" />
+        <path d="M424 120l34 74-22-6-12 18-20-72z" fill="#0b4da2" />
+        <path d="M417 112C392 54 318 50 326 96c6 36 62 34 91 16Z" fill="#1d7ad6" />
+        <path d="M417 112c25-58 99-62 91-16-6 36-62 34-91 16Z" fill="#1d7ad6" />
+        <path d="M411 110c-22-30-60-38-62-16-1 18 36 22 62 16Zm12 0c22-30 60-38 62-16 1 18-36 22-62 16Z" fill="#083d82" />
+        <rect x="399" y="94" width="36" height="36" rx="11" fill="#0b4da2" stroke="#7db8f2" strokeWidth="1.5" />
       </g>
     </svg>
   )
