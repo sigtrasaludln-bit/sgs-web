@@ -8,13 +8,15 @@ import { enSoles, fecha, fechaHora, MESES_LARGOS } from '../lib/formato'
 import type { Movimiento } from '../lib/tipos'
 import { Boton, Insignia } from './ui'
 
-export default function BandejaRevision({ pendientes, cerrado, aprobandoId, alAprobar, alObservar, alAnular }: {
+export default function BandejaRevision({ pendientes, cerrado, aprobandoId, alAprobar, alObservar, alAnular, notaPropio = 'Lo registraste tú: debe revisarlo otro cargo.' }: {
   pendientes: Movimiento[]
   cerrado: (m: Movimiento) => boolean
   aprobandoId: number | null
   alAprobar: (m: Movimiento) => void
   alObservar: (m: Movimiento) => void
   alAnular: (m: Movimiento) => void
+  /** Texto para lo que registró quien revisa («Lo revisa: …»). */
+  notaPropio?: string
 }) {
   const [elegido, setElegido] = useState<number | null>(null)
   // Si el elegido ya se revisó (salió de la lista), pasa al primero que quede
@@ -84,7 +86,7 @@ export default function BandejaRevision({ pendientes, cerrado, aprobandoId, alAp
           </div>
           {(bloqueado || m.propio || sinComprobante) && (
             <p className="mt-2 text-xs text-slate-500">
-              {bloqueado ? '🔒 El mes está cerrado: ya no se modifica.' : m.propio ? 'Lo registraste tú: debe revisarlo otro miembro de la SG.' : 'Falta el comprobante: obsérvalo para que Economía lo adjunte.'}
+              {bloqueado ? '🔒 El mes está cerrado: ya no se modifica.' : m.propio ? notaPropio : 'Falta el comprobante: obsérvalo para que Economía lo adjunte.'}
             </p>
           )}
           <p className="mt-4 hidden text-[11px] text-slate-400 lg:block">

@@ -163,7 +163,7 @@ export function Encabezado({ titulo, descripcion, acciones }: { titulo: string; 
 }
 
 /** Ventana modal nativa (<dialog>): accesible y se cierra con Esc. */
-export function Dialogo({ abierto, titulo, alCerrar, children, ancho = 'normal' }: { abierto: boolean; titulo: string; alCerrar: () => void; children: ReactNode; ancho?: 'normal' | 'amplio' }) {
+export function Dialogo({ abierto, titulo, alCerrar, children, ancho = 'normal' }: { abierto: boolean; titulo: string; alCerrar: () => void; children: ReactNode; ancho?: 'normal' | 'amplio' | 'visor' }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -176,7 +176,7 @@ export function Dialogo({ abierto, titulo, alCerrar, children, ancho = 'normal' 
       ref={ref}
       // Solo su propio cierre: el de un diálogo anidado (p. ej. el editor de imagen) no debe cerrar este
       onClose={(e) => { if (e.target === e.currentTarget) alCerrar() }}
-      className={`m-auto ${ancho === 'amplio' ? 'w-[min(48rem,calc(100vw-2rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40`}
+      className={`m-auto ${ancho === 'visor' ? 'w-[min(64rem,calc(100vw-2rem))]' : ancho === 'amplio' ? 'w-[min(48rem,calc(100vw-2rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40`}
     >
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
         <h2 className="text-base font-semibold text-slate-900">{titulo}</h2>

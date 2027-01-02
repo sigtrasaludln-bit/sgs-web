@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Aviso, Boton, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
 import { useMensaje } from '../components/Toasts'
-import { api, descargar, mensajeDeError } from '../lib/api'
+import { api, descargar, mensajeDeError, verArchivo } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { fecha, fechaHora, hoyLima } from '../lib/formato'
 import type { Catalogo } from '../lib/tipos'
@@ -149,6 +149,7 @@ function DetalleFicha({ id, alCerrar }: { id: number; alCerrar: () => void }) {
   const [vista, setVista] = useState<'ficha' | 'observar' | 'registrar' | 'eliminar'>('ficha')
   const [observacion, setObservacion] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [verEscaneo, setVerEscaneo] = useState(false)
 
   const f = useQuery({ queryKey: ['ficha', id], queryFn: () => api<FichaDetalle>(`/api/fichas/${id}`) })
   const eess = useQuery({ queryKey: ['establecimientos'], queryFn: () => api<Catalogo[]>('/api/establecimientos'), staleTime: 300_000, enabled: vista === 'registrar' })
@@ -206,6 +207,11 @@ function DetalleFicha({ id, alCerrar }: { id: number; alCerrar: () => void }) {
 
   return (
     <div className="space-y-5">
+      {d.escaneo && (
+        <Dialogo abierto={verEscaneo} titulo="Escaneo de la ficha firmada" ancho="visor" alCerrar={() => setVerEscaneo(false)}>
+          <VisorEscaneo ruta={`/api/fichas/${id}/escaneo`} nombre={d.escaneo.nombreArchivo} alCerrar={() => setVerEscaneo(false)} />
+        </Dialogo>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-lg font-semibold text-slate-900">{d.apellidoPaterno} {d.apellidoMaterno}, {d.nombres}</p>
@@ -240,7 +246,7 @@ function DetalleFicha({ id, alCerrar }: { id: number; alCerrar: () => void }) {
               <p className="text-xs text-slate-500">Ficha firmada · subida el {fechaHora(d.escaneo.subidoEn)} · {Math.max(1, Math.round(d.escaneo.tamanio / 1024))} KB</p>
             </div>
             <div className="flex gap-2">
-              <Boton variante="secundario" onClick={() => descargar(`/api/fichas/${id}/escaneo`, d.escaneo!.nombreArchivo).catch((e) => setError(mensajeDeError(e)))}>Ver escaneo</Boton>
+              <Boton variante="secundario" onClick={() => setVerEscaneo(true)}>Ver escaneo</Boton>
               {puedeEditar && !cerrada && <SubirArchivo texto="Reemplazar" cargando={subir.isPending} alElegir={(a) => subir.mutate(a)} />}
             </div>
           </div>
@@ -293,6 +299,37 @@ function DetalleFicha({ id, alCerrar }: { id: number; alCerrar: () => void }) {
       {puedeRegistrar && !cerrada && !d.escaneo && vista === 'ficha' && (
         <p className="-mt-3 text-right text-xs text-slate-500">«Registrar en el padrón» se habilita al subir el escaneo firmado.</p>
       )}
+    </div>
+  )
+}
+
+/** Escaneo de la ficha firmada en una ventana, sin descargarlo: PDF con su visor o imagen ajustada. */
+function VisorEscaneo({ ruta, nombre, alCerrar }: { ruta: string; nombre: string; alCerrar: () => void }) {
+  const [archivo, setArchivo] = useState<{ url: string; tipo: string } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    let url: string | null = null
+    let vigente = true
+    verArchivo(ruta).then((a) => { url = a.url; if (vigente) setArchivo(a); else URL.revokeObjectURL(a.url) }).catch((e) => { if (vigente) setError(mensajeDeError(e)) })
+    return () => { vigente = false; if (url) URL.revokeObjectURL(url) }
+  }, [ruta])
+  return (
+    <div className="space-y-3">
+      {error && <Aviso>{error}</Aviso>}
+      {!archivo && !error && <Cargando texto="Abriendo el escaneo…" />}
+      {archivo && (archivo.tipo.startsWith('image/')
+        ? <div className="max-h-[75vh] overflow-auto rounded-lg bg-slate-100 p-2"><img src={archivo.url} alt={`Escaneo: ${nombre}`} className="mx-auto h-auto max-w-full rounded shadow" /></div>
+        // Algunos celulares no muestran PDF dentro de la página: se abre en una pestaña con su visor
+        : navigator.pdfViewerEnabled === false
+          ? <Aviso tipo="info">Este equipo no muestra el PDF dentro de la ventana. <a href={archivo.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Ábrelo aquí</a> o descárgalo.</Aviso>
+          : <iframe title={`Escaneo: ${nombre}`} src={archivo.url} className="h-[75vh] w-full rounded-lg bg-slate-100 ring-1 ring-slate-200" />)}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-xs text-slate-500">📎 {nombre}</p>
+        <div className="flex gap-2">
+          <Boton variante="secundario" onClick={() => descargar(ruta, nombre).catch((e) => setError(mensajeDeError(e)))}>Descargar</Boton>
+          <Boton onClick={alCerrar}>Cerrar</Boton>
+        </div>
+      </div>
     </div>
   )
 }

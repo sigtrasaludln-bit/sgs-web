@@ -5,6 +5,7 @@ import AvisosTesoreria from '../components/AvisosTesoreria'
 import BandejaRevision from '../components/BandejaRevision'
 import CategoriasTesoreria from '../components/CategoriasTesoreria'
 import ConsolidadoDiris from '../components/ConsolidadoDiris'
+import RevisionGastosSG from '../components/RevisionGastosSG'
 import type { DepositoPrecarga } from '../components/ControlMensual'
 import TableroTesoreria from '../components/TableroTesoreria'
 import VistaComprobante from '../components/VistaComprobante'
@@ -12,6 +13,7 @@ import { Aviso, Boton, Campo, Cargando, Cifra, Dialogo, Encabezado, Insignia, Se
 import { useMensaje } from '../components/Toasts'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { textoLoRevisa, useRevisoresGastosSg } from '../lib/revisoresGastosSg'
 import { anioActual, enSoles, fecha, hoyLima, MESES_LARGOS } from '../lib/formato'
 import type { Categoria, Movimiento, MovimientoRequest, Regimen, ResumenTesoreria, SaldoInicial } from '../lib/tipos'
 
@@ -37,6 +39,8 @@ function TesoreriaCompleta() {
   const puedeAprobar = tiene('TESORERIA:APROBAR')
   // Ve la Tesorería sin poder registrar todo: registra y corrige solo sus gastos operativos (movilidad, alimentación…)
   const soloGastos = !puedeEditar && tiene('GASTOS:EDITAR')
+  // Lo que registra quien aprueba (la SG) lo revisa el cargo con «Revisar gastos de la SG»
+  const revisores = useRevisoresGastosSg(puedeAprobar)
   const [params, setParams] = useSearchParams()
   const estado = params.get('estado') ?? ''
   const tipo = params.get('tipo') ?? ''
@@ -176,6 +180,9 @@ function TesoreriaCompleta() {
         alRegistrar={() => setFormulario('nuevo')}
       />
 
+      {/* Segundo aprobador: los gastos que registró la Secretaría General */}
+      {tiene('GASTOS_SG:APROBAR') && !puedeAprobar && <RevisionGastosSG />}
+
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div className="sm:col-span-2 xl:col-span-1">
           <Cifra
@@ -256,6 +263,7 @@ function TesoreriaCompleta() {
               alAprobar={(m) => aprobar.mutate(m)}
               alObservar={(m) => setAccion({ tipo: 'observar', movimiento: m })}
               alAnular={(m) => setAccion({ tipo: 'anular', movimiento: m })}
+              notaPropio={textoLoRevisa(revisores)}
             />
           )
         ) : <>
@@ -338,7 +346,7 @@ function TesoreriaCompleta() {
                         </div>
                         {puedeAprobar && !cerrado && m.estado === 'REGISTRADO' && (m.propio || faltaComprobante(m)) && (
                           <p className="mt-1 max-w-56 whitespace-normal text-right text-xs text-slate-500">
-                            {m.propio ? 'Lo registraste tú: debe revisarlo otro miembro de la SG.' : 'Falta el comprobante para aprobar.'}
+                            {m.propio ? textoLoRevisa(revisores) : 'Falta el comprobante para aprobar.'}
                           </p>
                         )}
                       </td>
@@ -408,6 +416,7 @@ const faltaComprobante = (m: Movimiento) => m.tipo === 'EGRESO' && !m.tieneCompr
  * No ve saldos ni movimientos de otros; la Secretaría General aprueba.
  */
 function MisGastos() {
+  const { tiene } = useAuth()
   const qc = useQueryClient()
   const setMensaje = useMensaje()
   const archivoRef = useRef<HTMLInputElement>(null)
@@ -441,6 +450,7 @@ function MisGastos() {
         descripcion="Registra tus gastos de movilidad, alimentación y similares. La Secretaría General los revisa y los aprueba con su comprobante."
         acciones={<Boton onClick={() => setFormulario('nuevo')}>+ Registrar gasto</Boton>}
       />
+      {tiene('GASTOS_SG:APROBAR') && <RevisionGastosSG />}
       {observados.length > 0 && <div className="mb-4"><Aviso>Tienes {observados.length} gasto{observados.length === 1 ? '' : 's'} observado{observados.length === 1 ? '' : 's'}: lee la observación, corrígelo y vuelve a enviarlo.</Aviso></div>}
       {sinComprobante.length > 0 && <div className="mb-4"><Aviso tipo="info">Falta el comprobante en {sinComprobante.length} gasto{sinComprobante.length === 1 ? '' : 's'}: sin él la Secretaría General no puede aprobarlo.</Aviso></div>}
 

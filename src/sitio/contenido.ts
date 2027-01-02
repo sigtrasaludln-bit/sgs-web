@@ -112,9 +112,9 @@ export const SITIO = {
     whatsapp: '51927996883', // WhatsApp principal (Secretaría General). Solo números, con código de país.
     facebook: '',       // enlace completo
     direccion: 'Cal. 7 Mz P5 Lte 31 – Urb. Pro (2da) – Los Olivos – Lima',
-    // Lo que se busca en Google Maps (mapa de fondo y botón «Cómo llegar»). Si tienen las coordenadas
-    // exactas del local, pueden ponerlas aquí, por ejemplo: '-11.9234,-77.0412'
-    mapa: 'Calle 7 Mz P5 Lote 31, Urbanización Pro Segunda Etapa, Los Olivos, Lima, Perú',
+    // Punto exacto del local en Google Maps (mapa de fondo y botón «Cómo llegar»): latitud,longitud.
+    // Tomado del enlace que compartió la Junta Directiva (https://maps.app.goo.gl/ptCHmfSv9oD4gqWx5).
+    mapa: '-11.9333175,-77.0797604',
     horario: 'Lunes a viernes de 9:00 a. m. a 4:00 p. m.',
     // Para el aviso «Abierto ahora / Cerrado» (hora de Lima). Días: 1 = lunes … 7 = domingo.
     atencion: { dias: [1, 2, 3, 4, 5], desde: 9, hasta: 16 },

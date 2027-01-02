@@ -95,6 +95,13 @@ export async function urlDeImagen(ruta: string): Promise<string> {
   return URL.createObjectURL(await respuesta.blob())
 }
 
+/** Trae un archivo protegido (PDF o imagen) para verlo en pantalla: URL local y tipo. Liberar con URL.revokeObjectURL. */
+export async function verArchivo(ruta: string): Promise<{ url: string; tipo: string }> {
+  const respuesta = await peticion(ruta)
+  const blob = await respuesta.blob()
+  return { url: URL.createObjectURL(blob), tipo: blob.type }
+}
+
 /** Descarga un archivo protegido (Excel, comprobante) y lo guarda con su nombre. */
 export async function descargar(ruta: string, nombrePorDefecto: string): Promise<void> {
   const respuesta = await peticion(ruta)
