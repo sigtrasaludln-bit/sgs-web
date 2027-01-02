@@ -248,7 +248,10 @@ export default function Portada() {
         </div>
       </section>
 
-      {/* Nosotros, con figuras del abrazo flotando */}
+      {/* Afiliación: beneficios, requisitos y los pasos con la imagen que se revela */}
+      <SeccionAfiliacion quieto={quieto} />
+
+      {/* Nosotros, con figuras del abrazo flotando (va después de Afíliate: primero lo que busca quien llega) */}
       <section id="nosotros" ref={nosotros} className="relative scroll-mt-20 overflow-hidden bg-marca-50 pb-20 noche:bg-marca-900">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {FLOTANTES.map(([src, lado, y, v, w]) => (
@@ -258,9 +261,6 @@ export default function Portada() {
         </div>
         <SeccionNosotros quieto={quieto} />
       </section>
-
-      {/* Afiliación: beneficios, requisitos y los pasos con la imagen que se revela */}
-      <SeccionAfiliacion quieto={quieto} />
 
       {/* Presencia en Lima Norte (cintas de establecimientos) y accesos a «Nosotros», encima de Transparencia */}
       <section className="relative overflow-hidden bg-marca-50 noche:bg-marca-900">
