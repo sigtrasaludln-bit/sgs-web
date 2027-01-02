@@ -7,10 +7,15 @@
  * Con los mismos datos se llena la segunda hoja: la autorización de descuento por planilla dirigida a la DIRIS
  * (texto del modelo oficial «Autorización de descuento por aporte sindical 2026 V3»).
  */
+import { useQuery } from '@tanstack/react-query'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api, mensajeDeError } from '../../lib/api'
 import './ficha.css'
+import {
+  OCUPACIONES_FRECUENTES, ORDEN_ESTABLECIMIENTOS, ORDEN_OCUPACIONES, grupoEstablecimiento, grupoOcupacion, nombreOcupacion,
+} from './catalogoFicha'
+import ListaCatalogo from './ListaCatalogo'
 import ctePeru from './img/cte-peru.webp'
 import cideps from './img/cideps.webp'
 import ctp from './img/ctp.webp'
@@ -54,6 +59,10 @@ function fecha(ddmmaaaa: string): Date | null {
 }
 
 const LARGO_DOC = { DNI: 8, CE: 9, '': 9 } as const
+
+/** Opciones de la ficha: los catálogos que la Junta Directiva mantiene en el panel (Catálogos). */
+type CatalogosFicha = { establecimientos: { nombre: string; ris: string | null }[]; ocupaciones: string[] }
+const catalogosFicha = () => api<CatalogosFicha>('/api/publico/ficha/catalogos', { token: '' })
 
 function errores(d: Datos, anio: number, guardar = false): Partial<Record<keyof Datos, string>> {
   const e: Partial<Record<keyof Datos, string>> = {}
@@ -99,6 +108,9 @@ function Cajas({ valor, largo, alCambiar, etiqueta, separar = [], numerico = tru
 
 export default function FichaAfiliacion() {
   const [d, setD] = useState<Datos>(VACIO)
+  // Sin catálogo (sin conexión o error), los campos quedan como texto libre
+  const catalogos = useQuery({ queryKey: ['ficha-catalogos'], queryFn: catalogosFicha, staleTime: 10 * 60_000, retry: 1 })
+  const establecimientos = catalogos.data?.establecimientos ?? []
   const [verErrores, setVerErrores] = useState(false)
   const hoy = hoyLima()
   // Copia en el sindicato: solo con este consentimiento aparte (no se imprime)
@@ -191,12 +203,22 @@ export default function FichaAfiliacion() {
         <div className={`fa-aviso fa-guardar ${guardar ? 'on' : ''}`}>
           <label>
             <input type="checkbox" checked={guardar} onChange={(e) => { setGuardar(e.target.checked); setEnvio(null) }} />
+            <span className="fa-caja" aria-hidden><svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg></span>
             <span>
-              <b>Guardar una copia en el sindicato</b> (opcional)
+              <span className="fa-guardar-tit">
+                <b>Guardar una copia en el sindicato</b>
+                <span className="fa-insignia">{guardar ? '✓ Copia activada' : '★ Recomendado'}</span>
+                <span className="fa-opcional">(opcional)</span>
+              </span>
               <small>
                 Acepto que SIGTRASALUD Lima Norte guarde esta ficha solo para tramitar mi afiliación y registrarme en el padrón.
                 La verá únicamente la Junta Directiva del sindicato. Puedo pedir que se borre escribiendo a sigtrasaludln@gmail.com.
               </small>
+              {!envio && (
+                <span className="fa-pista">
+                  {guardar ? 'Listo: al imprimir, tu ficha también queda guardada en el sindicato.' : <><i aria-hidden>👈</i> Márcala y tu afiliación se registra más rápido</>}
+                </span>
+              )}
             </span>
           </label>
           {envio && (
@@ -284,11 +306,21 @@ export default function FichaAfiliacion() {
           <h4><b>2</b> Datos laborales</h4>
           <div className="fa-filas">
             <div className="fa-fila g21">
-              {campo('establecimiento', 'Establecimiento de salud donde trabajas', texto('establecimiento', 'Establecimiento de salud', { max: 100 }))}
+              {campo('establecimiento', 'Establecimiento de salud donde trabajas',
+                <ListaCatalogo valor={d.establecimiento} etiqueta="Establecimiento de salud" max={100} placeholder="Escribe para buscar, ej.: Santa Luzmila"
+                  opciones={establecimientos.map((e) => e.nombre)} grupo={grupoEstablecimiento} orden={ORDEN_ESTABLECIMIENTOS}
+                  alCambiar={(t, elegido) => {
+                    // Al elegir de la lista, la RIS se completa con la del catálogo (si la tiene)
+                    const ris = elegido ? establecimientos.find((e) => e.nombre === elegido)?.ris : null
+                    setD((x) => ({ ...x, establecimiento: t, ris: ris ? ris.toLocaleUpperCase('es') : x.ris }))
+                  }} />)}
               {campo('ris', 'RIS', texto('ris', 'RIS', { max: 40 }))}
             </div>
             <div className="fa-fila g1">
-              {campo('cargo', 'Cargo u ocupación (médico, enfermera, obstetra, técnico, administrativo, etc.)', texto('cargo', 'Cargo u ocupación', { max: 80 }))}
+              {campo('cargo', 'Cargo u ocupación (médico, enfermera, obstetra, técnico, administrativo, etc.)',
+                <ListaCatalogo valor={d.cargo} etiqueta="Cargo u ocupación" max={80} placeholder="Elige o escribe, ej.: Técnico en enfermería"
+                  opciones={catalogos.data?.ocupaciones ?? []} mostrar={nombreOcupacion} grupo={grupoOcupacion} orden={ORDEN_OCUPACIONES}
+                  frecuentes={OCUPACIONES_FRECUENTES} alCambiar={(t) => poner('cargo', t)} />)}
             </div>
             <div className="fa-fila g1">
               <div className={`fa-campo ${verErrores && err.otro ? 'fa-mal' : ''}`}>

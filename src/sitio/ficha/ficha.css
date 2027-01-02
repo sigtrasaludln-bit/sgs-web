@@ -173,13 +173,55 @@
   .fa-nota { display: none; }
 }
 
-/* Consentimiento para guardar una copia en el sindicato (no se imprime: lleva .fa-aviso) */
-.fa-guardar { border-style: dashed; }
-.fa-guardar.on { border-style: solid; border-color: #8fd3b8; background: #f2fbf7; }
-.fa-guardar label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-.fa-guardar input { margin-top: 3px; width: 16px; height: 16px; accent-color: #0b4da2; flex: none; }
-.fa-guardar small { display: block; margin-top: 2px; font-size: 12px; color: #4b5d7a; }
-.fa-envio { margin: 8px 0 0 26px; font-size: 12.5px; font-weight: 600; }
+/* Consentimiento para guardar una copia en el sindicato (no se imprime: lleva .fa-aviso).
+   Sin marcar llama la atención (borde dorado que late, destello e insignia); marcada se calma y se pone verde.
+   Nunca viene marcada de antemano: el consentimiento debe ser libre (Ley 29733). */
+.fa-guardar { position: relative; overflow: hidden; border: 2px solid #f2c14e; background: linear-gradient(180deg, #fffbeb, #fff); animation: fa-aro 2.2s ease-out infinite; transition: border-color .4s, background .4s; }
+@keyframes fa-aro { 0% { box-shadow: 0 0 0 0 rgba(242, 193, 78, .55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(242, 193, 78, 0); } }
+.fa-guardar::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%); translate: -120% 0; animation: fa-destello 3.6s ease-in-out infinite; }
+@keyframes fa-destello { 0%, 55% { translate: -120% 0; } 85%, 100% { translate: 120% 0; } }
+.fa-guardar label { position: relative; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.fa-guardar input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fa-caja { flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 8px; border: 2.5px solid #d9a020; background: #fff; display: grid; place-items: center; animation: fa-late 2.2s ease-in-out infinite; transition: background .25s, border-color .25s; }
+@keyframes fa-late { 50% { transform: scale(1.12); } }
+.fa-caja svg { width: 17px; height: 17px; fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .35s ease .05s; }
+.fa-guardar input:focus-visible + .fa-caja { outline: 3px solid #0b4da2; outline-offset: 3px; }
+.fa-guardar-tit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.fa-insignia { display: inline-flex; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 99px; background: #f2c14e; color: #3d2a00; }
+.fa-opcional { font-size: 12.5px; color: #6b7fa3; }
+.fa-guardar small { display: block; margin-top: 4px; font-size: 12.5px; color: #4b5d7a; }
+.fa-pista { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; font-weight: 700; color: #8a5d00; }
+.fa-pista i { font-style: normal; display: inline-block; animation: fa-toca 1.2s ease-in-out infinite; }
+@keyframes fa-toca { 50% { transform: translateX(-4px); } }
+.fa-guardar.on { border-color: #34c38f; background: linear-gradient(180deg, #ecfdf5, #fff); animation: none; box-shadow: 0 10px 24px -16px rgba(14, 159, 110, .8); }
+.fa-guardar.on::before { animation: none; opacity: 0; }
+.fa-guardar.on .fa-caja { background: #0e9f6e; border-color: #0e9f6e; animation: fa-salta .4s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes fa-salta { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+.fa-guardar.on .fa-caja svg { stroke-dashoffset: 0; }
+.fa-guardar.on .fa-insignia { background: #0e9f6e; color: #fff; }
+.fa-guardar.on .fa-pista { color: #047857; }
+@media (prefers-reduced-motion: reduce) { .fa-guardar, .fa-guardar::before, .fa-caja, .fa-pista i { animation: none !important; } }
+
+/* Establecimiento y cargo: lista de opciones de los catálogos (no se imprime) */
+.fa-combo { position: relative; display: block; }
+.fa-opciones { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow: auto; padding: 6px; border-radius: 12px; background: #fff;
+  box-shadow: 0 24px 50px -20px rgba(6, 30, 84, .55), 0 0 0 1px rgba(11, 77, 162, .12); font-size: 14px; text-transform: none; letter-spacing: 0; animation: fa-baja .15s ease-out; }
+@keyframes fa-baja { from { opacity: 0; transform: translateY(-4px); } }
+.fa-opciones button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; font-size: 14px; font-weight: 500; color: #061e54; cursor: pointer; }
+.fa-opciones button:hover, .fa-opciones button.act { background: #eef5ff; }
+.fa-opciones button.sel { font-weight: 700; color: #0b4da2; }
+.fa-opciones mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; }
+.fa-grupo { display: block; padding: 8px 10px 3px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8a5d00; }
+.fa-vacio { display: block; margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: #f8fafe; font-size: 13px; color: #4f6488; }
+.fa-rapidas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 6px 8px; border-bottom: 1px solid #e3e9f3; margin-bottom: 2px; }
+.fa-rapidas small { font-size: 12px; color: #6b7fa3; margin-right: 2px; }
+.fa-opciones .fa-rapidas button { display: inline-block; width: auto; padding: 5px 11px; border: 1px solid #cfdaea; border-radius: 99px; font-size: 13px; font-weight: 600; }
+.fa-opciones .fa-rapidas button.sel { background: #0b4da2; border-color: #0b4da2; color: #fff; }
+/* La sección con listas deja que la lista sobresalga (en papel sigue igual) */
+@media screen { .fa-sec:has(.fa-combo) { overflow: visible; } .fa-sec:has(.fa-combo) > h4 { border-radius: 2.1mm 2.1mm 0 0; } }
+@media print { .fa-opciones { display: none !important; } }
+
+.fa-envio { margin: 8px 0 0 38px; font-size: 12.5px; font-weight: 600; }
 .fa-envio.ok { color: #047857; }
 .fa-envio.error { color: #9a3412; }
 .fa-envio.enviando { color: #1d3b6e; }
