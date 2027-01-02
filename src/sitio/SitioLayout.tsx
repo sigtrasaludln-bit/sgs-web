@@ -5,6 +5,7 @@ import { SITIO } from './contenido'
 import Sello from './sello/Sello'
 import InterruptorModo from './InterruptorModo'
 import MenuMovil from './MenuMovil'
+import RedesPie from './RedesPie'
 import MenuNosotros from './menu/MenuNosotros'
 import CintaEnVivo from './envivo/CintaEnVivo'
 import { useModo } from './modo'
@@ -148,6 +149,7 @@ export default function SitioLayout() {
             <p className="mt-4 text-xs text-marca-100/70">
               Tus datos personales están protegidos conforme a la Ley N.° 29733. Solo la Junta Directiva accede a ellos.
             </p>
+            <RedesPie />
           </div>
         </div>
         <p className="border-t border-white/10 py-4 text-center text-xs text-marca-100/70">© {ANIO} {SITIO.nombre}</p>
