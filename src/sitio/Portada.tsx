@@ -24,6 +24,7 @@ import pRojo from './nosotros/persona-rojo.webp'
 import pVerde from './nosotros/persona-verde.webp'
 import RotatingText from '../components/RotatingText'
 import Bienvenida from './Bienvenida'
+import FranjaProximos from './agenda/FranjaProximos'
 import LucesNoche from './LucesNoche'
 import MapaDia from './MapaDia'
 import { debeMostrarBienvenida } from './bienvenidaDatos'
@@ -247,6 +248,9 @@ export default function Portada() {
           {!!comunicados.data?.length && <CarruselComunicados comunicados={comunicados.data.slice(0, 12)} />}
         </div>
       </section>
+
+      {/* Agenda: los próximos eventos públicos (no aparece si no hay) */}
+      <FranjaProximos />
 
       {/* Afiliación: beneficios, requisitos y los pasos con la imagen que se revela */}
       <SeccionAfiliacion quieto={quieto} />

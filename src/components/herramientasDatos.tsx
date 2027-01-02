@@ -20,6 +20,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   { a: '/panel/comunicados', texto: 'Comunicados', desc: 'Noticias de la portada', grupo: GRUPOS[2], icono: 'comunicados', color: '#C2410C', fondo: '#FDEBDF', palabras: 'noticias anuncios avisos portada web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-beneficios', texto: 'Beneficios', desc: 'Tarjetas de convenios', grupo: GRUPOS[2], icono: 'beneficios', color: '#BE185D', fondo: '#FCE7F3', palabras: 'convenios descuentos beneficios web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-transmisiones', texto: 'En vivo', desc: 'Transmisiones en YouTube', grupo: GRUPOS[2], icono: 'envivo', color: '#C62828', fondo: '#FDE7E7', palabras: 'live transmision youtube video vivo web', permiso: 'COMUNICADOS:VER' },
+  { a: '/panel/web-agenda', texto: 'Agenda', desc: 'Eventos del sindicato', grupo: GRUPOS[2], icono: 'agenda', color: '#6D28D9', fondo: '#EDE9FE', palabras: 'agenda eventos calendario asamblea reunion capacitacion almuerzo cumpleanos actividades web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-junta', texto: 'Junta Directiva', desc: 'Constancia ROSSP y cargos', grupo: GRUPOS[2], icono: 'junta', color: '#0B2A6B', fondo: '#E3E8F3', palabras: 'junta directiva rossp constancia cargos secretarias personal web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-documentos', texto: 'Doc. institucionales', desc: 'Tarjetas de Transparencia', grupo: GRUPOS[2], icono: 'documentos', color: '#0E7490', fondo: '#CFFAFE', palabras: 'documentos institucionales transparencia ruc rossp resolucion constitucion portada web tarjetas', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/mi-ficha', texto: 'Mi ficha web', desc: 'Mi foto y datos en Nosotros', grupo: GRUPOS[2], icono: 'ficha', color: '#0F766E', fondo: '#DDF4F1', palabras: 'mi ficha perfil foto profesion whatsapp celular nuestro equipo nosotros privacidad' },
@@ -45,6 +46,8 @@ export const ICONOS = {
   // etiqueta de descuento: convenios
   beneficios: <g className="ico-anim ico-etiqueta"><path className="ico-d" d="M3 11.6V4a1 1 0 0 1 1-1h7.6a1 1 0 0 1 .7.3l8.4 8.4a1 1 0 0 1 0 1.4l-7.6 7.6a1 1 0 0 1-1.4 0L3.3 12.3a1 1 0 0 1-.3-.7z" /><circle cx="7.3" cy="7.3" r="1.3" /><path d="m9.5 15.5 5-5" /><circle cx="10.2" cy="11" r=".9" /><circle cx="14" cy="14.8" r=".9" /></g>,
   // cámara con punto «en vivo»
+  // calendario con el día marcado: la agenda
+  agenda: <g className="ico-anim"><rect className="ico-d" x="3" y="5" width="18" height="16" rx="2.5" /><path d="M3 10h18M8 3v4M16 3v4" /><rect x="13" y="13.5" width="4" height="4" rx="1" fill="currentColor" stroke="none" /></g>,
   envivo: <g className="ico-anim"><rect className="ico-d" x="2" y="6" width="14" height="12" rx="2.2" /><path d="m16 10.2 5.2-3a.5.5 0 0 1 .8.4v8.8a.5.5 0 0 1-.8.4l-5.2-3z" /><circle className="ico-vivo" cx="6.5" cy="10" r="1.7" stroke="none" /></g>,
   // organigrama: cargos de la Junta
   junta: <g className="ico-anim"><rect className="ico-d" x="9" y="2.5" width="6" height="5" rx="1.2" /><rect x="2.5" y="16.5" width="6" height="5" rx="1.2" /><rect x="15.5" y="16.5" width="6" height="5" rx="1.2" /><path className="ico-rama" d="M12 7.5V12M5.5 16.5V12h13v4.5" /></g>,

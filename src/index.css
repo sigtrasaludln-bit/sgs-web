@@ -1765,7 +1765,8 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
   .mm-panel, .mm-panel li, .mm-acciones, .mm-boton span, .mm-fondo { transition: none !important; }
 }
 /* En celular el botón de la directiva va dentro del menú ☰ (con !important porque .brl-boton fija su display) */
-@media (max-width: 47.99rem) { .mm-solo-escritorio { display: none !important; } }
+/* El menú completo cabe desde 72rem (1152 px); en pantallas más angostas (celular y tablet) se usa el menú desplegable */
+@media (max-width: 71.99rem) { .mm-solo-escritorio { display: none !important; } }
 [data-modo="noche"] .mm-accion:not(.mm-accion-oro) { background: transparent; box-shadow: inset 0 0 0 2px rgba(230, 238, 248, 0.35); }
 
 /* Cintas cruzadas de establecimientos (portada): una dorada y una azul en sentidos opuestos, montadas sobre el borde
