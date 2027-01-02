@@ -3,7 +3,7 @@
 [data-modo=noche] .cierre { --cierre-fondo: #030f2e; }
 .cierre-velo { background: var(--cierre-fondo); }
 .cierre-ceja {
-  margin: 0 0 12px; padding: 0 16px; text-align: center; font-size: clamp(11px, 1.4vw, 14px); font-weight: 600; letter-spacing: 0.28em;
+  margin: 0 0 12px; padding: 0 16px; text-align: center; font-size: clamp(12px, 1.4vw, 14px); font-weight: 600; letter-spacing: 0.22em;
   text-transform: uppercase; color: #b97f08;
 }
 [data-modo=noche] .cierre-ceja { color: var(--color-oro-300); }

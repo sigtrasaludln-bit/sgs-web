@@ -104,11 +104,11 @@
   .eq-foto { left: 10px; right: 10px; top: 10px; border-radius: 12px; }
   .eq-foto span { font-size: 48px; }
   .eq-foto b { font-size: 16px; left: 8px; top: 4px; }
-  .eq-cargo { margin-top: -18px; padding: 7px 10px; font-size: 10.5px; }
+  .eq-cargo { margin-top: -18px; padding: 7px 10px; font-size: 12px; }
   .eq-card h3 { margin-top: 12px; font-size: 15px; }
   .eq-prof { font-size: 12.5px; }
   .eq-pie { min-height: 54px; padding-top: 10px; }
-  .eq-pie small { font-size: 11px; }
+  .eq-pie small { font-size: 13px; }
   .eq-wa { width: 40px; height: 40px; }
   .eq-wa svg { width: 20px; height: 20px; }
 }
