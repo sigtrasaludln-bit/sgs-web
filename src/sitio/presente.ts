@@ -33,8 +33,10 @@ export function faseDelPresente(ahora: number): Fase {
   return 'terminada'
 }
 
-/** Si el servidor aún no tiene la regla del año, explica qué pasa en lugar de mostrar el mensaje técnico. */
-export const avisoDeCampania = (mensaje: string) => (mensaje.startsWith('No hay regla del Presente')
+/** El servidor aún no tiene la regla del año: no es un error de la persona. */
+export const sinCampania = (mensaje: string) => mensaje.startsWith('No hay regla del Presente')
+/** Explica qué pasa en lugar de mostrar el mensaje técnico. */
+export const avisoDeCampania = (mensaje: string) => (sinCampania(mensaje)
   ? 'La consulta de este año todavía no está abierta: la Junta Directiva está por aprobar la nueva campaña. Si necesitas revisar tus aportes, escríbenos por WhatsApp.'
   : mensaje)
 

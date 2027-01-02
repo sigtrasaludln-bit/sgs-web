@@ -1,0 +1,75 @@
+/* Página «Consulta tu Presente Navideño»: ver ConsultaAfiliado.tsx */
+.cp { padding: clamp(24px, 6vw, 72px) 16px; background: #eaf2fa; }
+.cp-tarjeta { display: grid; grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); grid-template-rows: 1fr auto; max-width: 1040px; margin: 0 auto; overflow: hidden; border-radius: 24px; background: #fff; box-shadow: 0 30px 60px -30px rgb(6 30 84 / 0.5), 0 0 0 1px rgb(11 77 162 / 0.1); }
+
+/* Lado azul con el regalo */
+.cp-lado { color: #fff; background: linear-gradient(165deg, #0b4da2, var(--color-marca-900) 75%); }
+.cp-intro { padding: 44px 34px 36px; }
+.cp-ceja { font-size: 15px; font-weight: 600; color: var(--color-oro-300); }
+.cp-intro h1 { margin-top: 6px; font-size: clamp(28px, 3.4vw, 38px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.cp-intro > p:last-child { margin-top: 16px; font-size: 17px; line-height: 1.6; color: #dbe8f6; text-wrap: pretty; }
+
+/* Ayuda: al pie del lado azul; en celular va después del formulario */
+.cp-wa { padding: 0 34px 30px; font-size: 15px; line-height: 1.5; color: #dbe8f6; background: var(--color-marca-900); }
+.cp-wa p { padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 0.22); }
+.cp-wa b { display: block; font-size: 17px; color: #fff; }
+.cp-wa a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--color-oro-300); }
+.cp-wa a:hover { text-decoration: underline; }
+.cp-wa a:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: 2px; border-radius: 4px; }
+
+/* Formulario: letra y campos grandes, pensado también para afiliados mayores */
+.cp-cuerpo { grid-column: 2; grid-row: 1 / 3; min-width: 0; padding: 38px 40px 34px; scroll-margin-top: 96px; }
+.cp form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.cp fieldset { min-width: 0; }
+.cp-etiqueta { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 700; color: var(--color-marca-900); }
+.cp-campo { display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 16px; border-radius: 14px; background: #f5f9fd; box-shadow: inset 0 0 0 1.5px #8fabc9; transition: box-shadow 0.15s, background-color 0.15s; }
+.cp-campo:focus-within { background: #fff; box-shadow: inset 0 0 0 2.5px var(--color-marca-600), 0 0 0 4px rgb(29 122 214 / 0.18); }
+.cp-campo.cp-mal { box-shadow: inset 0 0 0 2px #c62828; }
+.cp-campo > svg { flex: none; width: 26px; height: 26px; color: var(--color-marca-700); }
+.cp-campo input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; font-size: 21px; font-weight: 700; letter-spacing: 0.06em; color: var(--color-marca-900); font-variant-numeric: tabular-nums; }
+.cp-oculto { margin-right: -4px; font-size: 21px; letter-spacing: 0.12em; color: #7e95af; }
+.cp-listo, .cp-regimenes i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 14px; font-style: normal; font-weight: 800; color: #fff; background: #1b7f4b; }
+.cp-ayuda, .cp-error { margin-top: 7px; font-size: 14px; line-height: 1.45; color: #55657a; }
+.cp-error { font-weight: 600; color: #b3261e; }
+
+/* Nombrado en azul y CAS en dorado, como en «Quiénes somos» */
+.cp-regimenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cp-regimenes label { min-width: 0; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 78px; padding: 12px 16px; border-radius: 14px; cursor: pointer; color: var(--color-marca-900); background: #f5f9fd; box-shadow: inset 0 0 0 1.5px #8fabc9; transition: background-color 0.2s, box-shadow 0.2s, color 0.2s; }
+.cp-regimenes label::before { content: ""; position: absolute; left: 10px; top: 16px; bottom: 16px; width: 5px; border-radius: 5px; background: var(--color-marca-600); }
+.cp-regimenes .cp-cas::before { background: var(--color-oro-500); }
+.cp-regimenes span { white-space: nowrap; padding-left: 12px; font-size: 14px; line-height: 1.35; }
+.cp-regimenes b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+.cp-regimenes i { opacity: 0; transform: scale(0.5); transition: opacity 0.2s, transform 0.2s; }
+.cp-regimenes label:hover { box-shadow: inset 0 0 0 2px var(--color-marca-600); }
+.cp-regimenes label:has(:focus-visible) { outline: 3px solid var(--color-oro-500); outline-offset: 3px; }
+.cp-regimenes label:has(:checked)::before { opacity: 0; }
+.cp-regimenes label:has(:checked) i { opacity: 1; transform: none; color: var(--color-marca-900); background: #fff; }
+.cp-regimenes .cp-nombrado:has(:checked) { color: #fff; background: linear-gradient(120deg, #0b4da2, #1a72cc); box-shadow: none; }
+.cp-regimenes .cp-cas:has(:checked) { background: linear-gradient(120deg, #f8cf62, #e6a817); box-shadow: none; }
+
+.cp .cp-boton { width: 100%; min-height: 58px; border-radius: 14px; font-size: 16px; }
+.cp-seguro { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.45; color: #55657a; }
+.cp-seguro svg { flex: none; width: 20px; height: 20px; color: var(--color-marca-700); }
+.cp-volver { display: flex; align-items: center; gap: 6px; width: fit-content; min-height: 44px; margin: 18px auto 0; font-size: 15px; font-weight: 700; color: var(--color-marca-700); }
+.cp-volver:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .cp-tarjeta { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; max-width: 560px; }
+  .cp-cuerpo { grid-column: 1; grid-row: auto; }
+  .cp-wa { padding: 2px 22px 18px; }
+  .cp-wa p { border-top: 0; }
+  .cp-intro { padding: 30px 22px 26px; }
+  .cp-cuerpo { padding: 26px 22px; }
+}
+@media (max-width: 380px) { .cp-cuerpo { padding: 22px 16px; } .cp-regimenes { gap: 8px; } .cp-regimenes label { padding: 10px; gap: 4px; } .cp-regimenes i { position: absolute; right: 8px; bottom: 8px; width: 20px; height: 20px; font-size: 11px; } .cp-regimenes b { font-size: 17px; } }
+
+[data-modo=noche] .cp { background: var(--color-marca-900); }
+[data-modo=noche] .cp-tarjeta { background: #0a2560; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); }
+[data-modo=noche] :is(.cp-etiqueta, .cp-campo input) { color: #fff; }
+[data-modo=noche] :is(.cp-campo, .cp-regimenes label) { color: #e6eef8; background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1.5px #6f8dbb; }
+[data-modo=noche] .cp-campo:focus-within { box-shadow: inset 0 0 0 2.5px #7db8f2; }
+[data-modo=noche] .cp-campo.cp-mal { box-shadow: inset 0 0 0 2px #ff9b93; }
+[data-modo=noche] .cp-regimenes .cp-cas:has(:checked) { color: var(--color-marca-900); }
+[data-modo=noche] :is(.cp-ayuda, .cp-seguro) { color: #b9c9df; }
+[data-modo=noche] .cp-error { color: #ffb4ad; }
+[data-modo=noche] :is(.cp-campo > svg, .cp-seguro svg, .cp-volver) { color: #7db8f2; }

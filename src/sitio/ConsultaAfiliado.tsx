@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Aviso, Campo } from '../components/ui'
+import { Aviso } from '../components/ui'
 import BotonBrillo from './BotonBrillo'
 import { ApiError, mensajeDeError } from '../lib/api'
 import { enSoles, MESES, MESES_LARGOS } from '../lib/formato'
 import { SITIO } from './contenido'
-import { avisoDeCampania, diaYMes, fechasDe, rangoEntrega } from './presente'
+import Envoltura from './Envoltura'
+import { anioCampania, avisoDeCampania, diaYMes, fechasDe, rangoEntrega, sinCampania } from './presente'
 import { consultarAfiliado, fechaLarga, type ConsultaResponse, type MesConsulta } from './publico'
+import './consulta.css'
 
 /**
  * Consulta del afiliado, sin cuenta: se identifica con su documento, el mes y año en que se afilió
@@ -250,12 +252,36 @@ export function Resultado({ r, salir, enPortal = false }: { r: ConsultaResponse;
   )
 }
 
+/** Campo grande con ícono; se marca con ✓ cuando el dato está completo. */
+function CampoGrande({ etiqueta, icono, ayuda, error, listo, prefijo, ...resto }: InputHTMLAttributes<HTMLInputElement> & {
+  etiqueta: string; icono: ReactNode; ayuda: string; error?: string; listo: boolean; prefijo?: ReactNode
+}) {
+  const id = resto.name
+  return (
+    <div>
+      <label htmlFor={id} className="cp-etiqueta">{etiqueta}</label>
+      <div className={`cp-campo ${error ? 'cp-mal' : ''}`}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{icono}</svg>
+        {prefijo}
+        <input id={id} {...resto} aria-invalid={error ? true : undefined} aria-describedby={`nota-${id}`} />
+        {listo && <span className="cp-listo" aria-hidden>✓</span>}
+      </div>
+      <p id={`nota-${id}`} className={error ? 'cp-error' : 'cp-ayuda'}>{error ?? ayuda}</p>
+    </div>
+  )
+}
+
+const REGIMENES = [
+  { valor: 'DL 276', nombre: 'Nombrado', ley: 'D.L. 276', clase: 'cp-nombrado' },
+  { valor: 'DL 1057', nombre: 'CAS', ley: 'D.L. 1057', clase: 'cp-cas' },
+] as const
 
 export default function ConsultaAfiliado() {
+  const [anio] = useState(() => anioCampania(Date.now()))
   const [documento, setDocumento] = useState('')
   const [regimen, setRegimen] = useState<'' | 'DL 276' | 'DL 1057'>('')
   const [celular4, setCelular4] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ texto: string; tipo: 'error' | 'info' } | null>(null)
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [enviando, setEnviando] = useState(false)
   const [resultado, setResultado] = useState<ConsultaResponse | null>(null)
@@ -287,67 +313,79 @@ export default function ConsultaAfiliado() {
       limpiar()
       setResultado(r)
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 0 ? 'No pudimos conectarnos. Intenta en unos minutos.' : avisoDeCampania(mensajeDeError(err)))
+      const mensaje = mensajeDeError(err)
+      setError({
+        texto: err instanceof ApiError && err.status === 0 ? 'No pudimos conectarnos. Intenta en unos minutos.' : avisoDeCampania(mensaje),
+        tipo: sinCampania(mensaje) ? 'info' : 'error',
+      })
     } finally {
       setEnviando(false)
     }
   }
 
   return (
-    <main className="bg-marca-50 noche:bg-marca-900">
-      <div className="mx-auto grid max-w-5xl gap-10 px-4 py-14 md:grid-cols-[1fr_1.1fr] md:py-20">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Afiliados</p>
-          <h1 className="titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8]">Consulta tu Presente Navideño</h1>
-          <p className="mt-5 text-slate-700 noche:text-[#E6EEF8]">
-            Revisa si te corresponde el presente de este año y si tienes meses por regularizar. No necesitas cuenta ni contraseña.
-          </p>
-          <ul className="mt-5 space-y-2 text-sm text-slate-600 noche:text-[#A9BCD6]">
-            <li>• Usamos tres datos que solo tú y el sindicato conocen.</li>
-            <li>• Si tu celular cambió, pide a tu delegado que lo actualice.</li>
-            <li>• Por seguridad, tras varios intentos fallidos la consulta se bloquea unos minutos.</li>
-          </ul>
-          <Link to="/" className="mt-6 inline-block text-sm font-semibold text-marca-700 noche:text-[#7DB8F2] hover:underline"><span className="flecha-mov atras" aria-hidden>←</span> Volver al inicio</Link>
-        </div>
+    <main className="cp">
+      <div className="cp-tarjeta">
+        <header className="cp-lado tp-viva">
+          <Envoltura anio={resultado?.anio ?? anio} />
+          <div className="cp-intro">
+            <p className="cp-ceja">Para afiliados</p>
+            <h1>Consulta tu Presente Navideño</h1>
+            <p>Con tres datos sabrás si te corresponde y si tienes algún mes por regularizar. Sin cuenta ni contraseña.</p>
+          </div>
+        </header>
 
-        <div ref={tarjeta} className="scroll-mt-24 rounded-2xl border-t-4 border-oro-500 bg-white noche:bg-[#0A2560] p-6 shadow-sm ring-1 ring-slate-200 noche:ring-white/10">
+        <div ref={tarjeta} className="cp-cuerpo">
           {resultado ? (
             <Resultado r={resultado} salir={() => setResultado(null)} />
           ) : (
-            <form onSubmit={enviar} className="space-y-4" noValidate>
-              {error && <Aviso>{error}</Aviso>}
-              <Campo etiqueta="DNI o Carnet de Extranjería" name="documento" inputMode="numeric" autoComplete="off"
-                maxLength={12} value={documento} onChange={(e) => setDocumento(e.target.value)} error={errores.documento} />
+            <form onSubmit={enviar} noValidate>
+              {error && <Aviso tipo={error.tipo}>{error.texto}</Aviso>}
+              <CampoGrande etiqueta="DNI o Carnet de Extranjería" name="documento" inputMode="numeric" autoComplete="off" maxLength={12}
+                value={documento} onChange={(e) => setDocumento(e.target.value.replace(/\D/g, ''))}
+                listo={documento.length >= 8} error={errores.documento} ayuda="Solo números, sin espacios ni guiones."
+                icono={<><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle cx="8.5" cy="11" r="2" /><path d="M14 10h4M14 14h4M5.5 16c.5-1.5 1.5-2 3-2s2.5.5 3 2" /></>} />
+
               <fieldset>
-                <legend className="mb-1 block text-sm font-medium text-slate-700 noche:text-[#E6EEF8]">¿Eres nombrado o CAS?</legend>
-                <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-describedby={errores.regimen ? 'error-regimen' : 'ayuda-regimen'}>
-                  {([['DL 276', 'Nombrado', 'D. L. 276', 'nombrado'], ['DL 1057', 'CAS', 'D. L. 1057', 'cas']] as const).map(([valor, nombre, ley, icono]) => (
-                    <label key={valor} className={`reg-op ${regimen === valor ? 'elegido' : ''}`}>
-                      <input type="radio" name="regimen" value={valor} checked={regimen === valor} onChange={() => { setRegimen(valor); setErrores((e) => ({ ...e, regimen: '' })) }} className="sr-only" />
-                      <span className={`reg-ic reg-ic-${icono}`} aria-hidden>
-                        {icono === 'nombrado'
-                          ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6z" /></svg>
-                          : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="reg-nombre">{nombre}</span>
-                        <span className="reg-ley">{ley}</span>
-                      </span>
-                      <span className="reg-ok" aria-hidden>✓</span>
+                <legend className="cp-etiqueta">¿Eres nombrado o CAS?</legend>
+                <div className="cp-regimenes" role="radiogroup" aria-describedby="nota-regimen">
+                  {REGIMENES.map((x) => (
+                    <label key={x.valor} className={x.clase}>
+                      <input type="radio" name="regimen" value={x.valor} checked={regimen === x.valor} className="sr-only"
+                        onChange={() => { setRegimen(x.valor); setErrores((e) => ({ ...e, regimen: '' })) }} />
+                      <span><b>{x.nombre}</b>{x.ley}</span>
+                      <i aria-hidden>✓</i>
                     </label>
                   ))}
                 </div>
-                {errores.regimen && <p id="error-regimen" className="mt-1 text-xs text-red-600 noche:text-red-400">{errores.regimen}</p>}
-                <p id="ayuda-regimen" className="mt-1 text-xs text-slate-500 noche:text-[#A9BCD6]">Si no lo sabes, revisa tu boleta de pago o pregúntale a tu delegado.</p>
+                <p id="nota-regimen" className={errores.regimen ? 'cp-error' : 'cp-ayuda'}>{errores.regimen || 'Lo dice tu boleta de pago. También puedes preguntarle a tu delegado.'}</p>
               </fieldset>
-              <Campo etiqueta="Últimos 4 dígitos de tu celular" name="celular4" inputMode="numeric" autoComplete="off"
-                maxLength={4} value={celular4} onChange={(e) => setCelular4(e.target.value.replace(/\D/g, ''))} error={errores.celular4}
-                ayuda="El celular que registraste en el sindicato." />
-              <BotonBrillo type="submit" tono="solido" cargando={enviando} className="w-full">Consultar</BotonBrillo>
+
+              <CampoGrande etiqueta="Últimos 4 dígitos de tu celular" name="celular4" inputMode="numeric" autoComplete="off" maxLength={4}
+                value={celular4} onChange={(e) => setCelular4(e.target.value.replace(/\D/g, ''))}
+                listo={celular4.length === 4} error={errores.celular4} ayuda="El que registraste en el sindicato. Si lo cambiaste, pide a tu delegado que lo actualice."
+                prefijo={<span className="cp-oculto" aria-hidden>•••••</span>}
+                icono={<><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.500h2" /></>} />
+
+              <BotonBrillo type="submit" tono="solido" cargando={enviando} className="cp-boton">Consultar</BotonBrillo>
+              <p className="cp-seguro">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3" /></svg>
+                No guardamos tus datos en este equipo. Tras varios intentos fallidos, la consulta se bloquea unos minutos.
+              </p>
             </form>
           )}
         </div>
+
+        {SITIO.contacto.whatsapp && (
+          <aside className="cp-wa">
+            <p><b>¿Necesitas ayuda?</b> Escríbele a la Secretaría General.</p>
+            <a href={`https://wa.me/${SITIO.contacto.whatsapp}?text=${encodeURIComponent('Hola, necesito ayuda con la consulta de mi Presente Navideño.')}`} target="_blank" rel="noopener noreferrer">
+              Abrir WhatsApp <span aria-hidden>↗</span>
+            </a>
+          </aside>
+        )}
       </div>
+      <Link to="/" className="cp-volver"><span className="flecha-mov atras" aria-hidden>←</span> Volver al inicio</Link>
     </main>
   )
 }
