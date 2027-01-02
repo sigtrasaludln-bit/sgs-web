@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, mensajeDeError } from '../lib/api'
 import { enSoles, fecha, fechaHora, hoyLima } from '../lib/formato'
+import { quien, revision, verboRevision } from '../lib/quien'
 import type { Movimiento } from '../lib/tipos'
 import { useMensaje } from './Toasts'
 import { Aviso, Boton, Cargando, Cifra, Dialogo, Insignia, Tarjeta } from './ui'
@@ -62,7 +63,7 @@ export default function RevisionGastosSG() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><b className="font-medium text-slate-900">{m.descripcion || m.categoria}</b><Insignia valor={m.estado} /></div>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {fecha(m.fecha)} · {m.categoria}{m.numeroComprobante ? ` · N.° ${m.numeroComprobante}` : ''} · Registrado por la Secretaría General el {fechaHora(m.registradoEn)}
+                      {fecha(m.fecha)} · {m.categoria}{m.numeroComprobante ? ` · N.° ${m.numeroComprobante}` : ''} · Registrado por {quien(m.registradoPorNombre, m.registradoPorCargo)} el {fechaHora(m.registradoEn)}
                     </p>
                     {m.observacion && <p className="mt-1 text-xs text-slate-400"><span className="font-medium">Corregido.</span> Observación anterior: {m.observacion}</p>}
                   </div>
@@ -91,6 +92,7 @@ export default function RevisionGastosSG() {
               <li key={m.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
                 <span className="min-w-0 flex-1">{fecha(m.fecha)} · {m.descripcion || m.categoria}</span>
                 <Insignia valor={m.estado} />
+                {revision(m) && <span className="text-xs text-slate-500">{verboRevision(m)}: {revision(m)}</span>}
                 <span className="tabular whitespace-nowrap text-slate-700">{enSoles(m.monto)}</span>
               </li>
             ))}

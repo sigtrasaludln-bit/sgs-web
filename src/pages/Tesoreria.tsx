@@ -13,6 +13,7 @@ import { Aviso, Boton, Campo, Cargando, Cifra, Dialogo, Encabezado, Insignia, Se
 import { useMensaje } from '../components/Toasts'
 import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { registro, revision, verboRevision } from '../lib/quien'
 import { textoLoRevisa, useRevisoresGastosSg } from '../lib/revisoresGastosSg'
 import { anioActual, enSoles, fecha, hoyLima, MESES_LARGOS } from '../lib/formato'
 import type { Categoria, Conciliacion, Movimiento, MovimientoRequest, Regimen, ResumenTesoreria, SaldoInicial } from '../lib/tipos'
@@ -306,6 +307,10 @@ function TesoreriaCompleta() {
                             m.regimen && NOMBRE_CORTO[m.regimen],
                           ].filter(Boolean).join(' · ')}
                         </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Registró: <span className="font-medium text-slate-700">{registro(m)}</span>
+                          {revision(m) && <> · {verboRevision(m)}: <span className="font-medium text-slate-700">{revision(m)}</span></>}
+                        </p>
                         {m.depositoAdicional && (
                           <p className="mt-1 text-xs text-amber-800"><span className="mr-1 rounded-md bg-amber-100 px-1.5 py-0.5 font-semibold">Depósito adicional</span>{m.motivoAdicional}</p>
                         )}
@@ -492,7 +497,7 @@ function MisGastos() {
                         {m.numeroComprobante && <p className="text-xs text-slate-400">N.° {m.numeroComprobante}</p>}
                       </td>
                       <td className={`tabular whitespace-nowrap px-2 py-3 text-right align-top font-medium ${m.tipo === 'EGRESO' ? 'text-rose-700' : 'text-emerald-700'}`}>{m.tipo === 'EGRESO' ? '−' : '+'} {enSoles(m.monto)}</td>
-                      <td className="px-2 py-3 align-top"><Insignia valor={m.estado} /><NotaEstado m={m} /></td>
+                      <td className="px-2 py-3 align-top"><Insignia valor={m.estado} /><NotaEstado m={m} />{revision(m) && <p className="mt-1 max-w-56 text-xs text-slate-500">{verboRevision(m)}: {revision(m)}</p>}</td>
                       <td className="whitespace-nowrap px-2 py-3 align-top">
                         {m.tieneComprobante
                           ? <button onClick={() => setViendo(m)} className="text-sm font-medium text-marca-700 hover:underline">👁 Ver</button>

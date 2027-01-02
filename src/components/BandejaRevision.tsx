@@ -5,6 +5,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { useComprobante } from '../lib/comprobante'
 import { enSoles, fecha, fechaHora, MESES_LARGOS } from '../lib/formato'
+import { registro } from '../lib/quien'
 import type { Movimiento } from '../lib/tipos'
 import { Boton, Insignia } from './ui'
 
@@ -59,7 +60,10 @@ export default function BandejaRevision({ pendientes, cerrado, aprobandoId, alAp
                 </span>
                 <span className="mt-0.5 flex justify-between gap-2 text-xs text-slate-500">
                   <span>#{p.id} · {fecha(p.fecha)}</span>
-                  {p.propio ? <span>Lo registraste tú</span> : p.tieneComprobante ? <span>📎 Comprobante</span> : p.tipo === 'EGRESO' ? <span className="text-red-600">Sin comprobante</span> : <span>Sin comprobante</span>}
+                  {p.tieneComprobante ? <span>📎 Comprobante</span> : p.tipo === 'EGRESO' ? <span className="text-red-600">Sin comprobante</span> : <span>Sin comprobante</span>}
+                </span>
+                <span className="mt-0.5 block truncate text-xs text-slate-500" title={p.propio ? undefined : registro(p)}>
+                  {p.propio ? 'Lo registraste tú' : `Registró: ${p.registradoPorNombre ?? 'cuenta no encontrada'}`}
                 </span>
               </button>
             </li>
@@ -78,7 +82,7 @@ export default function BandejaRevision({ pendientes, cerrado, aprobandoId, alAp
             <dt className="text-slate-500">Comprobante</dt><dd>{m.numeroComprobante ?? (m.tieneComprobante ? 'Adjunto' : <span className={m.tipo === 'EGRESO' ? 'text-red-600' : 'text-slate-400'}>No adjuntado</span>)}</dd>
             {m.periodoMes && m.periodoAnio && <><dt className="text-slate-500">Planilla</dt><dd>{MESES_LARGOS[m.periodoMes - 1]} {m.periodoAnio}{m.regimen && ` · ${m.regimen === 'DL 1057' ? 'CAS' : 'Nombrados'}`}</dd></>}
             {m.depositoAdicional && <><dt className="text-slate-500">Adicional</dt><dd className="text-amber-800"><span className="mr-1 rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold">Depósito adicional</span>{m.motivoAdicional}</dd></>}
-            <dt className="text-slate-500">Registrado</dt><dd>{fechaHora(m.registradoEn)}</dd>
+            <dt className="text-slate-500">Registrado por</dt><dd><span className="font-medium text-slate-900">{registro(m)}</span><span className="block text-xs text-slate-500">{fechaHora(m.registradoEn)}</span></dd>
           </dl>
           <div className="mt-6 flex flex-wrap gap-2">
             <Boton disabled={!puedeAprobarlo} cargando={aprobandoId === m.id} onClick={() => alAprobar(m)}>✓ Aprobar</Boton>
@@ -87,7 +91,7 @@ export default function BandejaRevision({ pendientes, cerrado, aprobandoId, alAp
           </div>
           {(bloqueado || m.propio || sinComprobante) && (
             <p className="mt-2 text-xs text-slate-500">
-              {bloqueado ? '🔒 El mes está cerrado: ya no se modifica.' : m.propio ? notaPropio : 'Falta el comprobante: obsérvalo para que Economía lo adjunte.'}
+              {bloqueado ? '🔒 El mes está cerrado: ya no se modifica.' : m.propio ? notaPropio : `Falta el comprobante: obsérvalo para que ${m.registradoPorNombre ?? 'quien lo registró'} lo adjunte.`}
             </p>
           )}
           <p className="mt-4 hidden text-[11px] text-slate-400 lg:block">

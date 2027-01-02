@@ -204,6 +204,11 @@ export type Movimiento = {
   /** Depósito DIRIS confirmado como adicional (ya había otro para ese mes y régimen), con su motivo. */
   depositoAdicional?: boolean
   motivoAdicional?: string | null
+  /** Nombre y cargo (actual) de quien lo registró y de quien lo revisó (aprobó, observó o anuló). */
+  registradoPorNombre?: string | null
+  registradoPorCargo?: string | null
+  revisadoPorNombre?: string | null
+  revisadoPorCargo?: string | null
 }
 
 export type MovimientoRequest = {
