@@ -1,5 +1,6 @@
 import type { ArteDocumento } from './artesDocumentos'
 import { api } from '../lib/api'
+import { leerVideo } from '../lib/video'
 import type { BeneficioApi } from './beneficios/datos'
 
 export type ComunicadoPublico = {
@@ -13,6 +14,8 @@ export type ComunicadoPublico = {
   destacar?: 'IMAGEN' | 'VIDEO'
 }
 export const imagenDeComunicado = (c: ComunicadoPublico) => (c.tieneImagen ? `/api/publico/comunicados/${c.id}/imagen` : null)
+/** La imagen del comunicado o, si no tiene, la miniatura de su video de YouTube */
+export const portadaDeComunicado = (c: ComunicadoPublico) => imagenDeComunicado(c) ?? leerVideo(c.videoUrl)?.miniatura ?? null
 export const pdfDeComunicado = (c: ComunicadoPublico) => (c.pdf ? `/api/publico/comunicados/${c.id}/pdf` : null)
 export const fotoDeEmisor = (c: ComunicadoPublico) => (c.tieneFotoEmisor && c.emisorCargo ? `/api/publico/fotos/${c.emisorCargo}` : null)
 export type DocumentoPublico = { id: number; tipo: string; numero: string | null; titulo: string; fechaDocumento: string; descripcion: string | null; tieneArchivo: boolean }
@@ -48,6 +51,14 @@ export const TIPOS_DOC: Record<string, string> = { ACTA: 'Acta', RESOLUCION: 'Re
 export function fechaLarga(iso: string): string {
   const d = iso.length === 10 ? new Date(`${iso}T12:00:00`) : new Date(iso)
   return d.toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Lima' })
+}
+
+/** Fecha separada para mostrar el día en grande: 09 · Diciembre · 2026 */
+export function fechaPartes(iso: string) {
+  const f = new Date(iso)
+  const parte = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-PE', { ...o, timeZone: 'America/Lima' }).format(f)
+  const mes = parte({ month: 'long' })
+  return { dia: parte({ day: '2-digit' }), mes: mes.charAt(0).toUpperCase() + mes.slice(1), anio: parte({ year: 'numeric' }) }
 }
 
 /** Cifras públicas (solo totales, sin datos personales). */

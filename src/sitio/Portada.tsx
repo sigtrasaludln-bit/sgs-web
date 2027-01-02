@@ -234,7 +234,7 @@ export default function Portada() {
 
       {/* Comunicados: carrusel, 3 a la vez; las flechas recorren los anteriores */}
       <section className="seccion-com">
-        <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-12 md:pt-20 md:pb-14">
+        <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-5 md:pt-20 md:pb-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="revela text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Comunicados</p>

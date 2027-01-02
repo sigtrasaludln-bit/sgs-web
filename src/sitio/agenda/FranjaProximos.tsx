@@ -12,7 +12,7 @@ export default function FranjaProximos() {
   if (!d || d.eventos.length === 0) return null
 
   return (
-    <section aria-labelledby="proximos-eventos" className="mx-auto max-w-6xl px-4 pt-10 pb-4 md:pt-12">
+    <section aria-labelledby="proximos-eventos" className="mx-auto max-w-6xl px-4 pt-6 pb-4 md:pt-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Agenda</p>

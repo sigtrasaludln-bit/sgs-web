@@ -59,7 +59,7 @@ const PaginaComunidad = perezoso(() => import('./sitio/comunidad/PaginaComunidad
 const FichaAfiliacion = perezoso(() => import('./sitio/ficha/FichaAfiliacion'))
 const RenunciaSindicato = perezoso(() => import('./sitio/ficha/RenunciaSindicato'))
 const PaginaAgenda = perezoso(() => import('./sitio/agenda/PaginaAgenda'))
-const ListaComunicados = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.ListaComunicados })))
+const ListaComunicados = perezoso(() => import('./sitio/ListaComunicados'))
 const DetalleComunicado = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.DetalleComunicado })))
 
 const cliente = new QueryClient({

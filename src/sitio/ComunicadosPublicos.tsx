@@ -12,28 +12,6 @@ import VideoComunicado from './adjuntos/VideoComunicado'
 import PdfComunicado from './adjuntos/PdfComunicado'
 import './adjuntos/adjuntos.css'
 
-export function ListaComunicados() {
-  const q = useQuery({ queryKey: ['publico-comunicados'], queryFn: comunicadosPublicos })
-  return (
-    <main className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="titulo-seccion text-3xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8]">Comunicados</h1>
-      {q.isLoading && <p className="mt-6 text-sm text-slate-500 noche:text-[#A9BCD6]">Cargando…</p>}
-      {q.data?.length === 0 && <p className="mt-6 text-sm text-slate-500 noche:text-[#A9BCD6]">Aún no hay comunicados publicados.</p>}
-      <ul className="mt-8 space-y-4">
-        {q.data?.map((c) => (
-          <li key={c.id}>
-            <Link to={`/comunicados/${c.id}`} className="block rounded-2xl p-6 ring-1 ring-slate-200 noche:ring-white/10 transition hover:bg-slate-50 noche:hover:bg-white/5 hover:shadow">
-              <p className="text-xs text-slate-500 noche:text-[#A9BCD6]">{c.fijado && <span className="mr-2 rounded-full bg-oro-500 px-2 py-0.5 font-bold text-marca-900">Importante</span>}{fechaLarga(c.publicadoEn)}</p>
-              <p className="mt-2 text-lg font-semibold text-marca-900 noche:text-[#E6EEF8]">{c.titulo}</p>
-              {c.resumen && <p className="mt-1 text-sm text-slate-600 noche:text-[#A9BCD6]">{c.resumen}</p>}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </main>
-  )
-}
-
 function minutosDeLectura(texto: string) {
   const palabras = texto.trim().split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.round(palabras / 200))

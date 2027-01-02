@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { fotoDeEmisor, imagenDeComunicado, type ComunicadoPublico } from './publico'
+import { Portada, Silueta } from './PiezasComunicado'
+import { fechaPartes, fotoDeEmisor, portadaDeComunicado, type ComunicadoPublico } from './publico'
 import { leerVideo, NOMBRE_RED } from '../lib/video'
-import Sello from './sello/Sello'
 import VentanaVideo from './adjuntos/VentanaVideo'
 
 /*
@@ -15,35 +15,11 @@ import VentanaVideo from './adjuntos/VentanaVideo'
  * - El video no arranca solo: la portada lleva «Ver video» y se abre en grande (VentanaVideo).
  */
 
-const fechaPartes = (iso: string) => {
-  const f = new Date(iso)
-  const dia = new Intl.DateTimeFormat('es-PE', { day: '2-digit', timeZone: 'America/Lima' }).format(f)
-  const mes = new Intl.DateTimeFormat('es-PE', { month: 'long', timeZone: 'America/Lima' }).format(f)
-  return { dia, mes: mes.charAt(0).toUpperCase() + mes.slice(1) }
-}
-
-function Silueta() {
-  return (
-    <svg viewBox="0 0 72 72" className="size-full" aria-hidden>
-      <rect width="72" height="72" fill="#D7E7F7" />
-      <circle cx="36" cy="28" r="13" fill="#0B4DA2" />
-      <path d="M12 70c2-16 12-24 24-24s22 8 24 24z" fill="#0B4DA2" />
-    </svg>
-  )
-}
-
-/** Portada de la tarjeta: la imagen del comunicado, la miniatura de YouTube o el sello del sindicato. */
-function Portada({ src }: { src: string | null }) {
-  return src
-    ? <img src={src} alt="" loading="lazy" />
-    : <span className="tc-sin-foto"><Sello variante="mini" tema="oscuro" className="w-20" /></span>
-}
-
 function Tarjeta({ c, alActivar, alVerVideo }: { c: ComunicadoPublico; alActivar: (el: HTMLElement | null) => void; alVerVideo: () => void }) {
   const { dia, mes } = fechaPartes(c.publicadoEn)
   const foto = fotoDeEmisor(c)
   const video = leerVideo(c.videoUrl)
-  const portada = imagenDeComunicado(c) ?? video?.miniatura ?? null
+  const portada = portadaDeComunicado(c)
   // La tarjeta entera lleva al comunicado (enlace estirado sobre el título); el botón del video queda por encima
   return (
     <article className="tarjeta-com"

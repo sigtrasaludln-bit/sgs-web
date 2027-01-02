@@ -1,0 +1,52 @@
+/* Lista de la página Comunicados: ver ListaComunicados.tsx */
+.lc {
+  position: relative; display: grid; grid-template-columns: 164px minmax(0, 1fr) 248px; overflow: hidden; border-radius: 16px;
+  color: var(--color-marca-900); background: #fff; border: 1px solid #d3e0ee; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lc:hover { border-color: var(--color-marca-600); box-shadow: 0 12px 28px -14px rgb(6 30 84 / 0.4); }
+.lc:has(h2 a:focus-visible) { outline: 3px solid var(--color-oro-500); outline-offset: 3px; }
+
+/* Fecha y quien publica */
+.lc-lado { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px 12px; text-align: center; background: #e8f1fa; }
+.lc-importante .lc-lado { color: #fff; background: var(--color-marca-900); }
+.lc-fecha { display: block; font-size: 14px; font-weight: 500; }
+.lc-fecha b { display: block; margin-bottom: 6px; font-size: 48px; font-weight: 700; line-height: 1; }
+.lc-autor { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.lc-autor small { display: block; font-size: 12px; font-weight: 400; opacity: 0.85; }
+.lc-foto { flex: none; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; border: 2px solid var(--color-oro-500); background: var(--color-marca-100); }
+.lc-foto img { width: 100%; height: 100%; object-fit: cover; }
+
+.lc-texto { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 9px; padding: 22px 24px; }
+.lc-etiqueta { padding: 2px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--color-marca-900); background: var(--color-oro-500); }
+.lc h2 { font-size: 19px; font-weight: 700; line-height: 1.3; text-wrap: pretty; }
+.lc h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.lc h2 a:focus-visible { outline: none; }
+.lc:hover h2 { color: var(--color-marca-700); }
+.lc-resumen { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 15px; line-height: 1.5; color: #46566b; }
+.lc-contiene { font-size: 13px; font-weight: 600; color: var(--color-marca-700); }
+
+.lc-imagen { align-self: center; margin: 20px 20px 20px 0; overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 9; background: var(--color-marca-900); }
+.lc-imagen img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+.lc:hover .lc-imagen img { transform: scale(1.04); }
+
+/* Celular: la fecha y el autor en una franja arriba, luego la imagen y el texto */
+@media (max-width: 760px) {
+  .lc { grid-template-columns: minmax(0, 1fr); }
+  .lc-lado { flex-direction: row; justify-content: space-between; gap: 10px; padding: 12px 16px; text-align: left; }
+  .lc-fecha { display: flex; align-items: center; gap: 8px; line-height: 1.25; }
+  .lc-fecha b { margin: 0; font-size: 34px; }
+  .lc-fecha span { max-width: 6em; }
+  .lc-autor { flex-direction: row-reverse; min-width: 0; text-align: right; }
+  .lc-autor p { min-width: 0; }
+  .lc-foto { width: 40px; height: 40px; }
+  .lc-imagen { grid-row: 2; margin: 16px 16px 0; align-self: stretch; }
+  .lc-texto { padding: 16px; }
+}
+
+[data-modo=noche] .lc { color: #e6eef8; background: #0a2560; border-color: rgb(255 255 255 / 0.14); }
+[data-modo=noche] .lc:hover { border-color: #7db8f2; }
+[data-modo=noche] .lc-lado { background: #12347a; }
+[data-modo=noche] .lc-importante .lc-lado { background: var(--color-marca-700); }
+[data-modo=noche] .lc:hover h2 { color: var(--color-oro-300); }
+[data-modo=noche] .lc-resumen { color: #b9c9df; }
+[data-modo=noche] .lc-contiene { color: #7db8f2; }
