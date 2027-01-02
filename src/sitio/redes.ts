@@ -1,6 +1,7 @@
 import { SITIO } from './contenido'
 
-// Redes sociales del sindicato (se muestran en el pie de todas las páginas, RedesPie.tsx).
+// Redes sociales del sindicato (se muestran en el pie de todas las páginas, RedesPie.tsx: las cinco,
+// las que aún no tienen enlace se ven pero no se pueden pulsar).
 // Los enlaces salen de contenido.ts (SITIO.redes). Una red sin enlace no se muestra, para no llevar
 // a la portada general de Facebook o TikTok. WhatsApp usa el número de contenido.ts.
 export const TODAS_LAS_REDES = [

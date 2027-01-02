@@ -1834,3 +1834,6 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 .red-pie.red-youtube { --red-color: #ff0000; --red-fondo: #ff0000; }
 .red-pie.red-whatsapp { --red-color: #25d366; --red-fondo: #1ebe5a; background: #25d366; border-color: #25d366; }
 @media (prefers-reduced-motion: reduce) { .red-pie { transition: none; } .red-pie:hover { transform: none; } }
+/* Red sin enlace todavía: se ve, pero no reacciona al mouse */
+.red-pie-pronto { cursor: default; }
+.red-pie-pronto:hover { transform: none; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.3); box-shadow: none; }
