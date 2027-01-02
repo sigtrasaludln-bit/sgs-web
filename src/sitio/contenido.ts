@@ -9,10 +9,16 @@ export const SITIO = {
   // Si tienen logo, ponlo en public/logo.png y escribe aquí '/logo.png'.
   logo: '',
 
-  quienesSomos: [
-    'Somos la organización que representa y defiende los derechos laborales de los trabajadores nombrados (D.L. 276) y CAS (D.L. 1057) de los centros, puestos y centros de salud mental comunitaria de la DIRIS Lima Norte.',
-    'Trabajamos por condiciones dignas, el respeto de los acuerdos colectivos y el bienestar de cada afiliado y su familia.',
-  ],
+  quienesSomos: {
+    // Tres partes: la del medio va resaltada en dorado
+    frase: ['Defendemos a quienes', 'cuidan la salud', 'de Lima Norte'],
+    texto: 'Representamos a los trabajadores de los centros, puestos y centros de salud mental comunitaria de la DIRIS Lima Norte. Trabajamos por condiciones dignas, el respeto de los acuerdos colectivos y el bienestar de cada afiliado y su familia.',
+    regimenes: [{ nombre: 'Nombrados', ley: 'D.L. 276' }, { nombre: 'CAS', ley: 'D.L. 1057' }],
+    // Registro de Organizaciones Sindicales de Servidores Públicos
+    registro: { titulo: 'Sindicato inscrito en el Ministerio de Trabajo', detalle: 'ROSSP N.° 25528-2024/MTPE' },
+  },
+
+  // Pie de página
   registro: 'Organización sindical inscrita en el Registro de Organizaciones Sindicales de Servidores Públicos (ROSSP).',
 
   // Sección «Quiénes somos»: lo que nos mueve y nuestra historia. Las cifras (afiliados activos y establecimientos)

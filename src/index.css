@@ -1333,11 +1333,6 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 /* Figuras de colores de fondo (Portada.tsx): solo en los márgenes, centradas en el espacio libre a cada lado */
 .nos-flotante { width: var(--w); opacity: .3; }
 [data-modo="noche"] .nos-flotante { opacity: .28; }
-.nos-chip {
-  border-radius: 7px; padding: 6px 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
-  color: var(--color-marca-700); background: #fff; box-shadow: inset 0 0 0 1px rgba(29, 122, 214, 0.35);
-}
-[data-modo="noche"] .nos-chip { color: #7db8f2; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(125, 184, 242, 0.4); }
 
 /* Cifras */
 .nos-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; }

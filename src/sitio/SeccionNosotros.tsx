@@ -4,7 +4,7 @@
  * 2. Cifras que cuentan solas al aparecer: afiliados activos y establecimientos salen en vivo del sistema.
  * 3. Lo que nos mueve (valores) y nuestra historia (línea de tiempo que se dibuja al bajar).
  * La franja de establecimientos (FranjaEstablecimientos) se exporta aparte: en la portada va encima de Documentos.
- * Los textos se editan en contenido.ts (quienesSomos, registro y nosotros).
+ * Los textos se editan en contenido.ts (quienesSomos y nosotros).
  */
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -12,6 +12,7 @@ import { SITIO } from './contenido'
 import { CONVENIOS } from './convenios/datos'
 import { estadisticasPublicas, establecimientosPublicos } from './publico'
 import { ESTABLECIMIENTOS_RESPALDO } from './requisitos/datos'
+import QuienesSomos from './QuienesSomos'
 import TarjetaPresente from './TarjetaPresente'
 import CintaEstablecimientos from './CintaEstablecimientos'
 
@@ -101,31 +102,8 @@ export default function SeccionNosotros({ quieto }: { quieto: boolean }) {
     <>
       <div className="relative mx-auto max-w-6xl px-4 pt-20">
         {/* 1. Quiénes somos */}
-        <div className="grid gap-10 md:grid-cols-2">
-          <div>
-            <p className="revela text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Nosotros</p>
-            <h2 className="revela titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8] md:text-4xl" style={d(1)}>Quiénes somos</h2>
-            {SITIO.quienesSomos[0] && (
-              <p className="revela mt-6 text-lg font-medium leading-relaxed text-marca-900 noche:text-[#E6EEF8] md:text-xl" style={d(2)}>{SITIO.quienesSomos[0]}</p>
-            )}
-            {SITIO.quienesSomos.slice(1).map((p, n) => (
-              <p key={p} className="revela mt-4 leading-relaxed text-slate-700 noche:text-[#C9D6EA]" style={d(n + 3)}>{p}</p>
-            ))}
-            <div className="revela mt-6" style={d(4)}>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 noche:text-[#A9BCD6]">Representamos a</p>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {['Nombrados · D.L. 276', 'CAS · D.L. 1057'].map((t) => <li key={t} className="nos-chip">{t}</li>)}
-              </ul>
-            </div>
-            {SITIO.registro && (
-              <p className="revela mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500 noche:text-[#A9BCD6]" style={d(5)}>
-                <span>{SITIO.registro}</span>
-                <a href="#documentos" className="font-semibold text-marca-700 hover:underline noche:text-[#7DB8F2]">
-                  Ver documentos <span className="flecha-mov" aria-hidden>→</span>
-                </a>
-              </p>
-            )}
-          </div>
+        <div className="grid items-center gap-12 md:grid-cols-2 lg:gap-16">
+          <QuienesSomos />
           <div className="revela self-center" style={d(2)}>
             <TarjetaPresente quieto={quieto} />
           </div>

@@ -9,7 +9,7 @@
 .tp-texto { margin-top: 10px; font-size: 16px; line-height: 1.55; color: #46566b; text-wrap: pretty; }
 
 /* El camino del año: una cinta que avanza hasta el regalo. --avance: mes en curso */
-.tp-ruta { margin-top: 24px; }
+.tp-ruta { margin-top: 24px; container-type: inline-size; }
 .tp-vamos { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; color: #46566b; }
 .tp-vamos b { font-size: 17px; font-weight: 700; color: var(--color-marca-900); }
 .tp-ruta ol { --fin: 52px; position: relative; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)) var(--fin); margin-top: 14px; }
@@ -49,7 +49,7 @@
 @keyframes tp-reflejo-mouse { to { transform: translateX(860px); } }
 @media (prefers-reduced-motion: reduce) { .tp-viva .tp-etiqueta, .tp .tp-brillo { animation: none !important; } }
 
-/* Celular: los meses con su inicial, como en un calendario */
+/* Celular */
 @media (max-width: 480px) {
   .tp-cuerpo { padding: 26px 20px 24px; }
   .tp h3 { max-width: none; }
@@ -59,8 +59,9 @@
   .tp-ruta li i { margin: 19px 0 23px; }
   .tp-ruta .tp-hoy i { width: 22px; height: 22px; margin: 12px 0 16px; }
   .tp-meta svg { width: 46px; height: 46px; padding: 10px; }
-  .tp-ruta li:not(.tp-meta) em { display: none; }
 }
+/* Sin espacio para tres letras (celular y tablet): los meses con su inicial, como en un calendario */
+@container (max-width: 395px) { .tp-ruta li:not(.tp-meta) em { display: none; } }
 
 [data-modo=noche] .tp { color: #e6eef8; background: #0a2560; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); }
 [data-modo=noche] .tp-ceja { color: #7db8f2; }
