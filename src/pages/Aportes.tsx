@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import CargaPlanillaDiris from '../components/CargaPlanillaDiris'
 import SabanaAportes, { type FilaSabana } from '../components/SabanaAportes'
 import { useToast } from '../components/Toasts'
 import { Aviso, Boton, Cargando, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
@@ -133,6 +134,7 @@ export default function Aportes() {
       </>
       )}
 
+      {tiene('APORTES:EDITAR') && <div className="mt-8"><CargaPlanillaDiris /></div>}
       {tiene('APORTES:EDITAR') && <div className="mt-8"><ImportarAportes /></div>}
     </>
   )
