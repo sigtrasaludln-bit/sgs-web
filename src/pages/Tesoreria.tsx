@@ -15,7 +15,7 @@ import { api, descargar, mensajeDeError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { textoLoRevisa, useRevisoresGastosSg } from '../lib/revisoresGastosSg'
 import { anioActual, enSoles, fecha, hoyLima, MESES_LARGOS } from '../lib/formato'
-import type { Categoria, Movimiento, MovimientoRequest, Regimen, ResumenTesoreria, SaldoInicial } from '../lib/tipos'
+import type { Categoria, Conciliacion, Movimiento, MovimientoRequest, Regimen, ResumenTesoreria, SaldoInicial } from '../lib/tipos'
 
 const REGIMENES: { valor: Regimen; nombre: string }[] = [
   { valor: 'DL 276', nombre: 'Nombrado (DL 276)' },
@@ -306,6 +306,9 @@ function TesoreriaCompleta() {
                             m.regimen && NOMBRE_CORTO[m.regimen],
                           ].filter(Boolean).join(' · ')}
                         </p>
+                        {m.depositoAdicional && (
+                          <p className="mt-1 text-xs text-amber-800"><span className="mr-1 rounded-md bg-amber-100 px-1.5 py-0.5 font-semibold">Depósito adicional</span>{m.motivoAdicional}</p>
+                        )}
                       </td>
                       <td className={`tabular whitespace-nowrap px-2 py-3 text-right align-top font-medium ${m.tipo === 'EGRESO' ? 'text-rose-700' : 'text-emerald-700'}`}>
                         {m.tipo === 'EGRESO' ? '−' : '+'} {enSoles(m.monto)}
@@ -538,6 +541,50 @@ function MisGastos() {
   )
 }
 
+/**
+ * Aviso de depósito DIRIS repetido: ya hay otro (no anulado) para el mismo mes de planilla y régimen.
+ * Si es el mismo registrado dos veces, se cancela; si es otro (reintegro, complemento), se confirma con motivo.
+ * El servidor aplica la misma regla.
+ */
+function AvisoDepositoRepetido({ otros, periodoAnio, periodoMes, regimen, monto, esperado, aportes, adicional, setAdicional, motivo, setMotivo }: {
+  otros: Movimiento[]; periodoAnio: number; periodoMes: number; regimen: Regimen; monto: number
+  esperado: number | null; aportes: number | null
+  adicional: boolean; setAdicional: (v: boolean) => void; motivo: string; setMotivo: (v: string) => void
+}) {
+  const depositado = otros.reduce((t, o) => t + Number(o.monto), 0) + monto
+  const planilla = `${MESES_LARGOS[periodoMes - 1].toLowerCase()} ${periodoAnio} · ${NOMBRE_CORTO[regimen]}`
+  const ids = otros.map((o) => `#${o.id}`).join(', ')
+  return (
+    <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-300" role="alert">
+      <p className="flex items-center gap-2 font-semibold">⚠️ Ya hay {otros.length === 1 ? 'un depósito' : `${otros.length} depósitos`} de la DIRIS para la planilla de {planilla}</p>
+      <ul className="mt-2 space-y-1.5">
+        {otros.map((o) => (
+          <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white px-3 py-2 text-slate-800 ring-1 ring-amber-200">
+            <b>#{o.id}</b><span>Depositado el {fecha(o.fecha)}</span><Insignia valor={o.estado} />
+            <span className="tabular ml-auto font-semibold">{enSoles(o.monto)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3">Si guardas este también, la conciliación de ese mes quedaría así:</p>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        <div className="rounded-lg bg-white px-3 py-2 ring-1 ring-amber-200"><small className="block text-xs">Esperado{aportes != null ? ` (${aportes} aporte${aportes === 1 ? '' : 's'} ${NOMBRE_CORTO[regimen]})` : ''}</small><b className="tabular text-slate-900">{esperado != null ? enSoles(esperado) : '—'}</b></div>
+        <div className="rounded-lg bg-white px-3 py-2 ring-1 ring-amber-200"><small className="block text-xs">Depositado (con este)</small><b className="tabular text-slate-900">{enSoles(depositado)}</b></div>
+        <div className="rounded-lg bg-white px-3 py-2 ring-1 ring-amber-200"><small className="block text-xs">Diferencia</small><b className="tabular text-red-700">{esperado != null ? `${depositado - esperado >= 0 ? '+' : '−'} ${enSoles(Math.abs(depositado - esperado))}` : '—'}</b></div>
+      </div>
+      <p className="mt-3">¿Es el mismo depósito registrado dos veces? Cancela. Si de verdad es otro depósito (un reintegro o complemento de la DIRIS), confírmalo:</p>
+      <label className="mt-2 flex items-start gap-2 font-medium text-slate-900">
+        <input type="checkbox" checked={adicional} onChange={(e) => setAdicional(e.target.checked)} className="mt-0.5 size-4 accent-marca-700" />
+        Sí, es un depósito adicional de la DIRIS, distinto de {ids}
+      </label>
+      {adicional && (
+        <textarea rows={2} maxLength={300} value={motivo} onChange={(e) => setMotivo(e.target.value)} autoFocus aria-label="Motivo del depósito adicional"
+          placeholder="Explica por qué (obligatorio). Ej.: la DIRIS depositó aparte los descuentos de 3 afiliados que faltaron en el reporte de planilla."
+          className="mt-2 block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
+      )}
+    </div>
+  )
+}
+
 /** El campo observacion guarda el motivo de la última observación o de la anulación; se rotula según el estado. */
 function NotaEstado({ m }: { m: Movimiento }) {
   if (!m.observacion) return null
@@ -651,8 +698,26 @@ function ContenidoFormulario({ existente, precarga, soloGastos, alCerrar, alGuar
   const [periodoMes, setPeriodoMes] = useState(existente?.periodoMes ?? precarga?.periodoMes ?? Math.max(1, Number(hoyLima().slice(5, 7)) - 1))
   const [regimen, setRegimen] = useState<Regimen | ''>(existente?.regimen ?? precarga?.regimen ?? '')
   const [error, setError] = useState<string | null>(null)
+  // Depósito DIRIS repetido: si ya hay otro para ese mes de planilla y régimen, se confirma como adicional con motivo
+  const [adicional, setAdicional] = useState(existente?.depositoAdicional ?? false)
+  const [motivoAdicional, setMotivoAdicional] = useState(existente?.motivoAdicional ?? '')
 
   const categoria = categorias.data?.find((c) => c.id === categoriaId)
+  const esDeposito = !!categoria?.esCuotaPlanilla && !!regimen
+  const yaRegistrados = useQuery({
+    queryKey: ['depositos-diris', periodoAnio, periodoMes, regimen],
+    queryFn: () => api<Movimiento[]>(`/api/tesoreria/depositos-diris?anio=${periodoAnio}&mes=${periodoMes}&regimen=${encodeURIComponent(regimen)}`),
+    enabled: esDeposito,
+  })
+  const otros = esDeposito ? (yaRegistrados.data ?? []).filter((o) => o.id !== existente?.id) : []
+  const repetido = otros.length > 0
+  const conciliacion = useQuery({
+    queryKey: ['conciliacion', periodoAnio, periodoMes],
+    queryFn: () => api<Conciliacion>(`/api/tesoreria/conciliacion/${periodoAnio}/${periodoMes}`),
+    enabled: repetido, retry: false,
+  })
+  const delRegimen = conciliacion.data?.porRegimen?.find((r) => r.regimen === regimen)
+  const faltaConfirmar = repetido && !(adicional && motivoAdicional.trim().length >= 10)
   const visibles = (categorias.data ?? []).filter((c) => (c.activo || c.id === existente?.categoriaId)
     && (!soloGastos || (c.tipo === 'EGRESO' && c.gastoPersonal)))
 
@@ -686,6 +751,8 @@ function ContenidoFormulario({ existente, precarga, soloGastos, alCerrar, alGuar
       periodoAnio: categoria?.esCuotaPlanilla ? periodoAnio : null,
       periodoMes: categoria?.esCuotaPlanilla ? periodoMes : null,
       regimen: categoria?.esCuotaPlanilla && regimen ? regimen : null,
+      depositoAdicional: repetido ? adicional : null,
+      motivoAdicional: repetido && adicional ? motivoAdicional.trim() : null,
     })
   }
 
@@ -729,6 +796,11 @@ function ContenidoFormulario({ existente, precarga, soloGastos, alCerrar, alGuar
           <p className="col-span-2 text-xs text-slate-500">La DIRIS deposita por separado a nombrados y a CAS: registra cada depósito con su régimen. Se compara con los aportes de ese mes de los afiliados de ese régimen.</p>
         </div>
       )}
+      {repetido && (
+        <AvisoDepositoRepetido otros={otros} periodoAnio={periodoAnio} periodoMes={periodoMes} regimen={regimen as Regimen}
+          monto={Number(monto.replace(',', '.')) || 0} esperado={delRegimen ? delRegimen.esperado : null} aportes={delRegimen?.aportes ?? null}
+          adicional={adicional} setAdicional={setAdicional} motivo={motivoAdicional} setMotivo={setMotivoAdicional} />
+      )}
       <div className="grid grid-cols-2 gap-3">
         <Campo etiqueta="Fecha" name="fecha" type="date" max={hoyLima()} value={fechaMov} onChange={(e) => setFechaMov(e.target.value)} required />
         <Campo etiqueta="Monto (S/)" name="monto" inputMode="decimal" placeholder="0.00" value={monto} onChange={(e) => setMonto(e.target.value)} required />
@@ -740,7 +812,7 @@ function ContenidoFormulario({ existente, precarga, soloGastos, alCerrar, alGuar
       )}
       <div className="flex justify-end gap-2">
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
-        <Boton type="submit" cargando={guardar.isPending}>{existente ? 'Guardar y reenviar' : 'Registrar'}</Boton>
+        <Boton type="submit" cargando={guardar.isPending} disabled={faltaConfirmar}>{existente ? 'Guardar y reenviar' : 'Registrar'}</Boton>
       </div>
     </form>
   )

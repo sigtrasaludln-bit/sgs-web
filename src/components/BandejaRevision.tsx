@@ -54,7 +54,7 @@ export default function BandejaRevision({ pendientes, cerrado, aprobandoId, alAp
               <button type="button" onClick={() => setElegido(p.id)} aria-current={act}
                 className={`w-full rounded-lg border-l-[3px] px-3 py-2.5 text-left ${act ? 'border-marca-600 bg-marca-50' : 'border-transparent hover:bg-slate-50'}`}>
                 <span className="flex justify-between gap-2 text-sm font-medium text-slate-800">
-                  <span className="truncate">{p.categoria}</span>
+                  <span className="truncate">{p.depositoAdicional && <span title="Depósito adicional" aria-label="Depósito adicional">⚠️ </span>}{p.categoria}</span>
                   <span className={`tabular whitespace-nowrap ${p.tipo === 'EGRESO' ? 'text-rose-700' : 'text-emerald-700'}`}>{p.tipo === 'EGRESO' ? '−' : '+'} {enSoles(p.monto)}</span>
                 </span>
                 <span className="mt-0.5 flex justify-between gap-2 text-xs text-slate-500">
@@ -76,7 +76,8 @@ export default function BandejaRevision({ pendientes, cerrado, aprobandoId, alAp
             <dt className="text-slate-500">Fecha</dt><dd>{fecha(m.fecha)}</dd>
             <dt className="text-slate-500">Descripción</dt><dd className="break-words">{m.descripcion}</dd>
             <dt className="text-slate-500">Comprobante</dt><dd>{m.numeroComprobante ?? (m.tieneComprobante ? 'Adjunto' : <span className={m.tipo === 'EGRESO' ? 'text-red-600' : 'text-slate-400'}>No adjuntado</span>)}</dd>
-            {m.periodoMes && m.periodoAnio && <><dt className="text-slate-500">Planilla</dt><dd>{MESES_LARGOS[m.periodoMes - 1]} {m.periodoAnio}</dd></>}
+            {m.periodoMes && m.periodoAnio && <><dt className="text-slate-500">Planilla</dt><dd>{MESES_LARGOS[m.periodoMes - 1]} {m.periodoAnio}{m.regimen && ` · ${m.regimen === 'DL 1057' ? 'CAS' : 'Nombrados'}`}</dd></>}
+            {m.depositoAdicional && <><dt className="text-slate-500">Adicional</dt><dd className="text-amber-800"><span className="mr-1 rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold">Depósito adicional</span>{m.motivoAdicional}</dd></>}
             <dt className="text-slate-500">Registrado</dt><dd>{fechaHora(m.registradoEn)}</dd>
           </dl>
           <div className="mt-6 flex flex-wrap gap-2">

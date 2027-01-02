@@ -201,6 +201,9 @@ export type Movimiento = {
   revisadoEn: string | null
   /** Lo registró el usuario de la sesión: no puede aprobarlo ni observarlo. */
   propio: boolean
+  /** Depósito DIRIS confirmado como adicional (ya había otro para ese mes y régimen), con su motivo. */
+  depositoAdicional?: boolean
+  motivoAdicional?: string | null
 }
 
 export type MovimientoRequest = {
@@ -212,6 +215,9 @@ export type MovimientoRequest = {
   periodoAnio: number | null
   periodoMes: number | null
   regimen: Regimen | null
+  /** Solo si ya hay un depósito DIRIS para ese mes y régimen: confirma que este es otro, con motivo. */
+  depositoAdicional?: boolean | null
+  motivoAdicional?: string | null
 }
 
 export type ResumenTesoreria = {
