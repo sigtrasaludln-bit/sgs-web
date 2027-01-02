@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Aviso, Cargando, Tarjeta, Vacio } from './ui'
 import { api, mensajeDeError } from '../lib/api'
+import { useAuth } from '../lib/auth'
+import { COLORES_REGIMEN, COLORES_REGIMEN_DEFECTO, guardarColoresRegimen, leerColoresRegimen, type ColoresRegimen, type RegimenSabana } from '../lib/coloresRegimen'
 import { enSoles } from '../lib/formato'
 import type { CodigoAporte } from '../lib/tipos'
 
@@ -34,11 +36,18 @@ const paletaGuardada = (): Paleta => {
 const MES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre']
 const r2 = (n: number) => Math.round(n * 100) / 100
 
-/** Colores del régimen: Nombrado en azul, CAS en verde (en toda la sábana). */
+/**
+ * Colores del régimen (en toda la sábana). Cada usuario los elige en «Colores de régimen»; por defecto,
+ * Nombrado en azul y CAS en verde. El color va en la variable --reg y de ahí salen el borde, el texto y el fondo.
+ */
 const REG = {
-  'DL 276': { corto: 'Nombrado', fila: 'hover:bg-sky-50 noche:hover:bg-sky-950/40', borde: 'border-l-sky-500', pildora: 'bg-sky-600 text-white', texto: 'text-sky-800' },
-  'DL 1057': { corto: 'CAS', fila: 'hover:bg-lime-50 noche:hover:bg-lime-950/40', borde: 'border-l-lime-600', pildora: 'bg-lime-600 text-white', texto: 'text-lime-800' },
+  'DL 276': { corto: 'Nombrado', largo: 'Nombrado (DL 276)' },
+  'DL 1057': { corto: 'CAS', largo: 'CAS (DL 1057)' },
 } as const
+const conReg = (hex: string) => ({ '--reg': hex }) as CSSProperties
+/** Texto en el color del régimen, oscurecido para leerse sobre blanco (y aclarado en modo noche). */
+const TEXTO_REG = 'text-[color-mix(in_srgb,var(--reg)_80%,black)] noche:text-[color-mix(in_srgb,var(--reg)_65%,white)]'
+const FILA_REG = 'hover:bg-[color-mix(in_srgb,var(--reg)_9%,transparent)]'
 
 /** Colores de cada código (neutros, para no confundirse con los del régimen). */
 function claseCodigo(c: string) {
@@ -66,6 +75,10 @@ export default function SabanaAportes({ anio, mesInicial = 0, alElegir }: { anio
   const [paleta, setPaletaEstado] = useState<Paleta>(paletaGuardada)
   const setPaleta = (p: Paleta) => { setPaletaEstado(p); try { localStorage.setItem(CLAVE_PALETA, p) } catch { /* sin almacenamiento */ } }
   const P = PALETAS[paleta]
+  const usuario = useAuth().sesion?.nombre ?? ''
+  const [colorReg, setColorRegEstado] = useState<ColoresRegimen>(() => leerColoresRegimen(usuario))
+  const [verColores, setVerColores] = useState(false)
+  const setColorReg = (c: ColoresRegimen) => { setColorRegEstado(c); guardarColoresRegimen(usuario, c) }
   const COLOR_MES = P.colores
 
   const monto = (c: string | null) => (c ? codigos.data?.find((x) => x.codigo === c)?.monto ?? 0 : 0)
@@ -115,13 +128,20 @@ export default function SabanaAportes({ anio, mesInicial = 0, alElegir }: { anio
               {(Object.keys(PALETAS) as Paleta[]).map((k) => <option key={k} value={k}>Colores: {PALETAS[k].nombre}</option>)}
             </select>
           </label>
+          <button type="button" aria-expanded={verColores} onClick={() => setVerColores((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">
+            <span className="flex gap-px" aria-hidden>{(['DL 276', 'DL 1057'] as const).map((r) => <i key={r} className="size-2.5 rounded-sm" style={{ backgroundColor: colorReg[r] }} />)}</span>
+            Colores de régimen
+          </button>
           <button type="button" className="text-sm font-medium text-marca-700 hover:underline" onClick={() => exportar(anio, vis, monto)}>Descargar Excel (CSV)</button>
         </div>
       }>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <button type="button" aria-pressed={regimen === 'todos'} className={chip(regimen === 'todos')} onClick={() => setRegimen('todos')}>Todos</button>
-        <button type="button" aria-pressed={regimen === 'DL 276'} className={chip(regimen === 'DL 276', 'bg-sky-600 text-white')} onClick={() => setRegimen('DL 276')}>Nombrado</button>
-        <button type="button" aria-pressed={regimen === 'DL 1057'} className={chip(regimen === 'DL 1057', 'bg-lime-600 text-white')} onClick={() => setRegimen('DL 1057')}>CAS</button>
+        {(['DL 276', 'DL 1057'] as const).map((r) => (
+          <button key={r} type="button" aria-pressed={regimen === r} className={chip(regimen === r, 'text-white')} onClick={() => setRegimen(r)}
+            style={regimen === r ? { backgroundColor: colorReg[r] } : undefined}>{REG[r].corto}</button>
+        ))}
         <button type="button" aria-pressed={revisar} className={chip(revisar, 'bg-amber-500 text-white')} onClick={() => setRevisar((v) => !v)}>Solo con 2.3 o sin registro</button>
         <select aria-label="Establecimiento" value={establecimiento} onChange={(e) => setEstablecimiento(e.target.value)}
           className="rounded-lg border-0 py-1 pl-2 pr-8 text-xs ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600">
@@ -144,6 +164,32 @@ export default function SabanaAportes({ anio, mesInicial = 0, alElegir }: { anio
         <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar DNI o apellidos" aria-label="Buscar en la sábana"
           className="ml-auto w-48 rounded-lg border-0 px-3 py-1 text-xs ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marca-600" />
       </div>
+      {verColores && (
+        <div className="mb-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200 noche:bg-white/5">
+          {(['DL 276', 'DL 1057'] as const).map((r: RegimenSabana) => {
+            const otro = r === 'DL 276' ? colorReg['DL 1057'] : colorReg['DL 276']
+            return (
+              <div key={r} className="mb-2.5">
+                <p className="mb-1.5 text-xs font-semibold text-slate-700">{REG[r].largo}</p>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={`Color de ${REG[r].corto}`}>
+                  {COLORES_REGIMEN.map((c) => (
+                    <button key={c.hex} type="button" role="radio" aria-checked={colorReg[r] === c.hex} disabled={c.hex === otro}
+                      title={c.hex === otro ? `${c.nombre}: ya lo usa ${r === 'DL 276' ? 'CAS' : 'Nombrado'}` : c.nombre} aria-label={c.nombre}
+                      onClick={() => setColorReg({ ...colorReg, [r]: c.hex })}
+                      className={`h-6 w-9 rounded-md transition disabled:cursor-not-allowed disabled:opacity-20 ${colorReg[r] === c.hex ? 'ring-2 ring-slate-900 ring-offset-2 noche:ring-white noche:ring-offset-[#0b1d4a]' : 'hover:scale-110'}`}
+                      style={{ backgroundColor: c.hex }} />
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>Se guarda para tu usuario en este navegador. Los dos regímenes no pueden tener el mismo color.</span>
+            <button type="button" className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 hover:bg-white"
+              onClick={() => setColorReg(COLORES_REGIMEN_DEFECTO)}>Restablecer</button>
+          </div>
+        </div>
+      )}
 
       {mes > 0 && datos.data && (
         <p className="mb-3 rounded-lg px-3 py-2 text-sm text-slate-800 ring-1 ring-slate-200" style={{ backgroundColor: paleta === 'sin' ? '#F8FAFC' : `${COLOR_MES[mes - 1]}1A`, borderLeft: `4px solid ${paleta === 'sin' ? '#64748B' : COLOR_MES[mes - 1]}` }}>
@@ -171,15 +217,15 @@ export default function SabanaAportes({ anio, mesInicial = 0, alElegir }: { anio
             </thead>
             <tbody>
               {vis.map((f) => {
-                const c = REG[f.regimen]
+                const c = REG[f.regimen], hex = colorReg[f.regimen]
                 return (
                   <tr key={f.id} tabIndex={0} onClick={() => alElegir(f)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alElegir(f) } }}
-                    className={`cursor-pointer ${c.fila} focus:outline-2 focus:outline-marca-600`} title="Abrir su ficha de aportes">
-                    <td className={`sticky left-0 max-w-56 border-b border-l-4 border-b-slate-100 bg-white px-3 py-1.5 noche:bg-[#0b1d4a] ${c.borde}`}>
-                      <span className={`block truncate font-semibold ${c.texto}`}>{f.nombre}{f.estado !== 'ACTIVO' && <span className="ml-1 font-normal text-red-600">(desafiliado)</span>}</span>
+                    className={`cursor-pointer ${FILA_REG} focus:outline-2 focus:outline-marca-600`} style={conReg(hex)} title="Abrir su ficha de aportes">
+                    <td className={`sticky left-0 max-w-56 border-b border-l-4 border-b-slate-100 bg-white px-3 py-1.5 noche:bg-[#0b1d4a]`} style={{ borderLeftColor: hex }}>
+                      <span className={`block truncate font-semibold ${TEXTO_REG}`}>{f.nombre}{f.estado !== 'ACTIVO' && <span className="ml-1 font-normal text-red-600">(desafiliado)</span>}</span>
                       <span className="block truncate text-[11px] text-slate-500">{f.dni} · {f.establecimiento}</span>
                     </td>
-                    <td className="border-b border-b-white px-1 text-center"><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${c.pildora}`}>{c.corto}</span></td>
+                    <td className="border-b border-b-white px-1 text-center"><span className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white" style={{ backgroundColor: hex }}>{c.corto}</span></td>
                     {f.meses.map((m, i) => (
                       <td key={i} className={`border-b border-b-white px-0.5 py-1.5 text-center ${resalta(i)}`} style={tinte(i)}>
                         {m ? <span className={`inline-block min-w-8 rounded px-1 py-0.5 font-semibold tabular ${claseCodigo(m)}`}>{m}</span>
@@ -188,15 +234,15 @@ export default function SabanaAportes({ anio, mesInicial = 0, alElegir }: { anio
                             : <span className="text-slate-300" title="Antes de afiliarse o mes sin planilla">·</span>}
                       </td>
                     ))}
-                    <td className={`border-b border-b-white px-3 text-right font-semibold tabular ${c.texto}`}>{enSoles(r2(f.meses.reduce((s, m) => s + monto(m), 0)))}</td>
+                    <td className={`border-b border-b-white px-3 text-right font-semibold tabular ${TEXTO_REG}`}>{enSoles(r2(f.meses.reduce((s, m) => s + monto(m), 0)))}</td>
                   </tr>
                 )
               })}
             </tbody>
             <tfoot className="bg-white text-[11px]">
               {porRegimen.map(({ r, tot, n }) => (
-                <tr key={r} className={REG[r].texto}>
-                  <td className={`sticky left-0 border-l-4 bg-white px-3 py-1.5 font-semibold ${REG[r].borde}`}>{REG[r].corto} · {n}</td><td />
+                <tr key={r} className={TEXTO_REG} style={conReg(colorReg[r])}>
+                  <td className="sticky left-0 border-l-4 bg-white px-3 py-1.5 font-semibold" style={{ borderLeftColor: colorReg[r] }}>{REG[r].corto} · {n}</td><td />
                   {tot.map((x, i) => <td key={i} className={`px-0.5 text-center tabular ${resalta(i)}`} style={tinte(i)}>{x.cantidad ? <><b>{Math.round(x.soles).toLocaleString('es-PE')}</b><span className="block text-slate-400">{x.cantidad}</span></> : '—'}</td>)}
                   <td className="px-3 text-right font-bold tabular">{enSoles(r2(tot.reduce((s, x) => s + x.soles, 0)))}</td>
                 </tr>
@@ -211,8 +257,7 @@ export default function SabanaAportes({ anio, mesInicial = 0, alElegir }: { anio
         </div>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-        <span className="inline-flex items-center gap-1"><i className="h-3 w-1 rounded bg-sky-500" />Nombrado (DL 276)</span>
-        <span className="inline-flex items-center gap-1"><i className="h-3 w-1 rounded bg-lime-600" />CAS (DL 1057)</span>
+        {(['DL 276', 'DL 1057'] as const).map((r) => <span key={r} className="inline-flex items-center gap-1"><i className="h-3 w-1 rounded" style={{ backgroundColor: colorReg[r] }} />{REG[r].largo}</span>)}
         {['12', '10', '62', 'P2.3', '2.3'].map((c) => <span key={c} className={`rounded px-1.5 font-semibold ${claseCodigo(c)}`}>{c}</span>)}
         <span className="rounded bg-red-50 px-1.5 font-bold text-red-500 ring-1 ring-red-200">—</span><span>falta registro</span>
         <span><span className="text-slate-300">·</span> antes de afiliarse o mes sin planilla</span>
