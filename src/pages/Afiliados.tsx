@@ -173,7 +173,7 @@ export default function Afiliados() {
 
 // ---------------------------------------------------------------- formulario
 
-type DatosFicha = Omit<FichaRequest, 'establecimientoId' | 'ocupacionId'> & { establecimientoId: string; ocupacionId: string }
+export type DatosFicha = Omit<FichaRequest, 'establecimientoId' | 'ocupacionId'> & { establecimientoId: string; ocupacionId: string }
 
 function fichaVacia(): DatosFicha {
   return { tipoDocumento: 'DNI', dni: '', apellidoPaterno: '', apellidoMaterno: '', nombres: '', sexo: '', celular: '', email: '', establecimientoId: '', ocupacionId: '', fechaAfiliacion: hoyLima(), cargoSindical: '' }
@@ -255,15 +255,22 @@ function CamposLaboral({ l, set }: { l: LaboralRequest; set: (c: Partial<Laboral
   )
 }
 
-function NuevoAfiliado({ alCerrar, alCrear }: { alCerrar: () => void; alCrear: (a: Afiliado) => void }) {
+/**
+ * Alta en el padrón. Desde «Fichas de afiliación» llega con los datos de la ficha web (inicial)
+ * y se envía a /api/fichas/{id}/registrar, que además deja la ficha como AFILIADA.
+ */
+export function NuevoAfiliado({ alCerrar, alCrear, inicial, ruta = '/api/afiliados' }: {
+  alCerrar: () => void; alCrear: (a: Afiliado) => void
+  inicial?: { ficha?: Partial<DatosFicha>; laboral?: Partial<LaboralRequest> }; ruta?: string
+}) {
   const qc = useQueryClient()
   const avisar = useMensaje()
-  const [f, setF] = useState<DatosFicha>(fichaVacia)
-  const [l, setL] = useState<LaboralRequest>({ condicionLaboral: '', observacion: '' })
+  const [f, setF] = useState<DatosFicha>(() => ({ ...fichaVacia(), ...inicial?.ficha }))
+  const [l, setL] = useState<LaboralRequest>(() => ({ condicionLaboral: '', observacion: '', ...inicial?.laboral }))
   const [error, setError] = useState<{ texto: string; campos: Record<string, string> } | null>(null)
 
   const crear = useMutation({
-    mutationFn: () => api<Afiliado>('/api/afiliados', { method: 'POST', body: { ficha: aRequest(f), laboral: { condicionLaboral: l.condicionLaboral, observacion: l.observacion?.trim() || null } } }),
+    mutationFn: () => api<Afiliado>(ruta, { method: 'POST', body: { ficha: aRequest(f), laboral: { condicionLaboral: l.condicionLaboral, observacion: l.observacion?.trim() || null } } }),
     onSuccess: (a) => { qc.invalidateQueries({ queryKey: ['afiliados'] }); avisar({ tipo: 'exito', texto: `${a.nombreCompleto} registrado en el padrón.` }); alCrear(a) },
     onError: (e) => setError({ texto: mensajeDeError(e), campos: (e as { errores?: Record<string, string> }).errores ?? {} }),
   })

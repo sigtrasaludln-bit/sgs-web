@@ -33,6 +33,7 @@ const SENSIBLES: Record<string, (n: Nivel) => string | null> = {
   EXPORTAR_PADRON: () => 'descargar el padrón de afiliados',
   TESORERIA: (n) => (n === 'V' ? null : n === 'A' ? 'aprobar movimientos de tesorería' : 'registrar movimientos de tesorería'),
   AUDITORIA: () => 'ver el historial de auditoría',
+  FICHAS: (n) => (n === 'V' ? 'ver las fichas de afiliación (datos personales)' : n === 'A' ? 'gestionar y eliminar fichas de afiliación' : 'subir escaneos y registrar fichas en el padrón'),
   CODIGOS_APORTE: (n) => (n === 'V' ? null : 'cambiar los códigos y montos de aporte'),
 }
 

@@ -5,6 +5,7 @@ import { SITIO } from './contenido'
 import Sello from './sello/Sello'
 import InterruptorModo from './InterruptorModo'
 import MenuMovil from './MenuMovil'
+import RedesPie from './RedesPie'
 import MenuNosotros from './menu/MenuNosotros'
 import CintaEnVivo from './envivo/CintaEnVivo'
 import { useModo } from './modo'
@@ -88,11 +89,12 @@ export default function SitioLayout() {
       <header className="cabecera-sitio print:hidden sticky top-0 z-20 border-b-[3px] border-oro-500 bg-white/95 noche:bg-[#030F2E]/95 backdrop-blur">
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
           <Marca />
-          <nav aria-label="Sitio" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Sitio" className="hidden items-center gap-1 min-[72rem]:flex">
             <NavLink to="/" end className={enlace}>Inicio</NavLink>
             <MenuNosotros clase="brl-boton brl-menu brl-menu-claro" activo={pathname === '/nosotros'} />
             <Link to="/#afiliate" className={enlace({ isActive: false })}>Afíliate</Link>
             <NavLink to="/comunicados" className={enlace}>Comunicados</NavLink>
+            <NavLink to="/agenda" className={enlace}>Agenda</NavLink>
             <Link to="/#documentos" className={enlace({ isActive: false })}>Documentos</Link>
             <NavLink to="/consulta" className={enlace}>Mi consulta</NavLink>
           </nav>
@@ -138,6 +140,7 @@ export default function SitioLayout() {
               <li><Link to="/nosotros" className="hover:text-white">Nosotros</Link></li>
               <li><Link to="/#afiliate" className="hover:text-white">Cómo afiliarse</Link></li>
               <li><Link to="/comunicados" className="hover:text-white">Comunicados</Link></li>
+              <li><Link to="/agenda" className="hover:text-white">Agenda</Link></li>
               <li><Link to="/#documentos" className="hover:text-white">Documentos</Link></li>
               <li><Link to="/consulta" className="hover:text-white">Consulta tu Presente Navideño</Link></li>
             </ul>
@@ -148,6 +151,7 @@ export default function SitioLayout() {
             <p className="mt-4 text-xs text-marca-100/70">
               Tus datos personales están protegidos conforme a la Ley N.° 29733. Solo la Junta Directiva accede a ellos.
             </p>
+            <RedesPie />
           </div>
         </div>
         <p className="border-t border-white/10 py-4 text-center text-xs text-marca-100/70">© {ANIO} {SITIO.nombre}</p>

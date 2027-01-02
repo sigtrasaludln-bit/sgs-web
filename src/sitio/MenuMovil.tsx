@@ -12,6 +12,7 @@ const ENLACES: { a: string; texto: string; detalle: string; ancla?: boolean; fin
   { a: '/nosotros', texto: 'Nosotros', detalle: 'Historia, Junta Directiva y convenios' },
   { a: '/#afiliate', texto: 'Afíliate', detalle: 'Requisitos y pasos para unirte', ancla: true },
   { a: '/comunicados', texto: 'Comunicados', detalle: 'Noticias y avisos de la directiva' },
+  { a: '/agenda', texto: 'Agenda', detalle: 'Actividades y eventos del mes' },
   { a: '/#documentos', texto: 'Documentos', detalle: 'Resoluciones y registros', ancla: true },
 ]
 
@@ -38,7 +39,7 @@ export default function MenuMovil() {
   const [nosAbierto, setNosAbierto] = useState(false)
 
   return (
-    <div className="md:hidden">
+    <div className="min-[72rem]:hidden">
       <button
         ref={boton}
         type="button"

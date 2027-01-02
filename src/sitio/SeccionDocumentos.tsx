@@ -107,7 +107,7 @@ export default function SeccionDocumentos({ documentos, tarjetas: lista, d, prev
                 return (
                   <article key={`${t.id ?? ''}-${t.etiqueta}-${i}-${j}`} className={`doc-tarjeta ${der ? 'doc-der' : ''}`}>
                     <div className="doc-arte" dangerouslySetInnerHTML={{ __html: artes?.[t.arte] ?? '' }} />
-                    <p className="mb-2 text-[11px] font-bold uppercase tracking-[.14em] text-[#7DB8F2]">{t.etiqueta}</p>
+                    <p className="mb-2 text-[12px] font-bold uppercase tracking-[.12em] text-[#7DB8F2]">{t.etiqueta}</p>
                     <h3 className="doc-titulo"><Titulo texto={t.titulo} /></h3>
                     <p className="doc-texto">{t.texto}</p>
                     <div className="doc-acciones">

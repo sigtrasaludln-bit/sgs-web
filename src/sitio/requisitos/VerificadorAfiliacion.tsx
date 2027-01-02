@@ -124,6 +124,17 @@ export default function VerificadorAfiliacion({ total, quieto }: { total: number
   const respondidos = respuestas.filter((r) => r !== undefined).length
   const apto = cumplidos === 3
   const hoja = SITIO.afiliacion.formulario
+  // Avance por requisito (se usa mientras responde y cuando no cumple todo)
+  const avance = (
+    <ol className="va-avance">
+      {([['Condición laboral', 'Nombrado o CAS', condicion, 'Solo nombrados y CAS'], ['Establecimiento', 'De la DIRIS Lima Norte', eess, 'No está en la DIRIS Lima Norte'], ['Documento', 'DNI o Carnet de Extranjería', documento, 'Necesitas tu documento vigente']] as const).map(([titulo, pista, r, falta], i) => (
+        <li key={titulo} className={r ? 'si' : r === '' ? 'no' : ''}>
+          <span className="va-avance-n" aria-hidden>{r ? '✓' : r === '' ? '!' : i + 1}</span>
+          <span><b>{titulo}</b><small>{r || (r === '' ? falta : pista)}</small></span>
+        </li>
+      ))}
+    </ol>
+  )
 
   return (
     <>
@@ -161,36 +172,53 @@ export default function VerificadorAfiliacion({ total, quieto }: { total: number
         <aside className="va-lado">
           <CarnetAfiliado condicion={condicion} eess={eess} documento={documento} />
           <div className="va-medidor"><div><i style={{ width: `${(cumplidos / 3) * 100}%` }} /></div><b>{cumplidos} de 3</b></div>
+          {/* Cifras compactas bajo la barra: así la columna cierra a la altura de «Ten esto a la mano» */}
+          <p className="va-cifras">
+            {total > 0 && <><span><Cifra total={total} quieto={quieto} /> afiliados</span><i aria-hidden>·</i></>}
+            <span><b>S/ 12</b> al mes por planilla <small>(incluye S/ 2 del Presente)</small></span>
+          </p>
 
           <div className="va-final" aria-live="polite">
             {apto ? (
               <>
+                <span className="va-apto" aria-hidden><i>✓</i> Puedes afiliarte</span>
                 <h4>¡Cumples los tres requisitos!</h4>
+                {/* Resumen de lo que respondió: confirma que el carnet quedó con sus datos */}
+                <ul className="va-resumen" aria-label="Tus respuestas">
+                  {[condicion, eess, documento].map((r) => <li key={r}><span aria-hidden>✓</span>{r}</li>)}
+                </ul>
                 <p>Llena tu hoja de afiliación y autoriza tu cuota: toma unos 5 minutos.</p>
                 <div className="va-acciones">
                   {hoja ? <a className="va-btn oro" href={hoja} target="_blank" rel="noopener noreferrer">Abrir la hoja de afiliación →</a>
                     : <span className="va-btn oro" aria-disabled>Hoja de afiliación: muy pronto</span>}
                   <a className="va-btn sec" href="#pasos">Ver los 4 pasos</a>
                 </div>
+                {/* Antes de enviar: recordatorio sutil de los pasos y de la renuncia si viene de otro sindicato */}
+                <ul className="va-antes">
+                  <li><span className="va-antes-ico ok" aria-hidden>✓</span><span>Revisa los <a href="#pasos">4 pasos</a> para no olvidar ningún documento.</span></li>
+                  <li><span className="va-antes-ico" aria-hidden>⇄</span><span>Si vienes de otro sindicato, <Link to="/afiliacion/renuncia">renuncia primero</Link> para evitar el doble descuento.</span></li>
+                </ul>
               </>
             ) : respondidos === 3 ? (
               <>
+                <span className="va-apto va-revisar" aria-hidden><i>!</i> Revisemos tu caso</span>
                 <h4>Por ahora no cumples todo</h4>
-                <p>Revisa lo marcado en dorado. Si tienes dudas sobre tu caso, lo revisamos contigo.</p>
+                <p>Lo marcado en dorado no cumple. Si crees que tu caso es distinto, escríbenos y lo revisamos contigo.</p>
+                {avance}
                 <div className="va-acciones"><Contactar /></div>
+                <p className="va-privado">¿Te equivocaste? Cambia tu respuesta en la izquierda y se actualiza al instante.</p>
               </>
             ) : (
               <>
                 <h4>{respondidos ? `Vas ${respondidos} de 3` : 'Completa los tres requisitos'}</h4>
-                <p>Toma menos de un minuto. No guardamos ni enviamos tus respuestas.</p>
+                <p>Toma menos de un minuto: tu carnet se va armando con cada respuesta.</p>
+                {/* Avance de cada requisito: llena el recuadro mientras la persona responde */}
+                {avance}
+                <p className="va-privado"><span aria-hidden>🔒</span> No guardamos ni enviamos tus respuestas.</p>
               </>
             )}
           </div>
 
-          <div className="va-datos">
-            {total > 0 && <div><Cifra total={total} quieto={quieto} /><span>afiliados</span></div>}
-            <div><b>S/ 12</b><span>al mes por planilla<br />(incluye S/ 2 del Presente)</span></div>
-          </div>
         </aside>
       </div>
     </>

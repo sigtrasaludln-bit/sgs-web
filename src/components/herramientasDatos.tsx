@@ -12,6 +12,7 @@ export const GRUPOS = ['Afiliados y aportes', 'Finanzas y documentos', 'Sitio we
 
 export const HERRAMIENTAS: Herramienta[] = [
   { a: '/panel/afiliados', texto: 'Afiliados', desc: 'Padrón, fichas y altas', grupo: GRUPOS[0], icono: 'afiliados', color: '#0B4DA2', fondo: '#E3EEFB', palabras: 'padron socios fichas nomina dni altas bajas importar', permiso: 'AFILIADOS_FICHA:VER' },
+  { a: '/panel/fichas', texto: 'Fichas de afiliación', desc: 'Recibidas por la web', grupo: GRUPOS[0], icono: 'fichas', color: '#9A3412', fondo: '#FDECE0', palabras: 'fichas afiliacion nuevos inscripcion solicitudes web escaneo firma huella altas', permiso: 'FICHAS:VER' },
   { a: '/panel/aportes', texto: 'Aportes', desc: 'Descuentos por planilla', grupo: GRUPOS[0], icono: 'aportes', color: '#0E7C66', fondo: '#E0F4EF', palabras: 'cuotas pagos planilla descuentos plata dinero', permiso: 'APORTES:VER' },
   { a: '/panel/presente', texto: 'Presente Navideño', desc: 'Entregas y regularización', grupo: GRUPOS[0], icono: 'presente', color: '#B7791F', fondo: '#FCF1DC', palabras: 'regalo navidad canasta entrega', permiso: 'APORTES:VER' },
   { a: '/panel/tesoreria', texto: 'Tesorería', desc: 'Ingresos, gastos y saldos', grupo: GRUPOS[1], icono: 'tesoreria', color: '#5B3FB8', fondo: '#ECE7FA', palabras: 'caja dinero plata gastos ingresos saldo banco movilidad alimentacion pasajes', permiso: ['TESORERIA:VER', 'GASTOS:EDITAR'] },
@@ -19,6 +20,7 @@ export const HERRAMIENTAS: Herramienta[] = [
   { a: '/panel/comunicados', texto: 'Comunicados', desc: 'Noticias de la portada', grupo: GRUPOS[2], icono: 'comunicados', color: '#C2410C', fondo: '#FDEBDF', palabras: 'noticias anuncios avisos portada web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-beneficios', texto: 'Beneficios', desc: 'Tarjetas de convenios', grupo: GRUPOS[2], icono: 'beneficios', color: '#BE185D', fondo: '#FCE7F3', palabras: 'convenios descuentos beneficios web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-transmisiones', texto: 'En vivo', desc: 'Transmisiones en YouTube', grupo: GRUPOS[2], icono: 'envivo', color: '#C62828', fondo: '#FDE7E7', palabras: 'live transmision youtube video vivo web', permiso: 'COMUNICADOS:VER' },
+  { a: '/panel/web-agenda', texto: 'Agenda', desc: 'Eventos del sindicato', grupo: GRUPOS[2], icono: 'agenda', color: '#6D28D9', fondo: '#EDE9FE', palabras: 'agenda eventos calendario asamblea reunion capacitacion almuerzo cumpleanos actividades web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-junta', texto: 'Junta Directiva', desc: 'Constancia ROSSP y cargos', grupo: GRUPOS[2], icono: 'junta', color: '#0B2A6B', fondo: '#E3E8F3', palabras: 'junta directiva rossp constancia cargos secretarias personal web', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/web-documentos', texto: 'Doc. institucionales', desc: 'Tarjetas de Transparencia', grupo: GRUPOS[2], icono: 'documentos', color: '#0E7490', fondo: '#CFFAFE', palabras: 'documentos institucionales transparencia ruc rossp resolucion constitucion portada web tarjetas', permiso: 'COMUNICADOS:VER' },
   { a: '/panel/mi-ficha', texto: 'Mi ficha web', desc: 'Mi foto y datos en Nosotros', grupo: GRUPOS[2], icono: 'ficha', color: '#0F766E', fondo: '#DDF4F1', palabras: 'mi ficha perfil foto profesion whatsapp celular nuestro equipo nosotros privacidad' },
@@ -44,10 +46,13 @@ export const ICONOS = {
   // etiqueta de descuento: convenios
   beneficios: <g className="ico-anim ico-etiqueta"><path className="ico-d" d="M3 11.6V4a1 1 0 0 1 1-1h7.6a1 1 0 0 1 .7.3l8.4 8.4a1 1 0 0 1 0 1.4l-7.6 7.6a1 1 0 0 1-1.4 0L3.3 12.3a1 1 0 0 1-.3-.7z" /><circle cx="7.3" cy="7.3" r="1.3" /><path d="m9.5 15.5 5-5" /><circle cx="10.2" cy="11" r=".9" /><circle cx="14" cy="14.8" r=".9" /></g>,
   // cámara con punto «en vivo»
+  // calendario con el día marcado: la agenda
+  agenda: <g className="ico-anim"><rect className="ico-d" x="3" y="5" width="18" height="16" rx="2.5" /><path d="M3 10h18M8 3v4M16 3v4" /><rect x="13" y="13.5" width="4" height="4" rx="1" fill="currentColor" stroke="none" /></g>,
   envivo: <g className="ico-anim"><rect className="ico-d" x="2" y="6" width="14" height="12" rx="2.2" /><path d="m16 10.2 5.2-3a.5.5 0 0 1 .8.4v8.8a.5.5 0 0 1-.8.4l-5.2-3z" /><circle className="ico-vivo" cx="6.5" cy="10" r="1.7" stroke="none" /></g>,
   // organigrama: cargos de la Junta
   junta: <g className="ico-anim"><rect className="ico-d" x="9" y="2.5" width="6" height="5" rx="1.2" /><rect x="2.5" y="16.5" width="6" height="5" rx="1.2" /><rect x="15.5" y="16.5" width="6" height="5" rx="1.2" /><path className="ico-rama" d="M12 7.5V12M5.5 16.5V12h13v4.5" /></g>,
   // carnet con foto y datos: mi ficha en «Nuestro equipo»
+  fichas: <g className="ico-anim"><path className="ico-d" d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4" /><path className="ico-hoja" d="M9 11h6M9 14.5h4" /><path d="m9 18 1.6 1.6L14 16.4" /></g>,
   ficha: <g className="ico-anim"><rect className="ico-d" x="2.5" y="5" width="19" height="14" rx="2.2" /><circle cx="8.5" cy="10.4" r="2.3" /><path d="M5.2 16.2a3.4 3.4 0 0 1 6.6 0" /><path className="ico-hoja" d="M14.5 10h4.5M14.5 13.5h3" /><path d="M10 5V3.5h4V5" /></g>,
   // establecimiento de salud
   catalogos: <g className="ico-anim"><path className="ico-d" d="M4.5 21V9a1 1 0 0 1 1-1H9V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4h3.5a1 1 0 0 1 1 1v12z" /><path className="ico-cruz" d="M12 5v4m-2-2h4" /><path d="M2.5 21h19M10 21v-4h4v4M7.5 12h1m7 0h1m-9 3h1m7 0h1" /></g>,

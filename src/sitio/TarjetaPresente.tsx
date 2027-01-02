@@ -52,7 +52,7 @@ export default function TarjetaPresente({ quieto }: { quieto: boolean }) {
             {[[t.dias, 'días'], [dos(t.horas), 'horas'], [dos(t.min), 'min'], [dos(t.seg), 'seg']].map(([v, l]) => (
               <div key={l} className="rounded-xl border border-oro-300/35 bg-white/[.07] px-1 py-3 text-center">
                 <b className="tabular block text-3xl leading-none text-oro-300">{v}</b>
-                <span className="mt-1 block text-[11px] uppercase tracking-wider text-[#A9BCD6]">{l}</span>
+                <span className="mt-1 block text-[12px] uppercase tracking-wider text-[#A9BCD6]">{l}</span>
               </div>
             ))}
           </div>

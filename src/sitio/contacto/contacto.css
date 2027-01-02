@@ -20,7 +20,7 @@
 [data-modo=noche] .ct-icono { color: #7db8f2; background: rgb(125 184 242 / 0.12); }
 .ct-destacada .ct-icono { background: rgb(247 209 84 / 0.16); color: var(--color-oro-300); }
 
-.ct h3 { margin: 18px 0 6px; font-size: 19px; font-weight: 700; color: var(--color-marca-900); }
+.ct h3 { margin: 18px 0 6px; font-size: 20px; font-weight: 700; color: var(--color-marca-900); }
 [data-modo=noche] .ct h3, .ct-destacada h3 { color: #fff; }
 .ct-dato { margin: 0; font-size: 15px; line-height: 1.55; color: #334155; }
 [data-modo=noche] .ct-dato { color: #c9d7ea; }
@@ -94,7 +94,7 @@
   color: #0b0b0c; background: linear-gradient(135deg, var(--color-oro-300), var(--color-oro-500));
 }
 .ct-quien { flex: 1; min-width: 0; }
-.ct-quien small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: #55657a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-quien small { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: #55657a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-modo=noche] .ct-quien small { color: #a9bcd6; }
 .ct-quien strong { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--color-marca-900); white-space: nowrap; }
 [data-modo=noche] .ct-quien strong { color: #fff; }

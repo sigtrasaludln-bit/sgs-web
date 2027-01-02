@@ -21,8 +21,8 @@ export default function SeccionAfiliacion({ quieto }: { quieto: boolean }) {
 
   return (
     <div id="afiliate" className="scroll-mt-20">
-      {/* ¿Por qué afiliarme? */}
-      <section className="mx-auto max-w-6xl px-4 pt-20">
+      {/* ¿Por qué afiliarme? (va justo después de Comunicados: menos espacio arriba) */}
+      <section className="mx-auto max-w-6xl px-4 pt-10 md:pt-12">
         <p className="revela text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Afíliate</p>
         <h2 className="revela titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8]" style={d(1)}>¿Por qué afiliarme?</h2>
         <p className="revela mt-3 text-slate-600 noche:text-[#A9BCD6]" style={d(2)}>Pasa el mouse (o toca) cada tarjeta para conocer cada beneficio.</p>
@@ -32,15 +32,15 @@ export default function SeccionAfiliacion({ quieto }: { quieto: boolean }) {
         </div>
       </section>
 
+      {/* Cómo afiliarte: pasos con tarjeta que sigue al cursor */}
+      <PasosAfiliacion quieto={quieto} />
+
       {/* ¿Puedo afiliarme?: verificador con carnet + contador */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
+      <section className="mx-auto max-w-6xl px-4 pb-16 -mt-6">
         <p className="text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Requisitos</p>
         <h2 className="titulo-seccion mt-1 text-3xl font-bold tracking-tight text-marca-900 noche:text-[#E6EEF8]">¿Puedo afiliarme?</h2>
         <VerificadorAfiliacion total={total} quieto={quieto} />
       </section>
-
-      {/* Cómo afiliarte: pasos con tarjeta que sigue al cursor */}
-      <PasosAfiliacion quieto={quieto} />
     </div>
   )
 }

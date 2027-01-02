@@ -1,7 +1,7 @@
 /** Portal del afiliado (con sesión): sus datos y su Presente Navideño del año. Sin sesión, lleva al ingreso. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { Aviso, Cargando } from '../../components/ui'
 import { ApiError, mensajeDeError } from '../../lib/api'
 import BotonBrillo from '../BotonBrillo'
@@ -86,6 +86,17 @@ export default function PortalAfiliado() {
             <section className="rounded-2xl border-t-4 border-oro-500 bg-white p-6 shadow-sm ring-1 ring-slate-200 noche:bg-[#0A2560] noche:ring-white/10" aria-label="Presente Navideño">
               <Resultado r={{ nombre: y.nombre, establecimiento: y.establecimiento, ...y.presente }} enPortal />
             </section>
+
+            <Link to="/agenda" className="group flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md lg:col-span-2 noche:bg-[#0A2560] noche:ring-white/10">
+              <span className="grid size-12 flex-none place-items-center rounded-xl bg-violet-100 text-violet-700 noche:bg-violet-900/40 noche:text-violet-200" aria-hidden>
+                <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M3 10h18M8 3v4M16 3v4" /><rect x="13" y="13.5" width="4" height="4" rx="1" fill="currentColor" stroke="none" /></svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-base text-marca-900 noche:text-white">Agenda del sindicato</b>
+                <span className="text-sm text-slate-600 noche:text-[#A9BCD6]">Asambleas, reuniones y actividades. Con tu sesión ves también los eventos para afiliados.</span>
+              </span>
+              <span className="flecha-mov text-marca-700 noche:text-[#7DB8F2]" aria-hidden>→</span>
+            </Link>
           </div>
         )}
       </div>

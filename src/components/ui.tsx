@@ -92,6 +92,10 @@ const INSIGNIAS: Record<string, string> = {
   BLOQUEADA: 'bg-red-50 text-red-700 ring-red-600/20',
   SIN_DEPOSITO: 'bg-slate-100 text-slate-600 ring-slate-500/20',
   INGRESO: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+  LLENADA: 'bg-amber-50 text-amber-800 ring-amber-600/20',
+  FIRMADA: 'bg-sky-50 text-sky-700 ring-sky-600/20',
+  OBSERVADA: 'bg-orange-50 text-orange-700 ring-orange-600/20',
+  AFILIADA: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   EGRESO: 'bg-rose-50 text-rose-700 ring-rose-600/20',
 }
 

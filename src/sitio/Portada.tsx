@@ -24,6 +24,7 @@ import pRojo from './nosotros/persona-rojo.webp'
 import pVerde from './nosotros/persona-verde.webp'
 import RotatingText from '../components/RotatingText'
 import Bienvenida from './Bienvenida'
+import FranjaProximos from './agenda/FranjaProximos'
 import LucesNoche from './LucesNoche'
 import MapaDia from './MapaDia'
 import { debeMostrarBienvenida } from './bienvenidaDatos'
@@ -233,7 +234,7 @@ export default function Portada() {
 
       {/* Comunicados: carrusel, 3 a la vez; las flechas recorren los anteriores */}
       <section className="seccion-com">
-        <div className="relative mx-auto max-w-6xl px-4 py-16 md:py-20">
+        <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-12 md:pt-20 md:pb-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="revela text-sm font-semibold uppercase tracking-wider text-marca-700 noche:text-[#7DB8F2]">Comunicados</p>
@@ -248,7 +249,13 @@ export default function Portada() {
         </div>
       </section>
 
-      {/* Nosotros, con figuras del abrazo flotando */}
+      {/* Agenda: los próximos eventos públicos (no aparece si no hay) */}
+      <FranjaProximos />
+
+      {/* Afiliación: beneficios, requisitos y los pasos con la imagen que se revela */}
+      <SeccionAfiliacion quieto={quieto} />
+
+      {/* Nosotros, con figuras del abrazo flotando (va después de Afíliate: primero lo que busca quien llega) */}
       <section id="nosotros" ref={nosotros} className="relative scroll-mt-20 overflow-hidden bg-marca-50 pb-20 noche:bg-marca-900">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {FLOTANTES.map(([src, lado, y, v, w]) => (
@@ -258,9 +265,6 @@ export default function Portada() {
         </div>
         <SeccionNosotros quieto={quieto} />
       </section>
-
-      {/* Afiliación: beneficios, requisitos y los pasos con la imagen que se revela */}
-      <SeccionAfiliacion quieto={quieto} />
 
       {/* Presencia en Lima Norte (cintas de establecimientos) y accesos a «Nosotros», encima de Transparencia */}
       <section className="relative overflow-hidden bg-marca-50 noche:bg-marca-900">

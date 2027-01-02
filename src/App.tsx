@@ -42,9 +42,11 @@ const Documentos = perezoso(() => import('./pages/Documentos'))
 const Comunicados = perezoso(() => import('./pages/Comunicados'))
 const BeneficiosWeb = perezoso(() => import('./pages/BeneficiosWeb'))
 const TransmisionesWeb = perezoso(() => import('./pages/TransmisionesWeb'))
+const AgendaWeb = perezoso(() => import('./pages/AgendaWeb'))
 const JuntaWeb = perezoso(() => import('./pages/JuntaWeb'))
 const DocumentosWeb = perezoso(() => import('./pages/DocumentosWeb'))
 const MiFicha = perezoso(() => import('./pages/MiFicha'))
+const Fichas = perezoso(() => import('./pages/Fichas'))
 const Catalogos = perezoso(() => import('./pages/Catalogos'))
 const Usuarios = perezoso(() => import('./pages/Usuarios'))
 const Login = perezoso(() => import('./pages/Login'))
@@ -56,6 +58,7 @@ const PaginaNosotros = perezoso(() => import('./sitio/conocenos/PaginaNosotros')
 const PaginaComunidad = perezoso(() => import('./sitio/comunidad/PaginaComunidad'))
 const FichaAfiliacion = perezoso(() => import('./sitio/ficha/FichaAfiliacion'))
 const RenunciaSindicato = perezoso(() => import('./sitio/ficha/RenunciaSindicato'))
+const PaginaAgenda = perezoso(() => import('./sitio/agenda/PaginaAgenda'))
 const ListaComunicados = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.ListaComunicados })))
 const DetalleComunicado = perezoso(() => import('./sitio/ComunicadosPublicos').then((m) => ({ default: m.DetalleComunicado })))
 
@@ -93,6 +96,7 @@ const router = createBrowserRouter([
       { path: 'nosotros', element: <PaginaNosotros /> },
       { path: 'comunidad', element: <PaginaComunidad /> },
       { path: 'comunicados', element: <ListaComunicados /> },
+      { path: 'agenda', element: <PaginaAgenda /> },
       { path: 'comunicados/:id', element: <DetalleComunicado /> },
       { path: 'consulta', element: <ConsultaAfiliado /> },
       // Portal del afiliado (sesión propia por cookie, distinta de la del panel)
@@ -115,6 +119,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Inicio /> },
       { path: 'afiliados', element: <Protegida permiso="AFILIADOS_FICHA:VER"><Afiliados /></Protegida> },
+      { path: 'fichas', element: <Protegida permiso="FICHAS:VER"><Fichas /></Protegida> },
       { path: 'aportes', element: <Protegida permiso="APORTES:VER"><Aportes /></Protegida> },
       { path: 'presente', element: <Protegida permiso="APORTES:VER"><Presente /></Protegida> },
       { path: 'tesoreria', element: <Protegida permiso={['TESORERIA:VER', 'GASTOS:EDITAR']}><Tesoreria /></Protegida> },
@@ -122,6 +127,7 @@ const router = createBrowserRouter([
       { path: 'comunicados', element: <Protegida permiso="COMUNICADOS:VER"><Comunicados /></Protegida> },
       { path: 'web-beneficios', element: <Protegida permiso="COMUNICADOS:VER"><BeneficiosWeb /></Protegida> },
       { path: 'web-transmisiones', element: <Protegida permiso="COMUNICADOS:VER"><TransmisionesWeb /></Protegida> },
+      { path: 'web-agenda', element: <Protegida permiso="COMUNICADOS:VER"><AgendaWeb /></Protegida> },
       { path: 'web-junta', element: <Protegida permiso="COMUNICADOS:VER"><JuntaWeb /></Protegida> },
       { path: 'web-documentos', element: <Protegida permiso="COMUNICADOS:VER"><DocumentosWeb /></Protegida> },
       { path: 'mi-ficha', element: <MiFicha /> },

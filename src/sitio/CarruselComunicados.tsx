@@ -36,8 +36,8 @@ function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLE
   const { dia, mes } = fechaPartes(c.publicadoEn)
   const foto = fotoDeEmisor(c)
   const video = leerVideo(c.videoUrl)
-  // Video primero (lo eligió quien redactó, o no hay imagen): se reproduce aquí mismo, sin entrar al comunicado
-  const videoAqui = video && (c.destacar === 'VIDEO' || !imagenDeComunicado(c)) ? video : null
+  // Todo comunicado con video lo reproduce aquí mismo (sin sonido al estar a la vista, uno a la vez)
+  const videoAqui = video
   const imagen = imagenDeComunicado(c)
   // La tarjeta entera lleva al comunicado (enlace estirado sobre el título); el reproductor queda por encima
   return (
@@ -52,23 +52,26 @@ function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLE
           <div className="tc-foto ml-auto size-[72px] overflow-hidden rounded-full border-[3px] border-oro-500 bg-marca-100">
             {foto ? <img src={foto} alt={c.emisor ? `Foto de ${c.emisor}` : ''} className="size-full object-cover" loading="lazy" /> : <Silueta />}
           </div>
-          <small className="mt-1.5 block max-w-28 text-[11px] leading-tight opacity-80">{c.emisor ?? 'Junta Directiva'}</small>
+          <small className="mt-1.5 block max-w-32 text-[13px] leading-tight opacity-80">{c.emisor ?? 'Junta Directiva'}</small>
         </div>
       </div>
-      {c.fijado && <span className="mt-4 self-start rounded-full bg-oro-500 px-2.5 py-0.5 text-[11px] font-bold text-marca-900">Importante</span>}
+      {c.fijado && <span className="mt-4 self-start rounded-full bg-oro-500 px-2.5 py-0.5 text-[13px] font-bold text-marca-900">Importante</span>}
       <h3 className="tc-titulo"><Link to={`/comunicados/${c.id}`} className="tc-enlace">{c.titulo}</Link></h3>
       {c.resumen && <div className="tc-resumen"><p>{c.resumen}</p></div>}
-      {videoAqui ? <VideoComunicado video={videoAqui} titulo={c.titulo} compacto autoplay={c.destacar === 'VIDEO'} /> : (
+      {videoAqui ? <VideoComunicado video={videoAqui} titulo={c.titulo} compacto autoplay /> : (
         <div className="tc-img" aria-hidden>
           {imagen
             ? <img src={imagen} alt="" loading="lazy" />
             : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_70%_20%,#1D7AD6_0,#0B4DA2_60%)]"><Sello variante="mini" tema="oscuro" className="w-20" /></div>}
         </div>
       )}
-      {(video || c.pdf) && (
-        <span className="tc-adjuntos">
-          {video && <span>▶ Video</span>}
-          {c.pdf && <span>PDF</span>}
+      {/* Qué trae el comunicado por dentro: íconos discretos (imagen, video, PDF) */}
+      {(imagen || video || c.pdf) && (
+        <span className="tc-adjuntos" aria-label={`Contiene: ${[imagen && 'imagen', video && 'video', c.pdf && 'archivo PDF'].filter(Boolean).join(', ')}`}>
+          <small aria-hidden>Contiene</small>
+          {imagen && <span title="Imagen" aria-hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="m4 18 5-5 4 4 3-3 4 4" /></svg>Imagen</span>}
+          {video && <span title="Video" aria-hidden><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3" /><path d="M10 9.2v5.6l4.8-2.8z" className="lleno" /></svg>Video</span>}
+          {c.pdf && <span title="Archivo PDF" aria-hidden><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>PDF</span>}
         </span>
       )}
       <span className="tc-mas" aria-hidden>Leer más <i className="flecha-mov not-italic">→</i></span>
