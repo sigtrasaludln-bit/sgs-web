@@ -1,21 +1,34 @@
 /* Tarjeta del Presente Navideño de la portada: ver TarjetaPresente.tsx */
 .tp { overflow: hidden; border-radius: 20px; color: var(--color-marca-900); background: #fff; box-shadow: 0 24px 48px -24px rgb(6 30 84 / 0.5), 0 0 0 1px rgb(11 77 162 / 0.12); }
-.tp-papel { display: block; width: 100%; height: auto; }
+/* Las colas del moño caen sobre el cuerpo de la tarjeta */
+.tp-papel { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
 .tp-papel text { font-family: inherit; }
-.tp-cuerpo { padding: 26px 28px 28px; }
+.tp-cuerpo { padding: 30px 30px 30px; }
 .tp-ceja { font-size: 14px; font-weight: 600; color: var(--color-marca-700); }
-.tp h3 { margin-top: 2px; font-size: clamp(24px, 5vw, 30px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.tp h3 { margin-top: 2px; max-width: 86%; font-size: clamp(25px, 5vw, 32px); font-weight: 800; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
 .tp-texto { margin-top: 10px; font-size: 16px; line-height: 1.55; color: #46566b; text-wrap: pretty; }
 
-/* Los 12 meses: once de aporte y el regalo */
-.tp-meses { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
-.tp-meses li { display: flex; align-items: center; justify-content: center; gap: 4px; height: 42px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #46566b; background: #eef4fa; }
-.tp-meses .tp-pasado { background: #fbedc2; color: #6b4a00; }
-.tp-meses .tp-hoy { color: #fff; background: var(--color-marca-700); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-oro-500); }
-.tp-meses .tp-dic { color: var(--color-marca-900); background: var(--color-oro-500); }
-.tp-meses svg { width: 18px; height: 18px; flex: none; }
-.tp-nota { margin-top: 18px; font-size: 14px; line-height: 1.5; color: #46566b; }
-.tp-nota b { color: var(--color-marca-900); }
+/* El camino del año: una cinta que avanza hasta el regalo. --avance: mes en curso */
+.tp-ruta { margin-top: 24px; }
+.tp-vamos { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; color: #46566b; }
+.tp-vamos b { font-size: 17px; font-weight: 700; color: var(--color-marca-900); }
+.tp-ruta ol { --fin: 52px; position: relative; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)) var(--fin); margin-top: 14px; }
+.tp-ruta ol::before, .tp-ruta ol::after { content: ""; position: absolute; top: 22px; left: 0; height: 8px; border-radius: 8px; }
+.tp-ruta ol::before { right: calc(var(--fin) / 2); background: #e1eaf4; }
+.tp-ruta ol::after { width: calc((100% - var(--fin)) / 11 * (var(--avance) - 0.5)); background: linear-gradient(180deg, #2b86de, var(--color-marca-700)); }
+.tp-ruta li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; font-size: 13px; font-weight: 500; color: #55657a; }
+.tp-ruta li i { width: 8px; height: 8px; margin: 22px 0 26px; border-radius: 50%; background: #a9bdd3; }
+.tp-ruta .tp-pasado i { background: #fff; }
+.tp-ruta em { font-style: normal; }
+.tp-ruta .tp-hoy { font-weight: 800; color: var(--color-marca-700); }
+.tp-ruta .tp-hoy i { width: 24px; height: 24px; margin: 14px 0 18px; border: 6px solid #fff; background: var(--color-marca-700); box-shadow: 0 0 0 3px var(--color-oro-500), 0 6px 12px rgb(6 30 84 / 0.3); }
+.tp-ruta .tp-meta { font-weight: 800; color: var(--color-marca-900); }
+.tp-meta svg { color: var(--color-marca-900); width: 52px; height: 52px; padding: 12px; margin-bottom: 4px; border-radius: 15px; background: linear-gradient(145deg, #f8cf62, #e0a01a); box-shadow: 0 8px 16px -6px rgb(150 100 0 / 0.6); }
+
+.tp-nota { display: flex; gap: 14px; align-items: center; margin-top: 24px; padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.45; color: #46566b; background: #f2f7fc; }
+.tp-nota svg { flex: none; width: 28px; height: 28px; color: var(--color-marca-700); }
+.tp-nota p { text-wrap: balance; }
+.tp-nota b { display: block; font-size: 15px; color: var(--color-marca-900); }
 
 /* Campaña con fechas */
 .tp-faltan { margin-top: 18px; font-size: 18px; font-weight: 600; }
@@ -24,23 +37,40 @@
 .tp-datos div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid #d3e0ee; font-size: 15px; }
 .tp-datos dt { color: #46566b; }
 .tp-datos dd { font-weight: 700; text-align: right; }
-.tp-boton { margin-top: 22px; }
+.tp .tp-boton { width: 100%; margin-top: 20px; justify-content: center; }
 
-/* La etiqueta se mece despacio, colgada del moño */
-.tp-etiqueta { transform-origin: 404px 112px; }
+/* La etiqueta se mece colgada del moño; un reflejo recorre la cinta al aparecer la tarjeta y al pasar el mouse */
+.tp-etiqueta { transform-origin: 417px 118px; }
 .tp-viva .tp-etiqueta { animation: tp-mece 6s ease-in-out infinite; }
-@keyframes tp-mece { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1.5deg); } }
-@media (prefers-reduced-motion: reduce) { .tp-viva .tp-etiqueta { animation: none; } }
+.visto .tp-viva .tp-brillo { animation: tp-reflejo 1.8s 0.5s ease-in-out both; }
+.tp-viva:hover .tp-brillo { animation: tp-reflejo-mouse 1.4s ease-in-out both; }
+@keyframes tp-mece { 0%, 100% { transform: rotate(-0.8deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes tp-reflejo { to { transform: translateX(860px); } }
+@keyframes tp-reflejo-mouse { to { transform: translateX(860px); } }
+@media (prefers-reduced-motion: reduce) { .tp-viva .tp-etiqueta, .tp .tp-brillo { animation: none !important; } }
 
-@media (max-width: 420px) { .tp-cuerpo { padding: 22px 20px 24px; } .tp-meses { gap: 6px; } .tp-meses li { font-size: 13px; } .tp-meses svg { width: 15px; height: 15px; } }
+/* Celular: los meses con su inicial, como en un calendario */
+@media (max-width: 480px) {
+  .tp-cuerpo { padding: 26px 20px 24px; }
+  .tp h3 { max-width: none; }
+  .tp .tp-boton { padding-inline: 10px; letter-spacing: 1px; }
+  .tp-ruta ol { --fin: 46px; }
+  .tp-ruta ol::before, .tp-ruta ol::after { top: 19px; }
+  .tp-ruta li i { margin: 19px 0 23px; }
+  .tp-ruta .tp-hoy i { width: 22px; height: 22px; margin: 12px 0 16px; }
+  .tp-meta svg { width: 46px; height: 46px; padding: 10px; }
+  .tp-ruta li:not(.tp-meta) em { display: none; }
+}
 
 [data-modo=noche] .tp { color: #e6eef8; background: #0a2560; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); }
 [data-modo=noche] .tp-ceja { color: #7db8f2; }
 [data-modo=noche] :is(.tp-texto, .tp-nota, .tp-datos dt) { color: #b9c9df; }
-[data-modo=noche] .tp-nota b { color: #fff; }
-[data-modo=noche] .tp-meses li { color: #b9c9df; background: rgb(255 255 255 / 0.08); }
-[data-modo=noche] .tp-meses .tp-pasado { color: var(--color-oro-300); background: rgb(230 168 23 / 0.2); }
-[data-modo=noche] .tp-meses .tp-hoy { color: #fff; background: var(--color-marca-600); box-shadow: 0 0 0 2px #0a2560, 0 0 0 4px var(--color-oro-500); }
-[data-modo=noche] .tp-meses .tp-dic { color: var(--color-marca-900); background: var(--color-oro-500); }
+[data-modo=noche] .tp-nota { background: rgb(255 255 255 / 0.07); }
+[data-modo=noche] .tp-nota svg { color: var(--color-oro-300); }
+[data-modo=noche] :is(.tp-nota b, .tp-vamos b, .tp-meta span) { color: #fff; }
+[data-modo=noche] :is(.tp-vamos, .tp-ruta li) { color: #b9c9df; }
+[data-modo=noche] .tp-ruta ol::before { background: rgb(255 255 255 / 0.14); }
+[data-modo=noche] .tp-ruta li:not(.tp-pasado, .tp-hoy) i { background: #7f98bd; }
+[data-modo=noche] .tp-ruta .tp-hoy { color: var(--color-oro-300); }
 [data-modo=noche] .tp-faltan b { color: var(--color-oro-300); }
 [data-modo=noche] :is(.tp-datos, .tp-datos div) { border-color: rgb(255 255 255 / 0.16); }
