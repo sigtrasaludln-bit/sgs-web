@@ -216,7 +216,7 @@ function FormularioComunicado({ existente, cargoPorDefecto, alCerrar, alGuardar 
       <SubidorImagen etiqueta="Imagen de portada (opcional)" formato={FORMATO_PORTADA_COMUNICADO}
         nombreArchivo={`comunicado_${existente?.id ?? 'nuevo'}`} valor={imagen} alCambiar={setImagen}
         rutaActual={existente?.tieneImagen ? `/api/comunicados/${existente.id}/imagen` : null}
-        ayuda="JPG, PNG o WebP de hasta 5 MB, horizontal 16:9: diseña en 1200 × 675 o 1920 × 1080 px. Se guarda en 1200 × 675. Deja el texto importante al centro (en la portada se recorta un poco a los lados)."
+        ayuda="JPG, PNG o WebP de hasta 5 MB, horizontal 16:9: diseña en 1200 × 675 o 1920 × 1080 px. Se guarda en 1200 × 675. Se ve completa en la portada y en el comunicado; si hay video, también es su portada."
         vistas={(url) => <VistasPortadaComunicado url={url} titulo={titulo} />} />
       <div>
         <Campo etiqueta="Video de YouTube o TikTok (opcional)" name="video" type="url" inputMode="url" maxLength={300} value={video}

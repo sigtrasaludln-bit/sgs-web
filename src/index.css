@@ -136,37 +136,44 @@ html {
 }
 @media (max-width: 980px) { .tarjeta-com { flex-basis: calc((100% - 24px) / 2); } }
 @media (max-width: 620px) { .tarjeta-com { flex-basis: 86%; padding: 22px; } }
-.tc-fecha { display: inline-block; padding-bottom: 14px; border-bottom: 2px solid var(--color-oro-500); }
-.tc-fecha b { display: block; font-size: 34px; font-weight: 600; line-height: 1; }
-.tc-fecha span { display: block; margin-top: 6px; font-size: 14px; opacity: 0.8; }
-.tc-titulo { margin-top: 14px; font-size: 20px; line-height: 1.25; font-weight: 700; transition: color 0.4s ease; }
-.tc-resumen { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.8s ease, opacity 0.6s ease; }
-.tc-resumen p { padding-top: 12px; font-size: 15px; line-height: 1.6; opacity: 0.9; }
-.tc-img { margin-top: 18px; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10; box-shadow: 0 8px 20px rgba(6, 30, 84, 0.18); }
-.tc-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s ease; }
-.tc-adjuntos { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; font-weight: 600; color: rgb(11 77 162 / 0.75); }
-.tc-adjuntos small { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
-.tc-adjuntos span { display: inline-flex; align-items: center; gap: 4px; }
-.tc-adjuntos svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tc-adjuntos svg .lleno { fill: currentColor; stroke: none; }
-.tarjeta-com.activa .tc-adjuntos, [data-modo="noche"] .tc-adjuntos { color: rgb(255 255 255 / 0.72); }
+.tc-img { position: relative; display: block; flex: none; width: 100%; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--color-marca-900); box-shadow: 0 8px 20px rgba(6, 30, 84, 0.18); }
+.tc-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s ease; }
+.tc-sin-foto { display: grid; place-items: center; width: 100%; height: 100%; background: radial-gradient(circle at 70% 20%, #1d7ad6 0, #0b4da2 60%); }
+/* Con video: toda la portada es el botón y queda por encima del enlace de la tarjeta */
+.tc-video { z-index: 2; cursor: pointer; }
+.tc-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgb(6 30 84 / 0.6)); }
+.tc-video .tc-sin-foto { justify-items: end; padding-right: 24px; } /* el sello a la derecha, para que el botón no lo tape */
+.tc-video:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: 3px; }
+.tc-ver { position: absolute; left: 12px; bottom: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 5px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--color-marca-900); background: #fff; }
+.tc-ver i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--color-oro-500); transition: transform 0.2s; }
+.tc-ver svg { width: 18px; height: 18px; margin-left: 2px; }
+.tc-video:hover .tc-ver i { transform: scale(1.1); }
+.tc-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.tc-fecha { font-size: 14px; }
+.tc-fecha b { margin-right: 2px; font-size: 28px; font-weight: 600; line-height: 1; }
+.tc-titulo { margin-top: 10px; font-size: 20px; line-height: 1.25; font-weight: 700; transition: color 0.4s ease; }
+.tc-resumen { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 10px; font-size: 15px; line-height: 1.55; opacity: 0.9; }
+/* Pie siempre al fondo, para que quede a la misma altura en todas las tarjetas */
+.tc-pie { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 20px; font-size: 13px; line-height: 1.3; }
+.tc-foto { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid var(--color-oro-500); background: var(--color-marca-100); }
+.tc-foto img { width: 100%; height: 100%; object-fit: cover; }
+.tc-emisor { flex: 1; min-width: 0; }
+.tc-emisor small { display: block; font-size: 12px; opacity: 0.8; }
 .tc-enlace { color: inherit; }
 .tc-enlace::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 16px; }
 .tc-enlace:focus-visible { outline: none; }
 .tarjeta-com:has(.tc-enlace:focus-visible) { outline: 3px solid var(--color-oro-500); outline-offset: 3px; }
-.tc-mas { margin-top: 16px; align-self: flex-end; font-size: 14px; font-weight: 700; display: inline-flex; gap: 6px; color: var(--color-marca-700); }
+.tc-mas { flex: none; font-size: 14px; font-weight: 700; display: inline-flex; gap: 6px; color: var(--color-marca-700); }
 .tc-mas i { font-style: normal; transition: transform 0.4s; }
-/* Tarjeta activa: azul marino, título dorado, resumen visible, imagen agrandada */
+/* Tarjeta activa: azul marino, título dorado, imagen agrandada */
 .tarjeta-com.activa { color: #fff; background-color: transparent; box-shadow: none; }
 .tarjeta-com.activa .tc-titulo { color: var(--color-oro-300); }
-.tarjeta-com.activa .tc-resumen { max-height: 12rem; opacity: 1; }
-.tarjeta-com.activa .tc-img img { transform: scale(1.12); }
+.tarjeta-com.activa .tc-img img { transform: scale(1.06); }
 .tarjeta-com.activa .tc-mas { color: var(--color-oro-300); }
 .tarjeta-com.activa .tc-mas i { transform: translateX(5px); }
-/* En pantallas táctiles: tarjeta clara y completa */
+/* En pantallas táctiles: tarjeta clara */
 @media (hover: none) {
   .tarjeta-com .tc-titulo { color: var(--color-marca-700); }
-  .tarjeta-com .tc-resumen { max-height: 12rem; opacity: 1; }
   .fondo-com { display: none; }
 }
 .flecha-com {
@@ -848,18 +855,6 @@ a:hover .flecha-mov.atras, a:focus-visible .flecha-mov.atras { animation-name: f
 /* Mapa de señales de fondo en la portada de día: ver sitio/MapaDia.tsx */
 .mapa-dia { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; transition: opacity 0.8s; }
 [data-modo="noche"] .mapa-dia { opacity: 0; }
-
-/* Foto de quien publica (círculo): como en «Material cards» (diego valobra, MIT).
-   Sombra suave y, al pasar el mouse por la tarjeta, se encoge al 80 % con una transición de 0,5 s. */
-.tc-foto {
-  box-shadow: 2px 2px 1px 0 rgba(0, 0, 0, 0.2);
-  transform-origin: center center;
-  transform: translate(0, 0) scale(1, 1);
-  transition: transform 0.5s, box-shadow 0.5s;
-}
-.tarjeta-com:hover .tc-foto,
-.tarjeta-com.activa .tc-foto { transform: translate(0, 0) scale(0.8, 0.8); }
-@media (prefers-reduced-motion: reduce) { .tc-foto { transition: none; } }
 
 /* Círculos de los pasos del Presente: mismo estilo que la foto de los comunicados
    (borde dorado de 3 px, sombra suave y se encogen al 80 % al pasar el mouse). */

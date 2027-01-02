@@ -2,8 +2,10 @@
 // (https://www.youtube.com/watch?v=ID o https://www.tiktok.com/@usuario/video/ID); aquí se arma el reproductor.
 
 export type Video =
-  | { tipo: 'youtube'; id: string; embed: string; miniatura: string; ver: string }
-  | { tipo: 'tiktok'; id: string; embed: string; miniatura: null; ver: string }
+  | { tipo: 'youtube'; id: string; embed: string; miniatura: string; ver: string; vertical: boolean }
+  | { tipo: 'tiktok'; id: string; embed: string; miniatura: null; ver: string; vertical: true }
+
+export const NOMBRE_RED: Record<Video['tipo'], string> = { youtube: 'YouTube', tiktok: 'TikTok' }
 
 const YOUTUBE = /^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$/
 const TIKTOK = /^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([A-Za-z0-9._]{1,40})\/video\/(\d{8,25})(?:[?#/].*)?$/
@@ -16,12 +18,12 @@ export function leerVideo(url: string | null | undefined): Video | null {
   const y = YOUTUBE.exec(u)
   if (y) {
     const id = y[1]
-    return { tipo: 'youtube', id, embed: `https://www.youtube-nocookie.com/embed/${id}?rel=0`, miniatura: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, ver: `https://www.youtube.com/watch?v=${id}` }
+    return { tipo: 'youtube', id, embed: `https://www.youtube-nocookie.com/embed/${id}?rel=0`, miniatura: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, ver: `https://www.youtube.com/watch?v=${id}`, vertical: u.includes('/shorts/') }
   }
   const t = TIKTOK.exec(u)
   if (t) {
     const id = t[2]
-    return { tipo: 'tiktok', id, embed: `https://www.tiktok.com/embed/v2/${id}`, miniatura: null, ver: `https://www.tiktok.com/@${t[1]}/video/${id}` }
+    return { tipo: 'tiktok', id, embed: `https://www.tiktok.com/player/v1/${id}?rel=0`, miniatura: null, ver: `https://www.tiktok.com/@${t[1]}/video/${id}`, vertical: true }
   }
   return null
 }
@@ -32,8 +34,8 @@ export function leerVideo(url: string | null | undefined): Video | null {
  */
 export function urlReproductor(video: Video, silencio: boolean): string {
   if (video.tipo === 'youtube') return `${video.embed}&autoplay=1&playsinline=1${silencio ? '&mute=1' : ''}`
-  // El reproductor de TikTok (player/v1) acepta autoplay; el de embed/v2 solo arranca al tocarlo
-  return silencio ? `https://www.tiktok.com/player/v1/${video.id}?autoplay=1&rel=0` : `${video.embed}?autoplay=1`
+  // player/v1 es el reproductor vigente de TikTok. No se usa muted=1: dejaría el volumen bloqueado en cero
+  return `${video.embed}&autoplay=1`
 }
 
 /** Mensaje para el panel mientras se escribe el enlace (null si está bien o vacío). */

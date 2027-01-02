@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { fotoDeEmisor, imagenDeComunicado, type ComunicadoPublico } from './publico'
-import { leerVideo } from '../lib/video'
+import { leerVideo, NOMBRE_RED } from '../lib/video'
 import Sello from './sello/Sello'
-import VideoComunicado from './adjuntos/VideoComunicado'
-import './adjuntos/adjuntos.css'
+import VentanaVideo from './adjuntos/VentanaVideo'
 
 /*
  * Carrusel de comunicados de la portada. Combina, adaptados a la paleta institucional:
  * «Responsive news card slider» (Muhammed Erdem), «Responsive CSS news card» (Tenzing Gaychey)
  * y «Material cards» (diego valobra), todos con licencia MIT.
  * - Se ven 3 a la vez (2 en tablet, 1 en celular); las flechas avanzan hacia los anteriores.
- * - Sección en blanco. Con mouse: un fondo azul marino se desliza a la tarjeta, el título pasa a dorado,
- *   aparece el resumen y la imagen crece. En pantallas táctiles la tarjeta ya se ve completa.
+ * - Todas las tarjetas miden lo mismo: portada 16:9 arriba, resumen de 2 líneas y pie al fondo.
+ * - Con mouse: un fondo azul marino se desliza a la tarjeta, el título pasa a dorado y la imagen crece.
+ * - El video no arranca solo: la portada lleva «Ver video» y se abre en grande (VentanaVideo).
  */
 
 const fechaPartes = (iso: string) => {
@@ -32,49 +32,42 @@ function Silueta() {
   )
 }
 
-function Tarjeta({ c, alActivar }: { c: ComunicadoPublico; alActivar: (el: HTMLElement | null) => void }) {
+/** Portada de la tarjeta: la imagen del comunicado, la miniatura de YouTube o el sello del sindicato. */
+function Portada({ src }: { src: string | null }) {
+  return src
+    ? <img src={src} alt="" loading="lazy" />
+    : <span className="tc-sin-foto"><Sello variante="mini" tema="oscuro" className="w-20" /></span>
+}
+
+function Tarjeta({ c, alActivar, alVerVideo }: { c: ComunicadoPublico; alActivar: (el: HTMLElement | null) => void; alVerVideo: () => void }) {
   const { dia, mes } = fechaPartes(c.publicadoEn)
   const foto = fotoDeEmisor(c)
   const video = leerVideo(c.videoUrl)
-  // Todo comunicado con video lo reproduce aquí mismo (sin sonido al estar a la vista, uno a la vez)
-  const videoAqui = video
-  const imagen = imagenDeComunicado(c)
-  // La tarjeta entera lleva al comunicado (enlace estirado sobre el título); el reproductor queda por encima
+  const portada = imagenDeComunicado(c) ?? video?.miniatura ?? null
+  // La tarjeta entera lleva al comunicado (enlace estirado sobre el título); el botón del video queda por encima
   return (
     <article className="tarjeta-com"
       onMouseEnter={(e) => alActivar(e.currentTarget)} onFocus={(e) => alActivar(e.currentTarget)}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="tc-fecha">
-          <b>{dia}</b>
-          <span>{mes}</span>
-        </div>
-        <div className="flex-none text-center">
-          <div className="tc-foto ml-auto size-[72px] overflow-hidden rounded-full border-[3px] border-oro-500 bg-marca-100">
-            {foto ? <img src={foto} alt={c.emisor ? `Foto de ${c.emisor}` : ''} className="size-full object-cover" loading="lazy" /> : <Silueta />}
-          </div>
-          <small className="mt-1.5 block max-w-32 text-[13px] leading-tight opacity-80">{c.emisor ?? 'Junta Directiva'}</small>
-        </div>
+      {video ? (
+        <button type="button" className="tc-img tc-video" onClick={alVerVideo} aria-haspopup="dialog" aria-label={`Ver el video de ${NOMBRE_RED[video.tipo]}: ${c.titulo}`}>
+          <Portada src={portada} />
+          <span className="tc-ver" aria-hidden><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></i>Ver video</span>
+        </button>
+      ) : <div className="tc-img" aria-hidden><Portada src={portada} /></div>}
+      <div className="tc-meta">
+        <p className="tc-fecha"><b>{dia}</b> {mes}</p>
+        {c.fijado && <span className="rounded-full bg-oro-500 px-2.5 py-0.5 text-[13px] font-bold text-marca-900">Importante</span>}
       </div>
-      {c.fijado && <span className="mt-4 self-start rounded-full bg-oro-500 px-2.5 py-0.5 text-[13px] font-bold text-marca-900">Importante</span>}
       <h3 className="tc-titulo"><Link to={`/comunicados/${c.id}`} className="tc-enlace">{c.titulo}</Link></h3>
-      {c.resumen && <div className="tc-resumen"><p>{c.resumen}</p></div>}
-      {videoAqui ? <VideoComunicado video={videoAqui} titulo={c.titulo} compacto autoplay /> : (
-        <div className="tc-img" aria-hidden>
-          {imagen
-            ? <img src={imagen} alt="" loading="lazy" />
-            : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_70%_20%,#1D7AD6_0,#0B4DA2_60%)]"><Sello variante="mini" tema="oscuro" className="w-20" /></div>}
-        </div>
-      )}
-      {/* Qué trae el comunicado por dentro: íconos discretos (imagen, video, PDF) */}
-      {(imagen || video || c.pdf) && (
-        <span className="tc-adjuntos" aria-label={`Contiene: ${[imagen && 'imagen', video && 'video', c.pdf && 'archivo PDF'].filter(Boolean).join(', ')}`}>
-          <small aria-hidden>Contiene</small>
-          {imagen && <span title="Imagen" aria-hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="m4 18 5-5 4 4 3-3 4 4" /></svg>Imagen</span>}
-          {video && <span title="Video" aria-hidden><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3" /><path d="M10 9.2v5.6l4.8-2.8z" className="lleno" /></svg>Video</span>}
-          {c.pdf && <span title="Archivo PDF" aria-hidden><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>PDF</span>}
+      {c.resumen && <p className="tc-resumen">{c.resumen}</p>}
+      <div className="tc-pie">
+        <span className="tc-foto">{foto ? <img src={foto} alt="" loading="lazy" /> : <Silueta />}</span>
+        <span className="tc-emisor">
+          {c.emisor ?? 'Junta Directiva'}
+          {c.pdf && <small>Incluye PDF</small>}
         </span>
-      )}
-      <span className="tc-mas" aria-hidden>Leer más <i className="flecha-mov not-italic">→</i></span>
+        <span className="tc-mas" aria-hidden>Leer más <i className="flecha-mov not-italic">→</i></span>
+      </div>
     </article>
   )
 }
@@ -84,6 +77,7 @@ export default function CarruselComunicados({ comunicados }: { comunicados: Comu
   const fondo = useRef<HTMLDivElement>(null)
   const activa = useRef<HTMLElement | null>(null)
   const [pagina, setPagina] = useState(0)
+  const [viendo, setViendo] = useState<ComunicadoPublico | null>(null)
   const [paginas, setPaginas] = useState(1)
   const [bordes, setBordes] = useState({ inicio: true, fin: false })
 
@@ -115,7 +109,7 @@ export default function CarruselComunicados({ comunicados }: { comunicados: Comu
       setPagina(Math.round(p.scrollLeft / paso()))
       setBordes({ inicio: p.scrollLeft < 5, fin: p.scrollLeft > p.scrollWidth - p.clientWidth - 5 })
     }
-    // Cuando la tarjeta activa crece (aparece el resumen), el fondo la acompaña
+    // Si la tarjeta activa cambia de alto, el fondo la acompaña
     const ro = new ResizeObserver(() => {
       medir()
       if (activa.current && fondo.current) fondo.current.style.height = `${activa.current.offsetHeight}px`
@@ -127,6 +121,7 @@ export default function CarruselComunicados({ comunicados }: { comunicados: Comu
     return () => { ro.disconnect(); p.removeEventListener('scroll', alDesplazar) }
   }, [comunicados])
 
+  const videoAbierto = leerVideo(viendo?.videoUrl)
   const mover = (n: number) => pista.current?.scrollBy({ left: n * paso() })
 
   return (
@@ -139,7 +134,7 @@ export default function CarruselComunicados({ comunicados }: { comunicados: Comu
           onMouseLeave={() => activar(null)}
           onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); mover(1) } if (e.key === 'ArrowLeft') { e.preventDefault(); mover(-1) } }}>
           <div ref={fondo} className="fondo-com" aria-hidden />
-          {comunicados.map((c) => <Tarjeta key={c.id} c={c} alActivar={activar} />)}
+          {comunicados.map((c) => <Tarjeta key={c.id} c={c} alActivar={activar} alVerVideo={() => setViendo(c)} />)}
         </div>
         <button type="button" className="flecha-com right-0" aria-label="Comunicados anteriores" disabled={bordes.fin} onClick={() => mover(1)}>
           <svg viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
@@ -153,6 +148,9 @@ export default function CarruselComunicados({ comunicados }: { comunicados: Comu
               className={`h-2.5 rounded-full bg-marca-700 noche:bg-[#7DB8F2] transition-all duration-500 ${i === pagina ? 'w-20 opacity-100' : 'w-3 opacity-25 hover:opacity-50'}`} />
           ))}
         </div>
+      )}
+      {viendo && videoAbierto && (
+        <VentanaVideo video={videoAbierto} titulo={viendo.titulo} enlace={`/comunicados/${viendo.id}`} alCerrar={() => setViendo(null)} />
       )}
     </div>
   )

@@ -9,7 +9,7 @@ export type ComunicadoPublico = {
   tieneImagen: boolean; tieneFotoEmisor: boolean
   /** Enlace de YouTube o TikTok (opcional) y PDF adjunto (opcional) */
   videoUrl?: string | null; pdf?: { nombre: string; tamanio: number } | null
-  /** Con imagen y video: qué se ve primero (VIDEO: además se reproduce en la tarjeta de la portada) */
+  /** Con imagen y video: qué se ve primero dentro del comunicado */
   destacar?: 'IMAGEN' | 'VIDEO'
 }
 export const imagenDeComunicado = (c: ComunicadoPublico) => (c.tieneImagen ? `/api/publico/comunicados/${c.id}/imagen` : null)

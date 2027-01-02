@@ -37,7 +37,7 @@ export function VistasFotoUsuario({ url, nombre, cargo }: { url: string | null; 
       <figure>
         <figcaption className="mb-1.5 text-[11px] font-medium text-slate-500">Web · tarjeta de comunicado</figcaption>
         <div className="flex items-center gap-3 rounded-lg bg-marca-50 px-3 py-2">
-          <span className="block size-[72px] flex-none overflow-hidden rounded-full border-[3px] border-oro-500 bg-marca-100">
+          <span className="block size-10 flex-none overflow-hidden rounded-full border-2 border-oro-500 bg-marca-100">
             {url ? <img src={url} alt="" className="size-full object-cover" /> : <Vacia className="size-full" />}
           </span>
           <small className="text-[11px] leading-tight text-marca-900/80">{cargo || 'Cargo'}</small>
@@ -47,7 +47,7 @@ export function VistasFotoUsuario({ url, nombre, cargo }: { url: string | null; 
   )
 }
 
-/** Portada de comunicado: tarjeta del listado de la web (recorte 16:10) y detalle del comunicado (16:9). */
+/** Portada de comunicado: tarjeta de la portada de la web y detalle del comunicado, las dos en 16:9. */
 export function VistasPortadaComunicado({ url, titulo }: { url: string | null; titulo: string }) {
   const t = titulo.trim() || 'Título del comunicado'
   return (
@@ -55,13 +55,11 @@ export function VistasPortadaComunicado({ url, titulo }: { url: string | null; t
       <figure>
         <figcaption className="mb-1.5 text-[11px] font-medium text-slate-500">Tarjeta del listado (web)</figcaption>
         <div className="rounded-2xl bg-marca-50 p-4">
-          <p className="text-2xl font-semibold leading-none text-marca-900">12</p>
-          <p className="text-[11px] text-marca-700">Diciembre</p>
-          <span className="my-2.5 block h-0.5 w-10 bg-oro-500" />
-          <p className="line-clamp-2 text-sm font-bold leading-snug text-marca-900">{t}</p>
-          <div className="mt-3 aspect-[16/10] overflow-hidden rounded-xl shadow-[0_8px_20px_rgba(6,30,84,.18)]">
+          <div className="aspect-[16/9] overflow-hidden rounded-xl shadow-[0_8px_20px_rgba(6,30,84,.18)]">
             {url ? <img src={url} alt="" className="size-full object-cover" /> : <Vacia className="size-full" />}
           </div>
+          <p className="mt-3 text-[11px] text-marca-900"><b className="text-xl font-semibold leading-none">12</b> Diciembre</p>
+          <p className="mt-1.5 line-clamp-2 text-sm font-bold leading-snug text-marca-900">{t}</p>
         </div>
       </figure>
       <figure>
