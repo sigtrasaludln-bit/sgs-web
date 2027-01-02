@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Portada, Silueta } from './PiezasComunicado'
-import { fechaPartes, fotoDeEmisor, portadaDeComunicado, type ComunicadoPublico } from './publico'
+import { OrigenVideo, Portada, Silueta } from './PiezasComunicado'
+import { fechaLarga, fotoDeEmisor, portadaDeComunicado, type ComunicadoPublico } from './publico'
 import { leerVideo, NOMBRE_RED } from '../lib/video'
 import VentanaVideo from './adjuntos/VentanaVideo'
 
@@ -10,13 +10,13 @@ import VentanaVideo from './adjuntos/VentanaVideo'
  * «Responsive news card slider» (Muhammed Erdem), «Responsive CSS news card» (Tenzing Gaychey)
  * y «Material cards» (diego valobra), todos con licencia MIT.
  * - Se ven 3 a la vez (2 en tablet, 1 en celular); las flechas avanzan hacia los anteriores.
- * - Todas las tarjetas miden lo mismo: portada 16:9 arriba, resumen de 2 líneas y pie al fondo.
+ * - Todas las tarjetas miden lo mismo: imagen 16:9 de borde a borde, la foto de quien publica montada
+ *   sobre ella, resumen de 2 líneas y pie al fondo.
  * - Con mouse: un fondo azul marino se desliza a la tarjeta, el título pasa a dorado y la imagen crece.
- * - El video no arranca solo: la portada lleva «Ver video» y se abre en grande (VentanaVideo).
+ * - El video no arranca solo: la imagen lleva un ▶ de vidrio y la red de origen, y se abre en grande (VentanaVideo).
  */
 
 function Tarjeta({ c, alActivar, alVerVideo }: { c: ComunicadoPublico; alActivar: (el: HTMLElement | null) => void; alVerVideo: () => void }) {
-  const { dia, mes } = fechaPartes(c.publicadoEn)
   const foto = fotoDeEmisor(c)
   const video = leerVideo(c.videoUrl)
   const portada = portadaDeComunicado(c)
@@ -27,22 +27,22 @@ function Tarjeta({ c, alActivar, alVerVideo }: { c: ComunicadoPublico; alActivar
       {video ? (
         <button type="button" className="tc-img tc-video" onClick={alVerVideo} aria-haspopup="dialog" aria-label={`Ver el video de ${NOMBRE_RED[video.tipo]}: ${c.titulo}`}>
           <Portada src={portada} />
-          <span className="tc-ver" aria-hidden><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></i>Ver video</span>
+          <span className="tc-play" aria-hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
+          <OrigenVideo tipo={video.tipo} />
         </button>
       ) : <div className="tc-img" aria-hidden><Portada src={portada} /></div>}
-      <div className="tc-meta">
-        <p className="tc-fecha"><b>{dia}</b> {mes}</p>
-        {c.fijado && <span className="rounded-full bg-oro-500 px-2.5 py-0.5 text-[13px] font-bold text-marca-900">Importante</span>}
-      </div>
-      <h3 className="tc-titulo"><Link to={`/comunicados/${c.id}`} className="tc-enlace">{c.titulo}</Link></h3>
-      {c.resumen && <p className="tc-resumen">{c.resumen}</p>}
-      <div className="tc-pie">
+      {c.fijado && <span className="tc-importante">Importante</span>}
+      <div className="tc-firma">
         <span className="tc-foto">{foto ? <img src={foto} alt="" loading="lazy" /> : <Silueta />}</span>
-        <span className="tc-emisor">
-          {c.emisor ?? 'Junta Directiva'}
-          {c.pdf && <small>Incluye PDF</small>}
-        </span>
-        <span className="tc-mas" aria-hidden>Leer más <i className="flecha-mov not-italic">→</i></span>
+        <p><b>{c.emisor ?? 'Junta Directiva'}</b><time dateTime={c.publicadoEn}>{fechaLarga(c.publicadoEn)}</time></p>
+      </div>
+      <div className="tc-cuerpo">
+        <h3 className="tc-titulo"><Link to={`/comunicados/${c.id}`} className="tc-enlace">{c.titulo}</Link></h3>
+        {c.resumen && <p className="tc-resumen">{c.resumen}</p>}
+        <div className="tc-pie">
+          <span>{c.pdf && 'Incluye PDF'}</span>
+          <span className="tc-mas" aria-hidden>Leer más <i className="flecha-mov not-italic">→</i></span>
+        </div>
       </div>
     </article>
   )

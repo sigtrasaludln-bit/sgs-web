@@ -5,15 +5,15 @@ import { SubidorImagen } from '../components/SubidorImagen'
 import { FORMATO_PORTADA_COMUNICADO } from '../components/formatosImagen'
 import { VistasPortadaComunicado } from '../components/VistasImagen'
 import { TextoEnriquecido } from '../components/TextoEnriquecido'
-import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Insignia, Selector, Tarjeta, Vacio } from '../components/ui'
+import { Aviso, Boton, Campo, Cargando, Dialogo, Encabezado, Selector, Tarjeta, Vacio } from '../components/ui'
 import { useMensaje } from '../components/Toasts'
 import { api, mensajeDeError, urlDeImagen } from '../lib/api'
 import { leerVideo, problemaDeVideo, tamanoLegible } from '../lib/video'
 import { useAuth } from '../lib/auth'
-import { fechaHora } from '../lib/formato'
-import { nombreDeCargo, useCargos } from '../lib/cargos'
+import { useCargos } from '../lib/cargos'
+import ListaComunicadosPanel from './ListaComunicadosPanel'
 
-type Comunicado = {
+export type Comunicado = {
   id: number
   titulo: string
   resumen: string | null
@@ -28,6 +28,8 @@ type Comunicado = {
   videoUrl: string | null
   pdf: { nombre: string; tamanio: number } | null
   destacar: 'IMAGEN' | 'VIDEO'
+  /** Lugar en la web dentro de su grupo (fijados o no): el menor va primero */
+  orden: number
 }
 
 const MAX_PDF = 5 * 1024 * 1024
@@ -45,64 +47,18 @@ export default function Comunicados() {
   const lista = useQuery({ queryKey: ['comunicados'], queryFn: () => api<Comunicado[]>('/api/comunicados') })
   const refrescar = () => qc.invalidateQueries({ queryKey: ['comunicados'] })
 
-  const accion = useMutation({
-    mutationFn: ({ c, que }: { c: Comunicado; que: 'publicar' | 'archivar' | 'eliminar' }) =>
-      que === 'eliminar' ? api(`/api/comunicados/${c.id}`, { method: 'DELETE' }) : api(`/api/comunicados/${c.id}/${que}`, { method: 'PATCH' }),
-    onSuccess: (_r, { c, que }) => {
-      setMensaje({ tipo: 'exito', texto: { publicar: `«${c.titulo}» publicado en la web.`, archivar: `«${c.titulo}» retirado de la web.`, eliminar: 'Borrador eliminado.' }[que] })
-      refrescar()
-    },
-    onError: (e) => setMensaje({ tipo: 'error', texto: mensajeDeError(e) }),
-  })
-
   return (
     <>
       <Encabezado
         titulo="Comunicados"
-        descripcion="Se redactan como borrador y aparecen en la página pública solo al publicarlos. Lo publicado no se borra: se archiva."
+        descripcion="Se redactan como borrador y aparecen en la página pública solo al publicarlos. Para borrar uno que está en la web, primero archívalo."
         acciones={puedeEditar && <Boton onClick={() => setEditando('nuevo')}>+ Nuevo comunicado</Boton>}
       />
       <Tarjeta>
         {lista.isLoading && <Cargando />}
         {lista.error && <Aviso>{mensajeDeError(lista.error)}</Aviso>}
         {lista.data?.length === 0 && <Vacio>Todavía no hay comunicados.</Vacio>}
-        {!!lista.data?.length && (
-          <ul className="-my-5 divide-y divide-slate-100">
-            {lista.data.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button onClick={() => setViendo(c)} className="text-left font-medium text-slate-900 hover:text-marca-700">{c.titulo}</button>
-                    <Insignia valor={c.estado} />
-                    {c.fijado && <span className="text-xs font-medium text-marca-700">📌 Fijado</span>}
-                    {c.tieneImagen && <span className="text-xs text-slate-500">🖼 Con imagen</span>}
-                    {c.videoUrl && <span className="text-xs text-slate-500">▶ Con video{c.destacar === 'VIDEO' ? ' (primero)' : ''}</span>}
-                    {c.pdf && <span className="text-xs text-slate-500">📄 Con PDF</span>}
-                  </div>
-                  {c.resumen && <p className="mt-1 text-sm text-slate-600">{c.resumen}</p>}
-                  <p className="mt-1 text-xs text-slate-400">
-                    {c.emisorCargo ? `${nombreDeCargo(cargos, c.emisorCargo)} · ` : <span className="text-amber-700">Sin «Emitido por» (no muestra foto) · </span>}
-                    {c.publicadoEn ? `Publicado ${fechaHora(c.publicadoEn)}` : `Creado ${fechaHora(c.creadoEn)}`} · Última edición {fechaHora(c.actualizadoEn)}
-                  </p>
-                </div>
-                {puedeEditar && (
-                  <div className="flex gap-1">
-                    <Boton variante="fantasma" onClick={() => setEditando(c)}>Editar</Boton>
-                    {c.estado !== 'PUBLICADO' && (
-                      <Boton variante="fantasma" onClick={() => confirm(`¿Publicar «${c.titulo}» en la página pública?`) && accion.mutate({ c, que: 'publicar' })}>
-                        {c.estado === 'ARCHIVADO' ? 'Volver a publicar' : 'Publicar'}
-                      </Boton>
-                    )}
-                    {c.estado === 'PUBLICADO' && <Boton variante="fantasma" onClick={() => accion.mutate({ c, que: 'archivar' })}>Archivar</Boton>}
-                    {c.estado === 'BORRADOR' && (
-                      <Boton variante="fantasma" className="text-red-700 hover:bg-red-50" onClick={() => confirm('¿Eliminar este borrador?') && accion.mutate({ c, que: 'eliminar' })}>Eliminar</Boton>
-                    )}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        {!!lista.data?.length && <ListaComunicadosPanel comunicados={lista.data} puedeEditar={puedeEditar} alVer={setViendo} alEditar={setEditando} />}
       </Tarjeta>
 
       <Dialogo abierto={editando !== null} titulo={editando && editando !== 'nuevo' ? 'Editar comunicado' : 'Nuevo comunicado'} alCerrar={() => setEditando(null)} ancho="amplio">
