@@ -1586,6 +1586,16 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
 .cj-btn svg { width: 18px; height: 18px; }
 .cj-btn.cj-prim { color: #fff; border-color: #061e54; background: #061e54; }
 .cj-btn.cj-prim:hover { background: #0b4da2; }
+/* Visor de documentos públicos (misma ventana que la constancia, más ancha y alta) */
+.vd-modal { width: min(1000px, 100%); height: calc(100dvh - 40px); }
+.vd-modal .cj-cab h2 { font-size: 19px; }
+.vd-cuerpo { flex: 1; min-height: 0; display: flex; background: #e9eef6; }
+.vd-pdf { flex: 1; width: 100%; border: 0; background: #e9eef6; }
+.vd-imagen { margin: auto; max-width: 100%; max-height: 100%; object-fit: contain; padding: 12px; }
+.vd-aviso { margin: auto; padding: 24px; display: flex; align-items: center; gap: 10px; font-size: 15px; color: #0b2350; text-align: center; }
+.vd-aviso a { font-weight: 700; text-decoration: underline; }
+.vd-giro { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #c2d0e6; border-top-color: #0b4da2; animation: vd-gira 0.8s linear infinite; }
+@keyframes vd-gira { to { transform: rotate(360deg); } }
 .cj-previa { border: 1px solid #dce4f0; border-radius: 18px; overflow: hidden; background: #fff; }
 .cj-previa .cj-cab h2 { font-size: 17px; } .cj-previa .cj-sello { width: 44px; height: 44px; } .cj-previa .cj-cuerpo { padding: 16px; }
 .cj-previa .cj-junta { grid-template-columns: 1fr; } .cj-previa .cj-texto { font-size: 13.5px; }
@@ -1793,3 +1803,9 @@ a.tb-ubic:hover span, a.tb-ubic:focus-visible span { text-decoration: underline;
   .red-pie, .red-pie::before, .red-pie::after, .red-pie svg { animation: none !important; }
   .red-pie { transition: none; }
 }
+
+/* ===== Inicio del panel ===== */
+.ini-hero { background: radial-gradient(120% 160% at 100% 0%, #1d7ad6 0%, #0b4da2 38%, #061e54 85%); }
+.ini-hero::before { content: ""; position: absolute; right: -60px; top: -80px; width: 320px; height: 320px; border-radius: 50%; border: 48px solid rgba(255, 255, 255, 0.05); }
+.ini-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #e6a817, #f7d154, #e6a817); }
+@media (prefers-reduced-motion: reduce) { .ini-pend, .lz-item { transition: none !important; transform: none !important; } }
