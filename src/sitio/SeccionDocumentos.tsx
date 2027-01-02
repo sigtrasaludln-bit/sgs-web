@@ -3,6 +3,7 @@ import type { ArteDocumento } from './artesDocumentos'
 import { SITIO } from './contenido'
 import ConstanciaJunta from './junta/ConstanciaJunta'
 import { ANCLA_CONSTANCIA, useJunta } from './junta/datos'
+import VisorDocumento from './VisorDocumento'
 import { fechaLarga, TIPOS_DOC, type DocumentoPublico, type TarjetaDocumento } from './publico'
 
 /** Las tarjetas que traía el código: se muestran mientras cargan las de la base (o si no responde). */
@@ -66,6 +67,9 @@ export default function SeccionDocumentos({ documentos, tarjetas: lista, d, prev
 
   // Popup de la constancia ROSSP con la Junta Directiva: botón en la tarjeta del ROSSP o enlace …/#constancia-rossp
   const junta = useJunta()
+  // Documento abierto en la ventana emergente
+  const [verDoc, setVerDoc] = useState<DocumentoPublico | null>(null)
+  const cerrarDoc = useCallback(() => setVerDoc(null), [])
   const [verJunta, setVerJunta] = useState(() => location.hash === `#${ANCLA_CONSTANCIA}`)
   useEffect(() => {
     const alCambiar = () => { if (location.hash === `#${ANCLA_CONSTANCIA}`) setVerJunta(true) }
@@ -118,9 +122,9 @@ export default function SeccionDocumentos({ documentos, tarjetas: lista, d, prev
                         </button>
                       )}
                       {t.mostrarBoton === false ? null : t.doc ? (
-                        <a className="doc-btn" href={`/api/publico/documentos/${t.doc.id}/archivo`} target="_blank" rel="noopener noreferrer">
+                        <button type="button" className="doc-btn" onClick={() => setVerDoc(t.doc ?? null)}>
                           {t.boton} <span className="doc-flecha" aria-hidden>➜</span>
-                        </a>
+                        </button>
                       ) : (
                         <span className="doc-btn doc-pronto">{t.boton} · próximamente</span>
                       )}
@@ -144,7 +148,7 @@ export default function SeccionDocumentos({ documentos, tarjetas: lista, d, prev
                     {x.descripcion && <p className="text-sm text-[#A9BCD6]">{x.descripcion}</p>}
                   </div>
                   {x.tieneArchivo && (
-                    <a href={`/api/publico/documentos/${x.id}/archivo`} target="_blank" rel="noopener noreferrer" className="doc-btn">Ver documento</a>
+                    <button type="button" className="doc-btn" onClick={() => setVerDoc(x)}>Ver documento</button>
                   )}
                 </li>
               ))}
@@ -153,6 +157,7 @@ export default function SeccionDocumentos({ documentos, tarjetas: lista, d, prev
         )}
       </div>
       {junta.data && <ConstanciaJunta junta={junta.data} abierto={verJunta} alCerrar={cerrarJunta} />}
+      {verDoc && <VisorDocumento doc={verDoc} alCerrar={cerrarDoc} />}
     </section>
   )
 }
