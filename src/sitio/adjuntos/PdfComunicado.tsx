@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
+import { abrirPdf } from '../../lib/pdf'
 import { tamanoLegible } from '../../lib/video'
+import VentanaPdf from './VentanaPdf'
 
 /**
  * PDF del comunicado: vista previa de la primera página (pdf.js, se descarga solo cuando el bloque
- * aparece en pantalla) y botones para abrirlo o descargarlo.
+ * aparece en pantalla) y botones para verlo en una ventana de la misma web (VentanaPdf) o descargarlo.
  */
 export default function PdfComunicado({ url, nombre, tamanio }: { url: string; nombre: string; tamanio: number }) {
   const raiz = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const [estado, setEstado] = useState<'esperando' | 'listo' | 'error'>('esperando')
+  const [abierto, setAbierto] = useState(false)
   const [paginas, setPaginas] = useState<number | null>(null)
 
   useEffect(() => {
@@ -18,11 +21,9 @@ export default function PdfComunicado({ url, nombre, tamanio }: { url: string; n
     let limpiar = () => {}
     const dibujar = async () => {
       try {
-        const pdfjs = await import('pdfjs-dist')
-        const { default: worker } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
-        pdfjs.GlobalWorkerOptions.workerSrc = worker
-        const tarea = pdfjs.getDocument({ url, disableAutoFetch: true, disableStream: false })
+        const tarea = await abrirPdf(url)
         limpiar = () => { void tarea.destroy() }
+        if (cancelado) { limpiar(); return }
         const doc = await tarea.promise
         if (cancelado) return
         setPaginas(doc.numPages)
@@ -48,7 +49,7 @@ export default function PdfComunicado({ url, nombre, tamanio }: { url: string; n
 
   return (
     <div ref={raiz} className="pc">
-      <a href={url} target="_blank" rel="noopener noreferrer" className="pc-vista" aria-label={`Abrir ${nombre}`}>
+      <button type="button" className="pc-vista" onClick={() => setAbierto(true)} aria-haspopup="dialog" aria-label={`Ver ${nombre}`}>
         <canvas ref={lienzo} className={estado === 'listo' ? 'visto' : ''} aria-hidden />
         {estado !== 'listo' && (
           <span className="pc-hoja" aria-hidden>
@@ -56,16 +57,17 @@ export default function PdfComunicado({ url, nombre, tamanio }: { url: string; n
             <b>PDF</b>
           </span>
         )}
-      </a>
+      </button>
       <div className="pc-datos">
         <p className="pc-ceja">Documento adjunto</p>
         <p className="pc-nombre">{nombre}</p>
         <p className="pc-tam">PDF · {tamanoLegible(tamanio)}{paginas ? ` · ${paginas} ${paginas === 1 ? 'página' : 'páginas'}` : ''}</p>
         <div className="pc-botones">
-          <a href={url} target="_blank" rel="noopener noreferrer" className="pc-btn pc-pri">Abrir PDF</a>
+          <button type="button" onClick={() => setAbierto(true)} aria-haspopup="dialog" className="pc-btn pc-pri">Ver PDF</button>
           <a href={url} download={nombre} className="pc-btn pc-sec">Descargar</a>
         </div>
       </div>
+      {abierto && <VentanaPdf url={url} nombre={nombre} alCerrar={() => setAbierto(false)} />}
     </div>
   )
 }

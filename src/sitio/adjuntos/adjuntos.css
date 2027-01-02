@@ -28,7 +28,7 @@
 }
 [data-modo=noche] .pc { background: #0a2560; border-color: rgb(255 255 255 / 0.1); }
 .pc-vista {
-  position: relative; flex: none; display: grid; place-items: center; width: 150px; aspect-ratio: 1 / 1.414; overflow: hidden; border-radius: 10px;
+  position: relative; cursor: pointer; flex: none; display: grid; place-items: center; width: 150px; aspect-ratio: 1 / 1.414; overflow: hidden; border-radius: 10px;
   background: #fff; box-shadow: 0 10px 24px -12px rgb(6 30 84 / 0.45); transition: transform 0.2s;
 }
 .pc-vista:hover { transform: translateY(-3px) rotate(-1deg); }
@@ -46,7 +46,7 @@
 .pc-tam { margin: 2px 0 0; font-size: 13px; color: #55657a; }
 [data-modo=noche] .pc-tam { color: #a9bcd6; }
 .pc-botones { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-.pc-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; }
+.pc-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .pc-btn:focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: 2px; }
 .pc-pri { background: var(--color-marca-700); color: #fff; }
 .pc-pri:hover { background: var(--color-marca-900); }
@@ -55,7 +55,7 @@
 @media (prefers-reduced-motion: reduce) { .vc-play { animation: none; } .pc-vista, .vc-play { transition: none; } }
 @media print { .vc, .pc-botones { display: none; } }
 
-/* Ventana grande del video (se abre desde las tarjetas de la portada) */
+/* Ventana grande: video (VentanaVideo) y PDF (VentanaPdf) */
 .vv {
   --vv-alto: calc(100dvh - 136px); /* lo que queda para el video, sin el título ni el pie */
   width: min(960px, 100vw - 24px, var(--vv-alto) * 16 / 9); max-width: none; max-height: calc(100dvh - 16px); margin: auto; padding: 0;
@@ -74,6 +74,21 @@
 .vv-marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .vv-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 4px 18px; font-size: 14px; font-weight: 600; }
 .vv-pie a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
-.vv-pie a:last-child { color: var(--color-oro-300); }
+.vv-pie > a:last-child, .vp-enlaces a:last-child { color: var(--color-oro-300); }
 .vv-pie a:hover { text-decoration: underline; }
 .vv :focus-visible { outline: 3px solid var(--color-oro-500); outline-offset: -3px; }
+
+/* PDF: ocupa casi toda la pantalla; solo se desplazan las hojas */
+.vp { width: min(940px, 100vw - 16px); height: calc(100dvh - 16px); overflow: hidden; }
+.vp .vv-caja { display: flex; flex-direction: column; height: 100%; }
+.vp .vv-cab h2 { overflow-wrap: anywhere; }
+.vp-hojas { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px; background: #dfe7f1; color: var(--color-marca-900); }
+.vp-hojas canvas { display: block; max-width: none; margin: 0 auto 12px; background: #fff; box-shadow: 0 2px 10px rgb(6 30 84 / 0.25); }
+.vp-hojas p { padding: 48px 16px; text-align: center; font-size: 15px; }
+.vp-controles, .vp-enlaces { display: flex; align-items: center; gap: 6px 18px; }
+.vp-controles { gap: 4px; }
+.vp-controles button { width: 44px; height: 44px; border-radius: 50%; font-size: 24px; line-height: 1; cursor: pointer; }
+.vp-controles button:hover:not(:disabled) { background: rgb(255 255 255 / 0.14); }
+.vp-controles button:disabled { opacity: 0.35; cursor: default; }
+.vp-controles span { min-width: 48px; text-align: center; }
+.vp-pagina { margin-left: 10px; font-weight: 500; }
